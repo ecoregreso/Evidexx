@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "path": "/home/joe/Downloads/EVIDDEX-App/docs/consolidation-2026-10-19/baseline-app-debug.apk",
+    "bytes": 281643069,
+    "sha256": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66"
+  },
+  "consolidated": {
+    "path": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 281660730,
+    "sha256": "4f5a2b433bc653e197bae03294b9e945012bb7da1da274dbac4d369e01e15344"
+  },
+  "applicationId": "com.aistudio.eviddex.rkqvwz",
+  "certificateSha256": "c9a0efcebdb4e75df23a14affc57d5e811f35a3389f5775cd796d82a5ab9f796"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "EVIDDEX - Professional-grade Incident Documentation for Civilians",
+  "description": "Professional-grade digital evidence recorder with real-time cryptographic hash chaining, crash-proof live streaming storage, and encrypted vault security.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

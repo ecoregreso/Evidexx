@@ -1,0 +1,5 @@
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.layout.buildDirectory.set(new File('/tmp/eviddex-call-build'))
+    }
+}

@@ -1,0 +1,6 @@
+gradle.beforeProject { project ->
+    project.layout.buildDirectory.set(new File('/tmp/eviddex-other-wiring-audit-20261013/build', project.name))
+    project.plugins.withId('com.android.application') {
+        project.android.sourceSets.getByName('test').kotlin.srcDir('/tmp/eviddex-other-wiring-audit-20261013/probe-src')
+    }
+}

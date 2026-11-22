@@ -1,0 +1,3 @@
+Created evidence storage: projects/gen-lang-client-0288644335/buckets/gen-lang-client-0288644335.firebasestorage.app
+Deployed owner-only evidence storage rules: projects/gen-lang-client-0288644335/releases/firebase.storage/gen-lang-client-0288644335.firebasestorage.app
+Temporary cloud test account created; credentials withheld.

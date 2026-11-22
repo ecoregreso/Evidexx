@@ -1,0 +1,11 @@
+{
+  "incidentId": "8f94ae57-ee05-4d6f-a55a-2b3f105a13ea",
+  "captureState": "recording",
+  "cloudSynced": false,
+  "manifestStorageKey": "users\/w5Ef0PnSKKgrmSUyr22w9iKtAmU2\/evidence\/8f94ae57-ee05-4d6f-a55a-2b3f105a13ea\/manifest_6e1bcb1534f1216efb249bf9f772ac399b968ca60527fe227377b9c85125c506.json",
+  "manifestSha256": "6e1bcb1534f1216efb249bf9f772ac399b968ca60527fe227377b9c85125c506",
+  "mediaStorageKey": "users\/w5Ef0PnSKKgrmSUyr22w9iKtAmU2\/evidence\/8f94ae57-ee05-4d6f-a55a-2b3f105a13ea\/chunk_0_25a440bebb340bad89164d18e1429d9de3ee4d61d17dd8f387a4deae3acbad43.mp4",
+  "mediaSha256": "25a440bebb340bad89164d18e1429d9de3ee4d61d17dd8f387a4deae3acbad43",
+  "mediaBytes": 302437,
+  "recordingActiveDuringDownload": true
+}

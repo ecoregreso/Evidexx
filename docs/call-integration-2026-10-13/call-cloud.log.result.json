@@ -1,0 +1,10 @@
+{
+  "okay": true,
+  "expectedTests": 1,
+  "passedTests": 1,
+  "commandExit": 0,
+  "durationSeconds": 89.447,
+  "selection": "com.example.CallCaptureCloudTest",
+  "extras": [],
+  "log": "/tmp/eviddex-call-proof/call-cloud.log"
+}

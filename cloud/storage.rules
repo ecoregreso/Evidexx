@@ -1,0 +1,17 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{userId}/evidence/{incidentId}/{objectName} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId
+        && resource == null && request.resource != null
+        && request.resource.metadata.sha256.matches('[a-f0-9]{64}')
+        && (
+          (request.resource.contentType == 'application/zip' && (objectName == 'package_' + request.resource.metadata.sha256 + '.zip' || objectName.matches('[a-f0-9]{64}\\.zip')))
+          || (request.resource.contentType == 'application/json' && objectName == 'manifest_' + request.resource.metadata.sha256 + '.json')
+          || (request.resource.contentType == 'video/mp4' && objectName.matches('chunk_[0-9]+_' + request.resource.metadata.sha256 + '\\.mp4'))
+          || (request.resource.contentType == 'audio/wav' && objectName.matches('chunk_[0-9]+_' + request.resource.metadata.sha256 + '\\.wav'))
+        );
+    }
+  }
+}

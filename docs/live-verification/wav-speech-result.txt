@@ -1,0 +1,6 @@
+Audio stream initiated at 2026-10-11T20:28:58.816Z.
+Machine transcript: English/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+00:00.030–+00:04.671] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]
+[+00:07.135–+00:19.977] Speaker 2 (estimated): "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given" [language=en; confidence=unavailable]
+[+00:20.030–+00:20.992] Speaker 2 (estimated): "the next day." [language=en; confidence=unavailable]
+[+00:23.608–+00:26.797] Speaker 1 (estimated): "Also, there was a stripling page who turned into a maid." [language=en; confidence=unavailable]

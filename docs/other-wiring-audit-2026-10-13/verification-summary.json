@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-13",
+  "nativeRoot": "/home/joe/Downloads/EVIDDEX-App",
+  "desktopRoot": "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)",
+  "baselineUnit": {
+    "suites": 19,
+    "tests": 140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "diagnosticProbes": {
+    "suites": 1,
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "diagnosticMeaning": "Passing probes reproduce undesirable behavior; they are not repairs or physical-device acceptance.",
+  "lint": {
+    "Error": 0,
+    "Warning": 60,
+    "Fatal": 0
+  },
+  "frozenFiles": 210,
+  "sourceConfigAssetAndApkDrift": [],
+  "productionSourcesEdited": false,
+  "deliveredApksChanged": false,
+  "userRecordingsAccessedOrModified": false,
+  "deviceInstallsOrResets": false,
+  "liveCloudWrites": false,
+  "limits": [
+    "Robolectric tests use controlled capture/speech/database faults and API 35 shadows.",
+    "No physical microphone/camera/OEM qualification or fresh live Firebase/browser run in this audit.",
+    "The microphone-stall probe advances Android elapsed time 60 seconds; it is not 60 seconds of physical capture.",
+    "Storage/capture coupling is confirmed in source; real-phone loss under contention is unmeasured.",
+    "External document-picker return remains source-confirmed faulty lifecycle wiring, without physical picker acceptance."
+  ],
+  "findingGroups": 12,
+  "reproducedGroups": [
+    "F02",
+    "F03",
+    "F05",
+    "F06",
+    "F07",
+    "F08"
+  ],
+  "findingClassification": {
+    "F01": "source-confirmed desktop access boundary",
+    "F02": "no-sample capture probe reproduced",
+    "F03": "incomplete WAV recovery probe reproduced",
+    "F04": "source-confirmed coupling; physical impact unmeasured",
+    "F05": "independent-ledger restore probe reproduced",
+    "F06": "ordinary start rejection probe reproduced; preparation cancellation source-confirmed",
+    "F07": "bookmark timing probe reproduced",
+    "F08": "notice terminal-event engine probe reproduced",
+    "F09": "source-confirmed lifecycle and cleanup gap; real picker qualification open",
+    "F10": "source-confirmed missing integrity-result propagation",
+    "F11": "source-confirmed stale and uncorrelated assistant context",
+    "F12": "source-confirmed contradictory disclosure"
+  }
+}

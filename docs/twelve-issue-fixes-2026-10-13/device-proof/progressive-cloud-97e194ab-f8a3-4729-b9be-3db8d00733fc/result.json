@@ -1,0 +1,17 @@
+{
+  "incidentId": "ef5311da-8a17-4e3a-97f7-42ed2cecfae3",
+  "proofDirectory": "\/storage\/emulated\/0\/Android\/data\/com.aistudio.eviddex.rkqvwz\/files\/verification\/progressive-cloud-97e194ab-f8a3-4729-b9be-3db8d00733fc",
+  "actualAppEngine": true,
+  "actualCameraWithAudio": true,
+  "progressiveCloudBeforeStop": true,
+  "recordingActiveAtProgressiveReceipt": true,
+  "pendingManifestVerified": true,
+  "firstMediaVerified": true,
+  "initialStopOutcome": "sealed",
+  "explicitRecoveryRequired": false,
+  "finalSealVerified": true,
+  "sealedCloudPackageVerified": true,
+  "packageSha256": "afc6acd5e8b4f96ae7a90699cee8c4988f9152f306d7ae80c3cdb89ca14d87e3",
+  "finalMediaChunks": 4,
+  "speechAccuracyProof": "Separate prerecorded native English\/Spanish and speaker fixtures; no live microphone injection in this test"
+}

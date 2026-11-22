@@ -1,0 +1,7 @@
+Video with audio stream initiated at 2026-10-11T20:58:06.509Z.
+Machine transcript: English/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+00:00.030–+00:04.570] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]
+[+00:07.624–+00:11.370] Speaker 2 (estimated): "grabada por Rafael Ernesto Morán, el Salvador." [language=es; confidence=unavailable]
+[+00:13.244–+00:19.977] Speaker 2 (estimated): "Segunda parte del ingenioso caballero Donkey Hote de la Mancha, por Miguel de Servantes" [language=es; confidence=unavailable]
+[+00:20.030–+00:24.739] Speaker 2 (estimated): "Sáverra Capítulos 33 y 34" [language=es; confidence=unavailable]
+[+00:27.995–+00:32.332] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]

@@ -1,0 +1,1 @@
+Interrupted 16 MiB upload retained its resumable session; retry completed, downloaded SHA-256 matched and repeated upload reused the same object generation.

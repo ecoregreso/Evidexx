@@ -1,0 +1,28 @@
+{
+  "kind": "remediation-regression",
+  "source": "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)/src/App.tsx",
+  "results": [
+    {
+      "backupCompleted": false,
+      "legacyMissingMedia": false,
+      "localWrites": 0,
+      "persistedCloudSynced": false,
+      "persistedSyncStatus": "pending"
+    },
+    {
+      "backupCompleted": true,
+      "legacyMissingMedia": false,
+      "localWrites": 1,
+      "persistedCloudSynced": true,
+      "persistedSyncStatus": "synced"
+    },
+    {
+      "backupCompleted": false,
+      "legacyMissingMedia": true,
+      "localWrites": 1,
+      "persistedCloudSynced": false,
+      "persistedSyncStatus": "pending"
+    }
+  ],
+  "note": "Exact production handler extracted at its source declaration boundaries and transpiled with esbuild; storage/provider dependencies are controlled memory-only doubles. No browser database, Firebase or user recording was changed."
+}

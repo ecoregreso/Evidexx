@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and basic preferences.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id"]
+    },
+    "Evidence": {
+      "title": "Evidence Record",
+      "description": "A single incident recording or evidence package.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "isoTimestamp": { "type": "string" },
+        "duration": { "type": "number" },
+        "mediaType": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "chunksCount": { "type": "number" },
+        "totalBytes": { "type": "number" },
+        "cloudSynced": { "type": "boolean" },
+        "cloudStorageKey": { "type": "string" },
+        "blockchain": { "type": "object" },
+        "transcript": { "type": "array" },
+        "ambientEvents": { "type": "array" },
+        "bookmarks": { "type": "array" },
+        "deviceMetadata": { "type": "object" },
+        "forensicReport": { "type": "object" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "userId", "title"]
+    },
+    "LedgerBlock": {
+      "title": "Ledger Block",
+      "description": "A single block in the cryptographic evidence chain.",
+      "type": "object",
+      "properties": {
+        "blockIndex": { "type": "number" },
+        "previousHash": { "type": "string" },
+        "currentHash": { "type": "string" },
+        "evidenceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "actionType": { "type": "string" },
+        "description": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "nonce": { "type": "number" },
+        "verifiedInCloud": { "type": "boolean" }
+      },
+      "required": ["blockIndex", "evidenceId", "userId", "currentHash"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "A message in a forensic assistant conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "gemini"] },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "voiceCommand": { "type": "string" }
+      },
+      "required": ["id", "conversationId", "sender", "role", "content", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Root user profile document."
+    },
+    "/users/{userId}/evidence/{evidenceId}": {
+      "schema": "Evidence",
+      "description": "Primary evidence metadata and transcript content."
+    },
+    "/users/{userId}/evidence/{evidenceId}/blocks/{blockId}": {
+      "schema": "LedgerBlock",
+      "description": "Cryptographic ledger blocks for specific evidence."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Forensic assistant chat messages."
+    }
+  }
+}

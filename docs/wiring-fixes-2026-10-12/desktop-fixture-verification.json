@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-10-12T13:44:18.503Z",
+  "verificationBoundary": "Actual desktop verifier module against fresh Android cloud downloads; browser sign-in and playback require separate proof.",
+  "pendingDesktopVerifier": {
+    "sealed": false,
+    "verifiedChunks": 1
+  },
+  "desktopVerifier": {
+    "sealed": true,
+    "verifiedChunks": 1
+  },
+  "changedTranscriptRejected": true,
+  "changedMediaRejected": true,
+  "changedPendingMediaRejected": true,
+  "sealVersion": 2,
+  "manifestSha256": "0a094959ae8d5c1c67d3ebe6741fa9ac7cc860b39e4388ab3ba28ce9e4d78bcd",
+  "pendingManifestSha256": "eeae1b57bbf05d58082b599d05ddaf8d0517f7e23dcbaf6039400ec883c4d6c2",
+  "desktopVerifierSourceSha256": "2d94554c66704a56bb8f4cff60ac2a88513b92fa7104d4cb1dfc6c59702d918c"
+}

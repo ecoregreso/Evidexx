@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.TwelveIssueRegressionTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-13T16:35:04.883Z" hostname="iPhone" time="8.364">
+  <properties/>
+  <testcase name="cancelBeforeInitializationCompletesNeverStartsMicrophoneEvenBeforeDeadline" classname="com.example.TwelveIssueRegressionTest" time="5.599"/>
+  <testcase name="ordinaryCaptureForegroundRefusalHasDurableFailureReceipt" classname="com.example.TwelveIssueRegressionTest" time="0.33"/>
+  <testcase name="databaseStallDoesNotBlockCaptureAndBoundedFileBacklogStopsTruthfully" classname="com.example.TwelveIssueRegressionTest" time="0.21"/>
+  <testcase name="savedMediaPreparationCanExceedCaptureStartupDeadlineAndSeal" classname="com.example.TwelveIssueRegressionTest" time="0.42"/>
+  <testcase name="stopCanCancelAnAdmittedNoticeBeforeItsLazyBodyStartsAndRejectsLateAdmission" classname="com.example.TwelveIssueRegressionTest" time="0.113"/>
+  <testcase name="partialWavCreatesPlayableDerivativePreservesOriginalAndAuthenticatesProvenance" classname="com.example.TwelveIssueRegressionTest" time="0.127"/>
+  <testcase name="stopBarrierIncludesTerminalNoticeInSealAndRejectsOrdinaryLateBookmarks" classname="com.example.TwelveIssueRegressionTest" time="0.11"/>
+  <testcase name="verificationReceiptPersistsAgainstExactSealWithoutRewritingEvidence" classname="com.example.TwelveIssueRegressionTest" time="0.079"/>
+  <testcase name="microphoneWithNoSamplesNeverClaimsReadyAndStopsWithExplanation" classname="com.example.TwelveIssueRegressionTest" time="0.169"/>
+  <testcase name="queuedAudioBookmarkKeepsTapTimeDespiteDelayedDatabaseWrite" classname="com.example.TwelveIssueRegressionTest" time="0.081"/>
+  <testcase name="liveAssistantSnapshotFollowsChangesAndKeepsRelationsOnSelectedIncident" classname="com.example.TwelveIssueRegressionTest" time="0.117"/>
+  <testcase name="savedMediaPreparationHasItsOwnDeadlineAndRetainsOriginalScript" classname="com.example.TwelveIssueRegressionTest" time="0.373"/>
+  <testcase name="independentDeviceSnapshotSealsValidateWithoutRenumberingLocalLedger" classname="com.example.TwelveIssueRegressionTest" time="0.16"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

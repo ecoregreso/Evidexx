@@ -1,0 +1,16 @@
+{
+  "session": "eviddex-call-browser-ac567f34fbd1",
+  "url": "http://127.0.0.1:5188/",
+  "isolatedBrowser": true,
+  "existingAccountOrDataTouched": false,
+  "authVaultProfileDeleted": true,
+  "signInUsedVisibleAuthModal": true,
+  "credentialInputViaPrivateStdin": true,
+  "hiddenReactStateChanged": false,
+  "networkMocks": false,
+  "permanentAccountHeaderVisible": true,
+  "nativeCloudVaultVisible": true,
+  "initialCloudRecordCount": 0,
+  "waitingForNativeCloudRecord": true,
+  "authVaultDirectLoginLimitation": "CLI navigation reloads initial calculator disguise and closes the sign-in modal before selector wait; authorized private stdin form-input fallback used."
+}

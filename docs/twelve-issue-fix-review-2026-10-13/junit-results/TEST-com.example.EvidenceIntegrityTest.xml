@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.EvidenceIntegrityTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-10-13T17:05:57.815Z" hostname="iPhone" time="0.708">
+  <properties/>
+  <testcase name="deletedBookmarkFails" classname="com.example.EvidenceIntegrityTest" time="0.042"/>
+  <testcase name="deletedLedgerFails" classname="com.example.EvidenceIntegrityTest" time="0.04"/>
+  <testcase name="missingMediaFails" classname="com.example.EvidenceIntegrityTest" time="0.034"/>
+  <testcase name="emptyMediaFails" classname="com.example.EvidenceIntegrityTest" time="0.031"/>
+  <testcase name="missingChunkFails" classname="com.example.EvidenceIntegrityTest" time="0.045"/>
+  <testcase name="blankMerkleRootFails" classname="com.example.EvidenceIntegrityTest" time="0.044"/>
+  <testcase name="modifiedRollingHashFails" classname="com.example.EvidenceIntegrityTest" time="0.036"/>
+  <testcase name="modifiedFinalHashFails" classname="com.example.EvidenceIntegrityTest" time="0.032"/>
+  <testcase name="changedMediaFails" classname="com.example.EvidenceIntegrityTest" time="0.041"/>
+  <testcase name="modifiedTranscriptFails" classname="com.example.EvidenceIntegrityTest" time="0.029"/>
+  <testcase name="missingIncidentFails" classname="com.example.EvidenceIntegrityTest" time="0.026"/>
+  <testcase name="unsealedIncidentFails" classname="com.example.EvidenceIntegrityTest" time="0.044"/>
+  <testcase name="invalidGenesisLinkFails" classname="com.example.EvidenceIntegrityTest" time="0.038"/>
+  <testcase name="missingFirstLedgerBlockFails" classname="com.example.EvidenceIntegrityTest" time="0.029"/>
+  <testcase name="validSealVerifiesAllChunks" classname="com.example.EvidenceIntegrityTest" time="0.037"/>
+  <testcase name="modifiedTelemetryFails" classname="com.example.EvidenceIntegrityTest" time="0.029"/>
+  <testcase name="validLegacySealRemainsReadableAndReportsCoverage" classname="com.example.EvidenceIntegrityTest" time="0.032"/>
+  <testcase name="reorderedChunkFails" classname="com.example.EvidenceIntegrityTest" time="0.029"/>
+  <testcase name="modifiedBookmarkFails" classname="com.example.EvidenceIntegrityTest" time="0.028"/>
+  <testcase name="modifiedBlockFails" classname="com.example.EvidenceIntegrityTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

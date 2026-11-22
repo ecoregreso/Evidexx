@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.VaultAccessTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-12T09:24:03.148Z" hostname="iPhone" time="3.683">
+  <properties/>
+  <testcase name="invalidOrEqualNewPinsAreRejected" classname="com.example.VaultAccessTest" time="0.016"/>
+  <testcase name="pinChangeRequiresRealSessionAndCurrentPin" classname="com.example.VaultAccessTest" time="1.096"/>
+  <testcase name="lockoutSurvivesNewAccessInstance" classname="com.example.VaultAccessTest" time="0.922"/>
+  <testcase name="backgroundLockInvalidatesPendingPinAndBiometricAttempts" classname="com.example.VaultAccessTest" time="0.16"/>
+  <testcase name="coldLaunchLockedAndNoUniversalDefaultPins" classname="com.example.VaultAccessTest" time="0.75"/>
+  <testcase name="legacyPinMigratesWithoutPlaintextAndRequiresRotation" classname="com.example.VaultAccessTest" time="0.737"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,31 @@
+{
+  "audit_date_local": "2026-10-11 America/Los_Angeles",
+  "app_changes": false,
+  "cloud_mutations": false,
+  "unauthenticated_firestore_probe": {
+    "method": "GET random nonexistent documents; no user document contents requested",
+    "user_evidence": "403 PERMISSION_DENIED",
+    "standalone_transcriptions": "403 PERMISSION_DENIED",
+    "scope": "Not a complete deployed rules audit; does not test writes or cross-account access"
+  },
+  "installed_vault_lock_probe": {
+    "device": "emulator-5554",
+    "package": "com.aistudio.eviddex.rkqvwz",
+    "locked_screen_observed": true,
+    "assistant_evidence_selector_after_lock": true,
+    "existing_case_identifier_visible": true,
+    "unlock_prompt_required": false,
+    "private_evidence_content_retained": false,
+    "cleanup": "Assistant closed; returned to Home. Vault remains session-locked."
+  },
+  "apk_bytes": 265322987,
+  "release_apk_or_aab_in_build_outputs": false,
+  "apk_zip_alignment_16kb": "passed",
+  "elf_alignment": "onnxruntime4j_jni has 4096-byte LOAD alignment for arm64-v8a and x86_64",
+  "generated_debug_gemini_key": "placeholder or empty; no working key embedded found",
+  "previous_test_reports_reviewed": {
+    "unit_tests": 53,
+    "latest_emulator_checks": 8,
+    "rerun_this_audit": false
+  }
+}

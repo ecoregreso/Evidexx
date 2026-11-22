@@ -1,0 +1,7 @@
+b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126  app/src/main/assets/speech2/base-tokens.txt
+14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba  app/src/main/assets/speech2/LICENSE
+5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94  app/src/main/assets/speech2/embedding.onnx
+9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d  app/src/main/assets/speech2/base-decoder.int8.onnx
+0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11  app/src/main/assets/speech2/base-encoder.int8.onnx
+d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d  app/src/main/assets/speech2/model.int8.onnx
+5a629a899888cb2760e245d9d5340858b15591aee7fa13644cf57199ff2829b9  app/libs/sherpa-onnx-1.12.14.aar

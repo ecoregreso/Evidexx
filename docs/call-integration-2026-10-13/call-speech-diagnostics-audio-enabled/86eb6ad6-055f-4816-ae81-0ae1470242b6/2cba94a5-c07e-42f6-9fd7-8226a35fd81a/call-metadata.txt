@@ -1,0 +1,2 @@
+EVIDDEX_CALL_V1
+{"callerName":"Injected bilingual fixture speakers","callerNumber":"+1 555 010 0024","direction":"UNKNOWN","consentAffirmed":true,"noticeRequested":false,"consentAffirmedAtMs":1791889018523,"captureMode":"MICROPHONE_SPEAKERPHONE"}

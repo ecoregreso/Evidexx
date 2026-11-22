@@ -1,0 +1,142 @@
+{
+  "app/src/androidTest/java/com/example/LiveProgressiveCloudTest.kt": {
+    "expectedPatchPostimage": "043e12a",
+    "restoredGitBlob": "043e12aec81ce2a73cc644368685cfbc90021bfa",
+    "sha256": "49525ab35030ae7881c45fd9d877550fbd2229e8a53ca8394b6daa52473e747f"
+  },
+  "app/src/androidTest/java/com/example/PendingRetryUiTest.kt": {
+    "expectedPatchPostimage": "4fa68f2",
+    "restoredGitBlob": "4fa68f2eff89c2f67539456822daa7a945358985",
+    "sha256": "219bfda731272a3b42757aaf4c9711d8a7664c5136ce87b46211904a971049b8"
+  },
+  "app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt": {
+    "expectedPatchPostimage": "973f6d6",
+    "restoredGitBlob": "973f6d6da60602bdb7fcd30650ca49c908fbf40b",
+    "sha256": "60dac04b95a0f1d5f5caa42264e789e5303a960d0e6f2cf5137b3810b04cca71"
+  },
+  "app/src/androidTest/java/com/example/RecorderServiceTest.kt": {
+    "expectedPatchPostimage": "1f638f4",
+    "restoredGitBlob": "1f638f4c641b360041d13155385af11f1b69d4af",
+    "sha256": "2d863027bd3b4862c9f864814fa56acc84e342e4f5e1f89c670d24075161a17e"
+  },
+  "app/src/androidTest/java/com/example/RecoveryPlatformTimeoutTest.kt": {
+    "expectedPatchPostimage": "1a12d28",
+    "restoredGitBlob": "1a12d289792c0298c4f5c32065e7b57624896ba0",
+    "sha256": "49bdecdefd30d14a9ec3d6405508941ff2f1e3a9acee16facf2f4a0f344243c5"
+  },
+  "app/src/androidTest/java/com/example/TestVaultSetup.kt": {
+    "expectedPatchPostimage": "e0def50",
+    "restoredGitBlob": "e0def50749feaa9a7a893f205bdb9856ebbcd586",
+    "sha256": "086f2a79adce7b84c3fdc46aaeaa5aaa35c309919cf80ce69a94c26cd2b7d53e"
+  },
+  "app/src/androidTest/java/com/example/VideoEvidenceTest.kt": {
+    "expectedPatchPostimage": "fb14dbb",
+    "restoredGitBlob": "fb14dbb4c27ace9633f722c69c3e6be8e0b59ca8",
+    "sha256": "0018252ef7bbec06ca2b311261ce305419bff0ee045a699a24502b2c73c55716"
+  },
+  "app/src/main/java/com/example/EviddexApplication.kt": {
+    "expectedPatchPostimage": "db8e2bf",
+    "restoredGitBlob": "db8e2bf73b7f7e70c68d3d6add05b8d3ff6d8113",
+    "sha256": "ac565b3a56c61eb04997750cc9c18608cde6ee379f8b77fa80fd0dad70fda75c"
+  },
+  "app/src/main/java/com/example/recorder/AudioChunkRecorder.kt": {
+    "expectedPatchPostimage": "6d98974",
+    "restoredGitBlob": "6d989741df51ae1a2ffaef420d8477db1a281a66",
+    "sha256": "d041b1c10d7a9175a099ca26bf4abf684166b0d777c6e7b22e3aa64c770a48e1"
+  },
+  "app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt": {
+    "expectedPatchPostimage": "ef72369",
+    "restoredGitBlob": "ef723694032a54d55da7cfceb041dd73d8b8d60f",
+    "sha256": "20377006fd037abdf8b7fb38a0ce27c62ac682543340b19ed1b36737df6df1fb"
+  },
+  "app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt": {
+    "expectedPatchPostimage": "a5252bf",
+    "restoredGitBlob": "a5252bf7a7e68cf3cab6904e1121df76102b02a5",
+    "sha256": "4ee4f09672735d4d067b93eae0b9cc892ca5a33a9621b0e5ae80db7e3e7a2db3"
+  },
+  "app/src/main/java/com/example/recorder/RecordingSources.kt": {
+    "expectedPatchPostimage": "f4e674e",
+    "restoredGitBlob": "f4e674e1fd4257a65eb443c12ea747aff929c95a",
+    "sha256": "0b9147c95b5edb7cc5cb9e3d7f4c6a479e2f9852768c94d947010df210e360ce"
+  },
+  "app/src/main/java/com/example/recorder/VideoChunkRecorder.kt": {
+    "expectedPatchPostimage": "257a82a",
+    "restoredGitBlob": "257a82a77c97f8224323297bcf0d28b0fc69ff34",
+    "sha256": "c25d9eafe8174a191a67b0c17cd10750592a999a740e2f8c05940fd44a95ba18"
+  },
+  "app/src/main/java/com/example/service/ForensicRecorderService.kt": {
+    "expectedPatchPostimage": "50a65b3",
+    "restoredGitBlob": "50a65b388dd7e91f81d19b95184f44a1ae8ff10e",
+    "sha256": "73eb0d17a9f43c2cca5e44d792e3151c1f6c37e0aae2e2bfa5d94cbac162058e"
+  },
+  "app/src/main/java/com/example/service/RecorderServiceOperations.kt": {
+    "expectedPatchPostimage": "09849b9",
+    "restoredGitBlob": "09849b91a678c49c977dcdaa4a82f11cfe82d5a9",
+    "sha256": "b9c33c7b3a7f64ad267562b86a19441f168167fa30cf8970e1b42f58873ab1a4"
+  },
+  "app/src/main/java/com/example/service/RecoveryRequests.kt": {
+    "expectedPatchPostimage": "1bf338d",
+    "restoredGitBlob": "1bf338d5a3e20e1e74770b334b1d22e56401c389",
+    "sha256": "214c930528787f6ab101a8cb336aee3e6f0345c14d3a875044bf8b1cee87afde"
+  },
+  "app/src/main/java/com/example/ui/recorder/RecorderScreen.kt": {
+    "expectedPatchPostimage": "6facbed",
+    "restoredGitBlob": "6facbed079ea7c9063fc2bec481a36e0477eab1c",
+    "sha256": "75036f87f588d2876efd86cef2cc13798fc61d1645da1b641259d8795c4d7441"
+  },
+  "app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt": {
+    "expectedPatchPostimage": "8242b75",
+    "restoredGitBlob": "8242b751bc7fe70bc9ae1a959cd3d9d53285f390",
+    "sha256": "8bbdfddb51497c626916da0ececaa4317b4c6cb4d5b2e6911872e7ab4fa1ea25"
+  },
+  "app/src/test/java/android/hardware/camera2/OwnershipCameraFakes.java": {
+    "expectedPatchPostimage": "e6e59b0",
+    "restoredGitBlob": "e6e59b0742fc7091d718154eabc58d0b0fd968e8",
+    "sha256": "8431090410a4811449335e5b7f9a6e469ab9e175910548814157261e3b82bf74"
+  },
+  "app/src/test/java/com/example/CameraOwnershipTest.kt": {
+    "expectedPatchPostimage": "5a14f02",
+    "restoredGitBlob": "5a14f02ae8d1e6c1119f521c8a7cf2076a61ad0a",
+    "sha256": "a555cf1ab50b4f2f56150510c9557382f57e5242ad39560a682c2d8eae7b9604"
+  },
+  "app/src/test/java/com/example/EvidenceIntegrityTest.kt": {
+    "expectedPatchPostimage": "7fbfc03",
+    "restoredGitBlob": "7fbfc03611a12aa70b5ec8b6b3e2e418d546df71",
+    "sha256": "0bf69b545999c8fcd59c9d2a7527f073b76f008a706d51a917de6ae7fcc5663c"
+  },
+  "app/src/test/java/com/example/EvidenceMigrationTest.kt": {
+    "expectedPatchPostimage": "14e516b",
+    "restoredGitBlob": "14e516be82fca3c223fa92423e4ff9c1d66ae049",
+    "sha256": "31c0086b852291a97d392fddb140408f24f2fc2f5740724c2dca295f2dfd2b22"
+  },
+  "app/src/test/java/com/example/ExampleRobolectricTest.kt": {
+    "expectedPatchPostimage": "1749140",
+    "restoredGitBlob": "174914021ddb7404381b2904e72468348d65201b",
+    "sha256": "ff95e2327b1b957f084e4dc515893cf9a33cca83e8970283c2e3ad9619ae2e8a"
+  },
+  "app/src/test/java/com/example/RecordingFinalizationTest.kt": {
+    "expectedPatchPostimage": "3af6600",
+    "restoredGitBlob": "3af6600db1cf263c7012fcbe978d8fee33c5a739",
+    "sha256": "305661d65027b75c142ba1bc8556c0a6de82ebfddf8727c6aaec69b52c2f7b5c"
+  },
+  "app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt": {
+    "expectedPatchPostimage": "3cb4538",
+    "restoredGitBlob": "3cb453835af9dd8b3fed19a101c905e9905528fa",
+    "sha256": "27f62b9c23b5bf14c96e0e5ddbe95ff09bea98cd2856e28da91eb5116adcb4dd"
+  },
+  "app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt": {
+    "expectedPatchPostimage": "d286f3f",
+    "restoredGitBlob": "d286f3f6aa24add93ba5de8cf84b32f5ce951ace",
+    "sha256": "3f6fb4398da12582d3f1eae5b47e32ab41b89a6ade5a467143f412781778f00e"
+  },
+  "app/src/test/java/com/example/SpeechLeaseRecoveryTest.kt": {
+    "expectedPatchPostimage": "50756c4",
+    "restoredGitBlob": "50756c4a18a22fc6c606730e813d9eda20789057",
+    "sha256": "a73291adeb8042f37dd09649e7aaefbf19e0c505bdd708902b3968e11de9a4c9"
+  },
+  "app/src/test/java/com/example/VideoShutdownTest.kt": {
+    "expectedPatchPostimage": "265e321",
+    "restoredGitBlob": "265e321e554abf2905c3ad97ea5149d9dc885db7",
+    "sha256": "b59248028c3c524369925349c308db9d04bbf48f2f70a278069eab2d2802bb0f"
+  }
+}

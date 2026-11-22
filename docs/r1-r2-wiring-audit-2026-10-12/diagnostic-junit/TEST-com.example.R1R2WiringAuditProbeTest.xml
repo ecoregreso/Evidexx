@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.R1R2WiringAuditProbeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-12T09:24:47.642Z" hostname="iPhone" time="3.349">
+  <properties/>
+  <testcase name="slowPendingJournalWriteKeepsStopFinalizingBeyondSpeechDrainBudget" classname="com.example.R1R2WiringAuditProbeTest" time="3.127"/>
+  <testcase name="audioStopHasNoDeadlineWhileItsCaptureJobRemainsAlive" classname="com.example.R1R2WiringAuditProbeTest" time="0.036"/>
+  <testcase name="finalChunkCanBeSkippedWhenEmptyQueryResumesAfterInputCloses" classname="com.example.R1R2WiringAuditProbeTest" time="0.053"/>
+  <system-out><![CDATA[SPEECH_DRAIN budgetMs=100 additionalJournalDelayMs=500 stopCompleted=false finalizing=true unresolved=false
+AUDIO_STOP virtualElapsedMs=120000 stopCompleted=false captureCompleted=false
+LAST_CHUNK_RACE chunks=1 submitted=0 processed=0 state=COMPLETE sealed=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

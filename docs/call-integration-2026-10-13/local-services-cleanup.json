@@ -1,0 +1,15 @@
+{
+  "taskViteServers": [
+    {
+      "pid": 296547,
+      "port": "5188"
+    },
+    {
+      "pid": 333477,
+      "port": "4173"
+    }
+  ],
+  "privateBrowserClosed": true,
+  "disposableEmulatorStopped": true,
+  "privatePulseExitRequested": true
+}

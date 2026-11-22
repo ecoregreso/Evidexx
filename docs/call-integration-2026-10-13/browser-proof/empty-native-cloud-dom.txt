@@ -1,0 +1,35 @@
+- generic [ref=e1] clickable [onclick]
+  - generic [ref=e2] clickable [onclick]
+    - banner
+      - button "Navigation and system controls menu" [expanded=false, ref=e8]
+        - image "EVIDDEX"
+      - navigation
+        - button "Home" [ref=e9]
+          - StaticText "Home"
+        - button "Recorder" [ref=e10]
+          - StaticText "Recorder"
+        - button "Vault" [ref=e11]
+          - StaticText "Vault"
+        - button "Ledger" [ref=e12]
+          - StaticText "Ledger"
+      - button "Install / APK" [ref=e4]
+        - StaticText "Install / APK"
+      - button "AI Chatbot" [ref=e5]
+        - StaticText "AI Chatbot"
+      - button "Cloud Sync" [ref=e6]
+        - StaticText "Cloud Sync"
+      - button "Account: <disposable-test-account>" [ref=e7]
+        - StaticText "Account"
+    - main
+      - generic
+        - heading "Android cloud evidence" [level=2, ref=e13]
+        - paragraph
+          - StaticText "Signed in as <disposable-test-account>. Recording updates appear here as segments reach cloud storage."
+        - paragraph
+          - StaticText "No Android evidence has reached this account yet."
+      - generic
+        - heading "Subscriptions unavailable" [level=2, ref=e14]
+        - paragraph
+          - StaticText "Billing is disabled in this build. Android cloud evidence remains available in the Vault with the same account used on your phone. No payment is required to open those recordings."
+    - button "FORENSIC AI" [ref=e3]
+      - StaticText "FORENSIC AI"

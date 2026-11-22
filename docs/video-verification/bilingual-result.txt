@@ -1,0 +1,7 @@
+Video with audio stream initiated at .
+Machine transcript: English/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+00:00.240–+00:04.710] Speaker 1 (estimated): "he began a confused complaint against the wizard who had vanished behind the curtain on the left" [language=en; confidence=0.95]
+[+00:07.661–+00:11.471] Speaker 2 (estimated): "grabada por rafael ernesto moran el salvador" [language=es; confidence=0.92]
+[+00:13.319–+00:20.819] Speaker 2 (estimated): "segunda parte del ingenioso caballero don quijote de la mancha por miguel de cervantes saavedra" [language=es; confidence=1.00]
+[+00:21.831–+00:24.861] Speaker 2 (estimated): "capítulos treinta y tres y treinta y cuatro" [language=es; confidence=0.97]
+[+00:27.989–+00:32.429] Speaker 1 (estimated): "he began to confused complaint against the wizard who had vanished behind the curtain on the left" [language=en; confidence=0.94]

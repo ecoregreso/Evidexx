@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ExampleRobolectricTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-12T12:47:18.183Z" hostname="iPhone" time="6.48">
+  <properties/>
+  <testcase name="read string from context" classname="com.example.ExampleRobolectricTest" time="6.32"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

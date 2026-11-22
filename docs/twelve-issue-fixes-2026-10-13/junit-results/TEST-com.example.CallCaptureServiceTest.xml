@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.CallCaptureServiceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-13T16:35:14.229Z" hostname="iPhone" time="0.482">
+  <properties/>
+  <testcase name="oldCallStopAndBookmarkCannotAffectAnotherSession" classname="com.example.CallCaptureServiceTest" time="0.035"/>
+  <testcase name="malformedCallContextNeverStartsCaptureOrForeground" classname="com.example.CallCaptureServiceTest" time="0.025"/>
+  <testcase name="admittedRequestIsIdempotentAndDoesNotBecomeActiveBeforeNativeReady" classname="com.example.CallCaptureServiceTest" time="0.047"/>
+  <testcase name="storedReceiptsBindExactRequestsAndRetainLatestCreationAcrossLateResults" classname="com.example.CallCaptureServiceTest" time="0.039"/>
+  <testcase name="stopCancelsNoticeAndReleasesLocalPlaybackBeforeItCanFinish" classname="com.example.CallCaptureServiceTest" time="0.049"/>
+  <testcase name="foregroundRefusalProvidesReceiptAndNeverStartsMicrophone" classname="com.example.CallCaptureServiceTest" time="0.039"/>
+  <testcase name="failedNoticeNeverClaimsSuccessfulGenerationOrRemoteConsent" classname="com.example.CallCaptureServiceTest" time="0.051"/>
+  <testcase name="processReopenInterruptsOnlyActiveReceiptsAndRetainsSavedEvidenceIdentity" classname="com.example.CallCaptureServiceTest" time="0.048"/>
+  <testcase name="busyRecordingRejectsCallWithoutChangingVideoForegroundOwnership" classname="com.example.CallCaptureServiceTest" time="0.043"/>
+  <testcase name="requestedNoticeWaitsForMicrophoneAndRecordsOnlyLocalGeneration" classname="com.example.CallCaptureServiceTest" time="0.052"/>
+  <testcase name="oldNoticeCompletionCannotBookmarkANewerSession" classname="com.example.CallCaptureServiceTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

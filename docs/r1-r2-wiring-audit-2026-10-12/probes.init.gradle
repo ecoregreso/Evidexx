@@ -1,0 +1,14 @@
+// Adds diagnostic-only tests and reuses temporary generated build storage.
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.layout.buildDirectory.set(new File('/tmp/eviddex-r1-r2-build'))
+        p.android.sourceSets.getByName('test').kotlin.srcDir(
+            new File(p.rootProject.projectDir, 'docs/r1-r2-wiring-audit-2026-10-12/probes'))
+    }
+}
+
+allprojects { p ->
+    p.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        if (p.rootProject.hasProperty('excludeAuditProbes')) filter.excludeTestsMatching('com.example.R1R2WiringAuditProbeTest')
+    }
+}

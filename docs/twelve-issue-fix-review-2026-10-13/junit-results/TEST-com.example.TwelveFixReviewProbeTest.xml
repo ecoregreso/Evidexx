@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.TwelveFixReviewProbeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-13T17:06:08.161Z" hostname="iPhone" time="0.239">
+  <properties/>
+  <testcase name="damagedImportDisappearsWhileDirectoryStillSuppressesRedownload" classname="com.example.TwelveFixReviewProbeTest" time="0.069"/>
+  <testcase name="importedVerificationUsesCachedSnapshotAndIgnoresChangedManifest" classname="com.example.TwelveFixReviewProbeTest" time="0.042"/>
+  <testcase name="damagedAuxiliaryReceiptStoreThrowsInsteadOfPreservingVaultAvailability" classname="com.example.TwelveFixReviewProbeTest" time="0.019"/>
+  <testcase name="exportCanLabelStalePayloadVerifiedEvenWhenItsMetadataSealDoesNotMatch" classname="com.example.TwelveFixReviewProbeTest" time="0.041"/>
+  <testcase name="missingSealCannotBindAFailedReceiptAndLedgerStillDetectsIt" classname="com.example.TwelveFixReviewProbeTest" time="0.029"/>
+  <testcase name="priorJournalDropsRecoveryProvenanceAndOriginalTamperingStillVerifies" classname="com.example.TwelveFixReviewProbeTest" time="0.036"/>
+  <system-out><![CDATA[REVIEW_F05_F10: damaged copy hidden; files retained; exists remains true so restore skips redownload
+REVIEW_F05_F10: stored manifest changed; cached snapshot verification still returns Valid
+REVIEW_F10: corrupt auxiliary receipt JSON throws during construction; Vault has no catch around lazy store creation
+REVIEW_EXPORT: live DB seal valid; exported stale script labelled passed/metadataProtected; production manifest parser rejects it
+REVIEW_F10: ledger detects orphan sealed incident; receipt applies(null) is false; no block exists for per-block publication
+REVIEW_F03: prior journal present; original bytes preserved during recovery; provenance missing; altered original still returns Valid
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

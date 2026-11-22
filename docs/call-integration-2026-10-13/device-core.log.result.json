@@ -1,0 +1,10 @@
+{
+  "okay": false,
+  "expectedTests": 11,
+  "passedTests": null,
+  "commandExit": 0,
+  "durationSeconds": 260.259,
+  "selection": "com.example.CallCaptureUiTest,com.example.RecorderServiceTest,com.example.VideoEvidenceTest#backgroundVideoStopReportsSealOrPendingRetryAndSealsExactlyOnce,com.example.VideoEvidenceTest#mp4SpeechUsesProductionStopBudgetThenExplicitRetryAndVerifiesTwoSpeakers,com.example.VideoEvidenceTest#onScreenVideoStopReportsSealOrPendingRetryWithAutomaticAudioAndDetectsTamper,com.example.PendingRetryUiTest,com.example.SpeechLanguagesTest,com.example.LiveTranscriptScriptTest#firstFiveSecondSegmentProducesWordsWithoutStopOrMoreAudio",
+  "extras": [],
+  "log": "/tmp/eviddex-call-proof/device-core.log"
+}

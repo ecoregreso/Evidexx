@@ -1,0 +1,12 @@
+{
+  "okay": true,
+  "expectedTests": 1,
+  "passedTests": 1,
+  "commandExit": 0,
+  "durationSeconds": 18.495,
+  "selection": "com.example.CallSpeechDiagnosticsTest",
+  "extras": [
+    "callMicrophoneDiagnostics=true"
+  ],
+  "log": "/tmp/eviddex-call-proof/call-speech-diagnostics.log"
+}

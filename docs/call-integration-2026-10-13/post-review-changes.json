@@ -1,0 +1,14 @@
+{
+  "/home/joe/Downloads/EVIDDEX-App/app/src/androidTest/java/com/example/CallCaptureUiTest.kt": {
+    "before": "dacb4e0a0ea529ed907671804add668c069f162986bcdc676a9694d4a8fd41dc",
+    "after": "623f370275959fa82558b6b3a19a66b9c10053d1fcd3c1a5961673792ea329a3"
+  },
+  "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)/src/components/NativeCloudVault.tsx": {
+    "before": "da35cdd438f10807f5e38c0c74b2c43c8a9011f8b47bed41d5a7836e16652ac0",
+    "after": "1575d902b898d581877d3581cd96b30a91d20506605fa73521784b3558eb9810"
+  },
+  "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)/scripts/test-call-capture-metadata.mjs": {
+    "before": "8fe3ee11033079fcd097151dd1c9b086338d7e84bbf663787ebc4bafd4d36aba",
+    "after": "804fe48934f176d7e60fce0ee4b6bfe663e7898dd9042c0603d0cf2523a2ceb1"
+  }
+}

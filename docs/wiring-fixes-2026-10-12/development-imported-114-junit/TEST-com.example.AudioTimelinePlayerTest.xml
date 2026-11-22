@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.AudioTimelinePlayerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-12T12:47:01.374Z" hostname="iPhone" time="0.119">
+  <properties/>
+  <testcase name="releasedBackendCannotAdvanceNewTimeline" classname="com.example.AudioTimelinePlayerTest" time="0.085"/>
+  <testcase name="backendFailureIsVisibleAndReleasesPlayer" classname="com.example.AudioTimelinePlayerTest" time="0.002"/>
+  <testcase name="seekUsesCorrectChunkAndOffsetAndPreservesPause" classname="com.example.AudioTimelinePlayerTest" time="0.002"/>
+  <testcase name="completionAdvancesThroughAllChunksIncludingFinalPartial" classname="com.example.AudioTimelinePlayerTest" time="0.002"/>
+  <testcase name="missingFileIsAnErrorAndNeverClaimsPlayback" classname="com.example.AudioTimelinePlayerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

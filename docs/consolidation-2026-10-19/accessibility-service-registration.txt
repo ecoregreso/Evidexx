@@ -1,0 +1,4 @@
+1 services found:
+  Service #0:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.aistudio.eviddex.rkqvwz/com.example.service.CallAccessibilityService

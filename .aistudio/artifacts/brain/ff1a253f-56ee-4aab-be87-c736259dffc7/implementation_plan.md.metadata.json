@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan to automate the Android APK build in GitHub Actions CI/CD, publish signed APK artifacts and GitHub Releases with SHA-256 digests, and upgrade the EVIDDEX backend and Download Modal to support both local APK builds and automatic GitHub Release APK distribution.",
+  "updatedAt":  "2026-11-22T13:45:29.742633665Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

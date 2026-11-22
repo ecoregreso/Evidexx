@@ -1,0 +1,62 @@
+{
+  "app/src/main/java/com/example/export/EvidencePackageExporter.kt": {
+    "before": "0a1428467342342efaca85dfc41f321190057c7302f796eca545a7db575f23a0",
+    "after": "0a1428467342342efaca85dfc41f321190057c7302f796eca545a7db575f23a0",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/crypto/EvidenceSeal.kt": {
+    "before": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb",
+    "after": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/crypto/LedgerVerifier.kt": {
+    "before": "fc1e73250a3b64292ec9b0b4860d71985018524e6c34487dffedf7a3b8776c4f",
+    "after": "fc1e73250a3b64292ec9b0b4860d71985018524e6c34487dffedf7a3b8776c4f",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/security/EvidenceFiles.kt": {
+    "before": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9",
+    "after": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/data/local/EvidenceDatabase.kt": {
+    "before": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9",
+    "after": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9",
+    "unchanged": true
+  },
+  "app/src/main/assets/cloud/firebase-config.json": {
+    "before": "6b589815c8eae083a05542b2e0e6624553744e349ea0c93311fdf583deeb12ee",
+    "after": "6b589815c8eae083a05542b2e0e6624553744e349ea0c93311fdf583deeb12ee",
+    "unchanged": true
+  },
+  "debug.keystore": {
+    "before": "6ec7f941c08f9d2ff807d0142792d4fce01dee6577dd684c98236cd95e4fd4cb",
+    "after": "6ec7f941c08f9d2ff807d0142792d4fce01dee6577dd684c98236cd95e4fd4cb",
+    "unchanged": true
+  },
+  "app/build.gradle.kts": {
+    "before": "98280e29914e969e8c04fa0a8f25c4002ee4aab9b0895681f097a8e4cb0c6ee2",
+    "after": "98280e29914e969e8c04fa0a8f25c4002ee4aab9b0895681f097a8e4cb0c6ee2",
+    "unchanged": true
+  },
+  "app/src/main/assets/speech2/base-encoder.int8.onnx": {
+    "before": "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11",
+    "after": "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11",
+    "unchanged": true
+  },
+  "app/src/main/assets/speech2/base-decoder.int8.onnx": {
+    "before": "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d",
+    "after": "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d",
+    "unchanged": true
+  },
+  "app/src/main/assets/speech2/embedding.onnx": {
+    "before": "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94",
+    "after": "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94",
+    "unchanged": true
+  },
+  "app/src/main/assets/speech2/model.int8.onnx": {
+    "before": "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d",
+    "after": "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d",
+    "unchanged": true
+  }
+}

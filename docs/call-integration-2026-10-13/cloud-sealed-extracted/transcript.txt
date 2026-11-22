@@ -1,0 +1,17 @@
+CALL CONTEXT: Manual microphone / speakerphone capture; both-party audio capture is unverified.
+Caller name provided by user: María disposable caller a9c52087.
+Caller number provided by user: +1 555 010 a9c52087.
+Call direction provided by user: incoming.
+Consent: user-affirmed; consent and participant identity are unverified. Affirmation time (Unix ms): 1791888484866.
+Audible recording notice requested: true. A request does not verify that another party heard a notice.
+Audio stream initiated at 2026-10-13T10:48:04.866Z.
+Machine transcript: English/Spanish, offline; model=Whisper-base-int8/sherpa-onnx-1.12.14; diarization=pyannote+speaker-embedding; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+13s] BOOKMARK: LOCAL_NOTICE_REQUESTED - Recorder requested a local sound. This does not verify that a remote party heard notice or gave consent.
+[+13s] BOOKMARK: LOCAL_NOTICE_GENERATION_STARTED - Android accepted local tone generation. Audible output, recording of the tone and remote receipt are unverified.
+[+13s] BOOKMARK: LOCAL_NOTICE_GENERATION_ENDED - Local tone generation interval ended. This is not proof of remote audibility or consent.
+SEGMENT 0: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+[+19s] BOOKMARK: Call verification note - User-provided disposable call cloud note a9c52087
+SEGMENT 1: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 2: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 3: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 4: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true

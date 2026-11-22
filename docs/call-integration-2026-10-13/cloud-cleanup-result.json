@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "projectId": "gen-lang-client-0288644335",
+  "accountUid": "vGWrxxCN47gFGRTjvdCMzZM3jFV2",
+  "deletedStorageVersions": 61,
+  "deletedEvidenceDocuments": 12,
+  "rootDocumentDeleted": false,
+  "authDeletionAcknowledged": true,
+  "credentialsRetained": false,
+  "remainingStorageVersions": 0,
+  "remainingEvidenceDocuments": 0,
+  "rootDocumentAbsent": true,
+  "authLoginRejectedAfterDeletion": true
+}

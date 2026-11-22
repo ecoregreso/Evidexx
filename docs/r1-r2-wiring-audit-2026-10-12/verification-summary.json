@@ -1,0 +1,608 @@
+{
+  "date": "2026-10-12",
+  "scope": "Audit only of prior R1/R2 remediation",
+  "baseline_existing_tests": {
+    "tests": 72,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "diagnostic_probes": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "diagnostic_pass_meaning": "Passing probes reproduce undesirable current behavior, not a fix.",
+  "combined_first_run": {
+    "tests": 75,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "combined_first_run_failure": "VideoShutdownTest encountered UncaughtExceptionsBeforeTest with background SQLCipher UnsatisfiedLinkError from native Application startup in host JVM. Separate baseline and isolated diagnostic runs follow; combined run did not pass.",
+  "previous_android_tests_reviewed_not_rerun": {
+    "tests": 8,
+    "failures": 0,
+    "seconds": 165.336,
+    "device": "emulator-5586; disposable AVD; API 35; x86_64"
+  },
+  "source_hash_count": 107,
+  "sources": {
+    "app/src/main/AndroidManifest.xml": {
+      "expected_sha256": "18bf02aac4ccbb041d712be65b483ad4c0e7086567d0b7b71e90f40b147faaa9",
+      "actual_sha256": "18bf02aac4ccbb041d712be65b483ad4c0e7086567d0b7b71e90f40b147faaa9",
+      "matches": true
+    },
+    "app/src/main/java/com/example/EviddexApplication.kt": {
+      "expected_sha256": "f860efbb413b15466ab19db9cf3bc2f5cff0d1e0c31bbe95c98fe9988011e17a",
+      "actual_sha256": "f860efbb413b15466ab19db9cf3bc2f5cff0d1e0c31bbe95c98fe9988011e17a",
+      "matches": true
+    },
+    "app/src/main/java/com/example/MainActivity.kt": {
+      "expected_sha256": "739f22f40eaa6705d18bc2ad655f7e874ce700e33f545ba88e1e55bbfda7cd7f",
+      "actual_sha256": "739f22f40eaa6705d18bc2ad655f7e874ce700e33f545ba88e1e55bbfda7cd7f",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ai/GeminiForensicAnalyst.kt": {
+      "expected_sha256": "18ab7dd805d33c56963b7fb5a89e0138e0bd2d334bf28c4a51be874c1ec61e83",
+      "actual_sha256": "18ab7dd805d33c56963b7fb5a89e0138e0bd2d334bf28c4a51be874c1ec61e83",
+      "matches": true
+    },
+    "app/src/main/java/com/example/telemetry/TelemetryManager.kt": {
+      "expected_sha256": "a7b5e44c8bfd7163dca46b1f72f10e0a25b59a555701de8c62322088bbcfbc2f",
+      "actual_sha256": "a7b5e44c8bfd7163dca46b1f72f10e0a25b59a555701de8c62322088bbcfbc2f",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/EncodedSegmentWriter.kt": {
+      "expected_sha256": "b6c475c3d2e1996fe619bf875f9115fc2b115edc6e5bc2f60c5ef1e7e0366d62",
+      "actual_sha256": "b6c475c3d2e1996fe619bf875f9115fc2b115edc6e5bc2f60c5ef1e7e0366d62",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt": {
+      "expected_sha256": "136bc07c6cb4be3903da40f73c9f2d19cf4ad89006c38a6064d20d8c4346896f",
+      "actual_sha256": "136bc07c6cb4be3903da40f73c9f2d19cf4ad89006c38a6064d20d8c4346896f",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/RecordingSources.kt": {
+      "expected_sha256": "934f2a2feaaa2bade2d323e6b8514c19b88b5938df3c032484d12e7b9c47c7c4",
+      "actual_sha256": "934f2a2feaaa2bade2d323e6b8514c19b88b5938df3c032484d12e7b9c47c7c4",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/CaptureRecovery.kt": {
+      "expected_sha256": "d0d97bee95d7626ee1e4dcf884b74afd4e33047447a56009b084e8a802c61468",
+      "actual_sha256": "d0d97bee95d7626ee1e4dcf884b74afd4e33047447a56009b084e8a802c61468",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt": {
+      "expected_sha256": "895c5e33fb39119ce208027e6224ba0ff72b80f5bfa152790fac883e206e108d",
+      "actual_sha256": "895c5e33fb39119ce208027e6224ba0ff72b80f5bfa152790fac883e206e108d",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/VideoChunkRecorder.kt": {
+      "expected_sha256": "3c44168c9e055075db7c7d169a8c6cdee4e0124ddcc5e1cf3858afc578802676",
+      "actual_sha256": "3c44168c9e055075db7c7d169a8c6cdee4e0124ddcc5e1cf3858afc578802676",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/PcmUpsampler.kt": {
+      "expected_sha256": "c50af7965f2eb1b4d48226611ae02fc16b8d6fe6f1bb9ffa02bfc1ff1743d31c",
+      "actual_sha256": "c50af7965f2eb1b4d48226611ae02fc16b8d6fe6f1bb9ffa02bfc1ff1743d31c",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/AudioChunkRecorder.kt": {
+      "expected_sha256": "ae29efaa05b70f89bdb4d124795159ecd3d48e23fcac23397620a8acedf93d18",
+      "actual_sha256": "ae29efaa05b70f89bdb4d124795159ecd3d48e23fcac23397620a8acedf93d18",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/SpeakerClusterer.kt": {
+      "expected_sha256": "c8802099b64d8a72be519e45d78a0e112970806bececd0e5aaebcd1921b3e2fa",
+      "actual_sha256": "c8802099b64d8a72be519e45d78a0e112970806bececd0e5aaebcd1921b3e2fa",
+      "matches": true
+    },
+    "app/src/main/java/com/example/recorder/RecordedAudioDecoder.kt": {
+      "expected_sha256": "2c736f6d4d416b464c84ac90ef2de2d3b419111f9a33e1ab16b336436d1303b3",
+      "actual_sha256": "2c736f6d4d416b464c84ac90ef2de2d3b419111f9a33e1ab16b336436d1303b3",
+      "matches": true
+    },
+    "app/src/main/java/com/example/cloud/CloudVaultRestore.kt": {
+      "expected_sha256": "42a29cbbde49e30da1ab7e0371c905d8fd4710c8dd573ce436b1e2348f5aaa16",
+      "actual_sha256": "42a29cbbde49e30da1ab7e0371c905d8fd4710c8dd573ce436b1e2348f5aaa16",
+      "matches": true
+    },
+    "app/src/main/java/com/example/cloud/CloudBackupUi.kt": {
+      "expected_sha256": "ffe9841ae6cbcd288995bd93990d87d022ac3f3e5c6c2019e7f36642036e24f5",
+      "actual_sha256": "ffe9841ae6cbcd288995bd93990d87d022ac3f3e5c6c2019e7f36642036e24f5",
+      "matches": true
+    },
+    "app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt": {
+      "expected_sha256": "88d69f5c01e0d5f3471bc3fbabac42b37e5359e7fc6a4152d65434098656734a",
+      "actual_sha256": "88d69f5c01e0d5f3471bc3fbabac42b37e5359e7fc6a4152d65434098656734a",
+      "matches": true
+    },
+    "app/src/main/java/com/example/stealth/StealthPreferences.kt": {
+      "expected_sha256": "9262d0ca8416ec3beb3cea248cfa93d7f6df7d7fcc4d2b71d3c13bd77754b652",
+      "actual_sha256": "9262d0ca8416ec3beb3cea248cfa93d7f6df7d7fcc4d2b71d3c13bd77754b652",
+      "matches": true
+    },
+    "app/src/main/java/com/example/service/ForensicRecorderService.kt": {
+      "expected_sha256": "b7fc40c6e10e4c5d9953665dfa4a3e26e20044dba2b52d4e4a8d18434998ccf6",
+      "actual_sha256": "b7fc40c6e10e4c5d9953665dfa4a3e26e20044dba2b52d4e4a8d18434998ccf6",
+      "matches": true
+    },
+    "app/src/main/java/com/example/export/EvidencePackageExporter.kt": {
+      "expected_sha256": "0a1428467342342efaca85dfc41f321190057c7302f796eca545a7db575f23a0",
+      "actual_sha256": "0a1428467342342efaca85dfc41f321190057c7302f796eca545a7db575f23a0",
+      "matches": true
+    },
+    "app/src/main/java/com/example/crypto/MerkleTreeUtil.kt": {
+      "expected_sha256": "db69caf7ef0e372ed4471e9a48ee4be2382b032ba667eb586b4ef351aaeb6118",
+      "actual_sha256": "db69caf7ef0e372ed4471e9a48ee4be2382b032ba667eb586b4ef351aaeb6118",
+      "matches": true
+    },
+    "app/src/main/java/com/example/crypto/EvidenceSeal.kt": {
+      "expected_sha256": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb",
+      "actual_sha256": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb",
+      "matches": true
+    },
+    "app/src/main/java/com/example/crypto/Sha256Util.kt": {
+      "expected_sha256": "7df81078b0ab20596267a85a40b1c65ee9e55f748e93eb5b44f9753dea37a5b2",
+      "actual_sha256": "7df81078b0ab20596267a85a40b1c65ee9e55f748e93eb5b44f9753dea37a5b2",
+      "matches": true
+    },
+    "app/src/main/java/com/example/crypto/LedgerVerifier.kt": {
+      "expected_sha256": "fc1e73250a3b64292ec9b0b4860d71985018524e6c34487dffedf7a3b8776c4f",
+      "actual_sha256": "fc1e73250a3b64292ec9b0b4860d71985018524e6c34487dffedf7a3b8776c4f",
+      "matches": true
+    },
+    "app/src/main/java/com/example/security/EvidenceFiles.kt": {
+      "expected_sha256": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9",
+      "actual_sha256": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9",
+      "matches": true
+    },
+    "app/src/main/java/com/example/security/EncryptedDatabase.kt": {
+      "expected_sha256": "b34490b4b71f382c6e816c9fe1fedf82d71cf2fa6ddb625311beb3e32127bac2",
+      "actual_sha256": "b34490b4b71f382c6e816c9fe1fedf82d71cf2fa6ddb625311beb3e32127bac2",
+      "matches": true
+    },
+    "app/src/main/java/com/example/security/VaultUnlockPanel.kt": {
+      "expected_sha256": "5abd849bec541c79af7c42ee8ccff595000d0b38e40ee8a31b0cc6b6152d30f6",
+      "actual_sha256": "5abd849bec541c79af7c42ee8ccff595000d0b38e40ee8a31b0cc6b6152d30f6",
+      "matches": true
+    },
+    "app/src/main/java/com/example/security/VaultAccess.kt": {
+      "expected_sha256": "a1eda8353a800d8260de7a86ee8f2a2684963478079e1090a8e5ce2aadef4f8b",
+      "actual_sha256": "a1eda8353a800d8260de7a86ee8f2a2684963478079e1090a8e5ce2aadef4f8b",
+      "matches": true
+    },
+    "app/src/main/java/com/example/security/DeviceCipher.kt": {
+      "expected_sha256": "32bb09777ff5e4eb32574ea24b27d3e02c01ed4910308372feffec57aa508cf8",
+      "actual_sha256": "32bb09777ff5e4eb32574ea24b27d3e02c01ed4910308372feffec57aa508cf8",
+      "matches": true
+    },
+    "app/src/main/java/com/example/pdf/EvidenceReport.kt": {
+      "expected_sha256": "0e8cea8e773251c10815a84d284c1e0b58e9e9ddf3eaf635b8d27c259711f810",
+      "actual_sha256": "0e8cea8e773251c10815a84d284c1e0b58e9e9ddf3eaf635b8d27c259711f810",
+      "matches": true
+    },
+    "app/src/main/java/com/example/pdf/LegalPdfGenerator.kt": {
+      "expected_sha256": "d9e45b27c0633a66c66ba7b1afdc1336d3233615b89dfddbc6854596af3df143",
+      "actual_sha256": "d9e45b27c0633a66c66ba7b1afdc1336d3233615b89dfddbc6854596af3df143",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/theme/Type.kt": {
+      "expected_sha256": "04c888dcc51839a8a5cd1a9f976811cb8c5af484e4f5966c7029ebb646d93531",
+      "actual_sha256": "04c888dcc51839a8a5cd1a9f976811cb8c5af484e4f5966c7029ebb646d93531",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/theme/Color.kt": {
+      "expected_sha256": "bb0e89323e0f5fb6bc973702c04814f490a9f1161a0c2a07b9249de9e5235922",
+      "actual_sha256": "bb0e89323e0f5fb6bc973702c04814f490a9f1161a0c2a07b9249de9e5235922",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/theme/Theme.kt": {
+      "expected_sha256": "48c5ffb14256925a1e59967e41f1826db9f676258e067ac34059ae8b06e75162",
+      "actual_sha256": "48c5ffb14256925a1e59967e41f1826db9f676258e067ac34059ae8b06e75162",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/recorder/RecorderScreen.kt": {
+      "expected_sha256": "90f0786eb541080a73390747579cbda696fad64ae5620aebfcf33c627834e2ab",
+      "actual_sha256": "90f0786eb541080a73390747579cbda696fad64ae5620aebfcf33c627834e2ab",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/recorder/CameraRecordingPreview.kt": {
+      "expected_sha256": "f7142b3a6b53bfb3bd946bef2e0a311e2f8085780a73106df0121caf50e49313",
+      "actual_sha256": "f7142b3a6b53bfb3bd946bef2e0a311e2f8085780a73106df0121caf50e49313",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/vault/VaultScreen.kt": {
+      "expected_sha256": "2b948f74963dcf2c22d8717ee5d7e56afe6cbd8add59d3263fbb5559490dd284",
+      "actual_sha256": "2b948f74963dcf2c22d8717ee5d7e56afe6cbd8add59d3263fbb5559490dd284",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/vault/EvidenceActivityLog.kt": {
+      "expected_sha256": "f45c5b81856ae9d1303f19fd5a8a951c1fe27c5d9526e9df745918f4e98fb227",
+      "actual_sha256": "f45c5b81856ae9d1303f19fd5a8a951c1fe27c5d9526e9df745918f4e98fb227",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/vault/VideoPlaybackSurface.kt": {
+      "expected_sha256": "fc2a33ba03acfa3d615820302291f1ea2d5056aa9a2e0375f564b88f719a396d",
+      "actual_sha256": "fc2a33ba03acfa3d615820302291f1ea2d5056aa9a2e0375f564b88f719a396d",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt": {
+      "expected_sha256": "b3ae064913a203af5c3d37774cb6e0cc2abac305d7cf3cbbd6a02b35eeb0f0f9",
+      "actual_sha256": "b3ae064913a203af5c3d37774cb6e0cc2abac305d7cf3cbbd6a02b35eeb0f0f9",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/vault/AudioTimelinePlayer.kt": {
+      "expected_sha256": "34eb5dee35e162c1c42db6cf0d674abba6dd89f37d6f260885f290dcd0ade274",
+      "actual_sha256": "34eb5dee35e162c1c42db6cf0d674abba6dd89f37d6f260885f290dcd0ade274",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/home/HomeScreen.kt": {
+      "expected_sha256": "73d8313e53b8ac0c24d1fb565b2a6114f264c32e243f3b00af5ea9840e7f22e8",
+      "actual_sha256": "73d8313e53b8ac0c24d1fb565b2a6114f264c32e243f3b00af5ea9840e7f22e8",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/stealth/DecoyCalculatorScreen.kt": {
+      "expected_sha256": "3c64387b03b643e2e5fa4086e3a5a96f9f831998e8017666e8cdf9a19d8be845",
+      "actual_sha256": "3c64387b03b643e2e5fa4086e3a5a96f9f831998e8017666e8cdf9a19d8be845",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/ledger/LedgerScreen.kt": {
+      "expected_sha256": "f97be7f92aeb50e5f85e77effc8ffa1a8fad480dc8138dd7b4f82851e21ffa4d",
+      "actual_sha256": "f97be7f92aeb50e5f85e77effc8ffa1a8fad480dc8138dd7b4f82851e21ffa4d",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/components/TranscriptScriptCard.kt": {
+      "expected_sha256": "713b23e08732db3444a7e80978b077dd70c3c1ac060a28145cfcc013c5749da6",
+      "actual_sha256": "713b23e08732db3444a7e80978b077dd70c3c1ac060a28145cfcc013c5749da6",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/components/CommonComponents.kt": {
+      "expected_sha256": "d9f0f3b48c5720d79909ecd5079cd50629a3749c9c3a1036f7936d4e7179dea4",
+      "actual_sha256": "d9f0f3b48c5720d79909ecd5079cd50629a3749c9c3a1036f7936d4e7179dea4",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/components/TelemetryHud.kt": {
+      "expected_sha256": "2e6f6d8c671580ed2e25d7d1bf67b5410c21d78306d9408a573d45d44f6335e2",
+      "actual_sha256": "2e6f6d8c671580ed2e25d7d1bf67b5410c21d78306d9408a573d45d44f6335e2",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/components/AppChrome.kt": {
+      "expected_sha256": "f642305d59d988d4dc029037bfe1dc56433f4c7798ef47dbe3aa53ff1966a891",
+      "actual_sha256": "f642305d59d988d4dc029037bfe1dc56433f4c7798ef47dbe3aa53ff1966a891",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/settings/PrivacyPanel.kt": {
+      "expected_sha256": "89ec36c2a200b8cec6fd7aeb0bd11933ac1f0fe607a2b93f4af46ee38fef7fcf",
+      "actual_sha256": "89ec36c2a200b8cec6fd7aeb0bd11933ac1f0fe607a2b93f4af46ee38fef7fcf",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/settings/SettingsScreen.kt": {
+      "expected_sha256": "7b31fc29cc6cccb096418d1d634d63005592ed211bb7188ae5b3e50c2a9649d7",
+      "actual_sha256": "7b31fc29cc6cccb096418d1d634d63005592ed211bb7188ae5b3e50c2a9649d7",
+      "matches": true
+    },
+    "app/src/main/java/com/example/ui/analyst/AiAnalystScreen.kt": {
+      "expected_sha256": "a5cf75d8faf6a2b6ed1a06489f06b51dee6edc2bdf162fe8fdd20da7455e0dd8",
+      "actual_sha256": "a5cf75d8faf6a2b6ed1a06489f06b51dee6edc2bdf162fe8fdd20da7455e0dd8",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/LedgerBlock.kt": {
+      "expected_sha256": "9c977e2d438904fda05b0bc6dc11d5f39820d4a357172a252ddf900a2bda8828",
+      "actual_sha256": "9c977e2d438904fda05b0bc6dc11d5f39820d4a357172a252ddf900a2bda8828",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/TelemetryData.kt": {
+      "expected_sha256": "ea1fba7b5b81757589f0e61e6f4e02e15b20db340f3b441787acb4c6174d384f",
+      "actual_sha256": "ea1fba7b5b81757589f0e61e6f4e02e15b20db340f3b441787acb4c6174d384f",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/IncidentBookmark.kt": {
+      "expected_sha256": "eb7454374784b873e87adf7b5a350925fb8e450b01bd51c8ab754665aa60f1b4",
+      "actual_sha256": "eb7454374784b873e87adf7b5a350925fb8e450b01bd51c8ab754665aa60f1b4",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/Incident.kt": {
+      "expected_sha256": "27676191bcc7a5bf1a6abc2a42c001fb2243531754bc63279efd3b96309cc741",
+      "actual_sha256": "27676191bcc7a5bf1a6abc2a42c001fb2243531754bc63279efd3b96309cc741",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/TranscriptionAttempt.kt": {
+      "expected_sha256": "e27b1c32b56c06416e9005e85512fe0a0577805bfb4fdfc229aa615a38f1499b",
+      "actual_sha256": "e27b1c32b56c06416e9005e85512fe0a0577805bfb4fdfc229aa615a38f1499b",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/EvidenceChunk.kt": {
+      "expected_sha256": "544697c017bf50d6354175ea3949eef46f5edc61c7e0910790369614131fd347",
+      "actual_sha256": "544697c017bf50d6354175ea3949eef46f5edc61c7e0910790369614131fd347",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/model/TranscriptEntry.kt": {
+      "expected_sha256": "5fb4031921f6d48e895c6963039a3169c779bf389216be1ab82f9ce8607ef310",
+      "actual_sha256": "5fb4031921f6d48e895c6963039a3169c779bf389216be1ab82f9ce8607ef310",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/local/EvidenceDatabase.kt": {
+      "expected_sha256": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9",
+      "actual_sha256": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9",
+      "matches": true
+    },
+    "app/src/main/java/com/example/data/local/EvidenceDao.kt": {
+      "expected_sha256": "279e46d2f0b4ec7c24b23236e0457a8efa96e3a6932bdb42b044b8926868a921",
+      "actual_sha256": "279e46d2f0b4ec7c24b23236e0457a8efa96e3a6932bdb42b044b8926868a921",
+      "matches": true
+    },
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml": {
+      "expected_sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25",
+      "actual_sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25",
+      "matches": true
+    },
+    "app/src/main/res/mipmap-anydpi-v26/brand_launcher.xml": {
+      "expected_sha256": "1c5f6cf022405c123aaef525d4db331ceff3e97abbdc7f564bd8997c56102e21",
+      "actual_sha256": "1c5f6cf022405c123aaef525d4db331ceff3e97abbdc7f564bd8997c56102e21",
+      "matches": true
+    },
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": {
+      "expected_sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25",
+      "actual_sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25",
+      "matches": true
+    },
+    "app/src/main/res/xml/data_extraction_rules.xml": {
+      "expected_sha256": "bf4e658b7f1455b68680cfbe7bba8b1c93ed91e5c0aead63b8d44b775dc5f6cb",
+      "actual_sha256": "bf4e658b7f1455b68680cfbe7bba8b1c93ed91e5c0aead63b8d44b775dc5f6cb",
+      "matches": true
+    },
+    "app/src/main/res/xml/backup_rules.xml": {
+      "expected_sha256": "2c5c697984f4c52b526337ab61113f5843e0bfc6af4722374916ffe6da38dd9a",
+      "actual_sha256": "2c5c697984f4c52b526337ab61113f5843e0bfc6af4722374916ffe6da38dd9a",
+      "matches": true
+    },
+    "app/src/main/res/xml/file_paths.xml": {
+      "expected_sha256": "8272478e2c5def2b0084993783ed06fefb439e5986c1319d0a47a89e6f83ea2a",
+      "actual_sha256": "8272478e2c5def2b0084993783ed06fefb439e5986c1319d0a47a89e6f83ea2a",
+      "matches": true
+    },
+    "app/src/main/res/mipmap-anydpi/brand_launcher.xml": {
+      "expected_sha256": "00b911a9b64ef3ed26b489a2433c54927d154a0d04eca3e8d6457aad9ca695c6",
+      "actual_sha256": "00b911a9b64ef3ed26b489a2433c54927d154a0d04eca3e8d6457aad9ca695c6",
+      "matches": true
+    },
+    "app/src/main/res/drawable/ic_launcher_foreground.xml": {
+      "expected_sha256": "c0869ab974ce2c12c72a4848c1363b37e4db5809454263968f7b9bf6395da241",
+      "actual_sha256": "c0869ab974ce2c12c72a4848c1363b37e4db5809454263968f7b9bf6395da241",
+      "matches": true
+    },
+    "app/src/main/res/drawable/ic_launcher_background.xml": {
+      "expected_sha256": "c7a01a382bedf6860b9257f560ea3e6353960d3e476668db2eb91de327689dd2",
+      "actual_sha256": "c7a01a382bedf6860b9257f560ea3e6353960d3e476668db2eb91de327689dd2",
+      "matches": true
+    },
+    "app/src/main/res/values/colors.xml": {
+      "expected_sha256": "57681038afd005dcd260eabdd6d16619709c4a3fe20324362ea00e093e85b5fd",
+      "actual_sha256": "57681038afd005dcd260eabdd6d16619709c4a3fe20324362ea00e093e85b5fd",
+      "matches": true
+    },
+    "app/src/main/res/values/strings.xml": {
+      "expected_sha256": "702e97decfe4ee3d996e46c706463d399ce87156340d0e19d27959fb7fdfb81a",
+      "actual_sha256": "702e97decfe4ee3d996e46c706463d399ce87156340d0e19d27959fb7fdfb81a",
+      "matches": true
+    },
+    "app/src/main/res/values/themes.xml": {
+      "expected_sha256": "e8288b65767f4f28854d168c7b19c308579d3703bdf3fc26c2b266e19148f465",
+      "actual_sha256": "e8288b65767f4f28854d168c7b19c308579d3703bdf3fc26c2b266e19148f465",
+      "matches": true
+    },
+    "app/src/test/java/com/example/ExampleRobolectricTest.kt": {
+      "expected_sha256": "39809ad4ef51738efd056e45c4d6fc670ea88c18047b129553a17e579ca824fd",
+      "actual_sha256": "39809ad4ef51738efd056e45c4d6fc670ea88c18047b129553a17e579ca824fd",
+      "matches": true
+    },
+    "app/src/test/java/com/example/SpeakerClustererTest.kt": {
+      "expected_sha256": "1cbfaf58ee562b9b36d250c6534d18489ba4cfe34fde22f33241b0e167cd3efa",
+      "actual_sha256": "1cbfaf58ee562b9b36d250c6534d18489ba4cfe34fde22f33241b0e167cd3efa",
+      "matches": true
+    },
+    "app/src/test/java/com/example/PcmUpsamplerTest.kt": {
+      "expected_sha256": "dd168668ef72ee99b1a43e81070c3b3b7a204ff1265c3f32ded1932f5295740c",
+      "actual_sha256": "dd168668ef72ee99b1a43e81070c3b3b7a204ff1265c3f32ded1932f5295740c",
+      "matches": true
+    },
+    "app/src/test/java/com/example/EvidenceReportTest.kt": {
+      "expected_sha256": "4e76b06a7211822984f2b1deb2ffc3c79b6a2eb18676dec00cca6395c12472ca",
+      "actual_sha256": "4e76b06a7211822984f2b1deb2ffc3c79b6a2eb18676dec00cca6395c12472ca",
+      "matches": true
+    },
+    "app/src/test/java/com/example/RecordingFinalizationTest.kt": {
+      "expected_sha256": "d01b9363020eaff515f0908c69b651e9d505cb7a389dacf4b9890c877e763f57",
+      "actual_sha256": "d01b9363020eaff515f0908c69b651e9d505cb7a389dacf4b9890c877e763f57",
+      "matches": true
+    },
+    "app/src/test/java/com/example/TranscriptEntryTest.kt": {
+      "expected_sha256": "3a18dfec809371d913ffacdf81e11f2f34b31db7a4965e2a81e6a8fc4e639886",
+      "actual_sha256": "3a18dfec809371d913ffacdf81e11f2f34b31db7a4965e2a81e6a8fc4e639886",
+      "matches": true
+    },
+    "app/src/test/java/com/example/ExampleUnitTest.kt": {
+      "expected_sha256": "922bcfdf0b7a3971c1cecf635a2ad4610aa4fa790c1a46d38a501f756b3cabe8",
+      "actual_sha256": "922bcfdf0b7a3971c1cecf635a2ad4610aa4fa790c1a46d38a501f756b3cabe8",
+      "matches": true
+    },
+    "app/src/test/java/com/example/EvidenceIntegrityTest.kt": {
+      "expected_sha256": "b294b75a065b78c9b205a26bfb7e538478bd611218707e2f1f5d2d705d09b8ac",
+      "actual_sha256": "b294b75a065b78c9b205a26bfb7e538478bd611218707e2f1f5d2d705d09b8ac",
+      "matches": true
+    },
+    "app/src/test/java/com/example/SpeechResamplerTest.kt": {
+      "expected_sha256": "ae3311d5c9422ec53783b283b2fcc19ead6e3cfbfc9a277d016a17d79576f517",
+      "actual_sha256": "ae3311d5c9422ec53783b283b2fcc19ead6e3cfbfc9a277d016a17d79576f517",
+      "matches": true
+    },
+    "app/src/test/java/com/example/AudioTimelinePlayerTest.kt": {
+      "expected_sha256": "62b419757a3293275dabc21dd17eaeb356ad531251ee992680fc566bfe86c069",
+      "actual_sha256": "62b419757a3293275dabc21dd17eaeb356ad531251ee992680fc566bfe86c069",
+      "matches": true
+    },
+    "app/src/test/java/com/example/VaultAccessTest.kt": {
+      "expected_sha256": "bd0a4a04a57c6e24e3a3e04d6a87e5345bff8ba5a2ab476e79c6c3c5cdc09643",
+      "actual_sha256": "bd0a4a04a57c6e24e3a3e04d6a87e5345bff8ba5a2ab476e79c6c3c5cdc09643",
+      "matches": true
+    },
+    "app/src/test/java/com/example/EvidenceMigrationTest.kt": {
+      "expected_sha256": "9995b0d8c79fb8e9d205423bd1c207ef72e1629440672191e4f8f1f5593e87e6",
+      "actual_sha256": "9995b0d8c79fb8e9d205423bd1c207ef72e1629440672191e4f8f1f5593e87e6",
+      "matches": true
+    },
+    "app/src/test/java/com/example/VideoShutdownTest.kt": {
+      "expected_sha256": "40aff44fe00576f7993017e29d66c45c93f1d98ab3e26342da080aff085993bb",
+      "actual_sha256": "40aff44fe00576f7993017e29d66c45c93f1d98ab3e26342da080aff085993bb",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/CloudResumeTest.kt": {
+      "expected_sha256": "e845d274a64f8d1ccde67ed3c7b601035859aec861c0f0017290adb8ea4c9e85",
+      "actual_sha256": "e845d274a64f8d1ccde67ed3c7b601035859aec861c0f0017290adb8ea4c9e85",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/ProductionSecurityTest.kt": {
+      "expected_sha256": "3a8bf649a5cbfab05dfe20ec0cc09f6fe31ab519a8c6a75de7d18b25fd6a6532",
+      "actual_sha256": "3a8bf649a5cbfab05dfe20ec0cc09f6fe31ab519a8c6a75de7d18b25fd6a6532",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/SpeechLanguagesTest.kt": {
+      "expected_sha256": "347183a925a0b063c48663e67823a3f63e14fadc7a11326bc7311c6b067aee4f",
+      "actual_sha256": "347183a925a0b063c48663e67823a3f63e14fadc7a11326bc7311c6b067aee4f",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/LiveTranscriptScriptTest.kt": {
+      "expected_sha256": "f2f284a561f45f0f7b2b327664ebc46f1325d3d046ab9cd0921d419873419938",
+      "actual_sha256": "f2f284a561f45f0f7b2b327664ebc46f1325d3d046ab9cd0921d419873419938",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/VideoEvidenceTest.kt": {
+      "expected_sha256": "32c6f61dfbafbb12c4e5f204f43e870da7bb51a24055860227445888e7af632a",
+      "actual_sha256": "32c6f61dfbafbb12c4e5f204f43e870da7bb51a24055860227445888e7af632a",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt": {
+      "expected_sha256": "c6ef958cafb00dbec798a71f5be604e9cf56189676312bea40f63dd07ca0d674",
+      "actual_sha256": "c6ef958cafb00dbec798a71f5be604e9cf56189676312bea40f63dd07ca0d674",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/RecorderServiceTest.kt": {
+      "expected_sha256": "5f086b3b559797a6334232bc929d70236f04213397d2ce189c937b02de246e89",
+      "actual_sha256": "5f086b3b559797a6334232bc929d70236f04213397d2ce189c937b02de246e89",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/CloudRestoreTest.kt": {
+      "expected_sha256": "dce4c3cf99f73b6f73c3416d7eed8cc272ebe8428e5e0b2323704c7491000b79",
+      "actual_sha256": "dce4c3cf99f73b6f73c3416d7eed8cc272ebe8428e5e0b2323704c7491000b79",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/EvidenceLogRefreshTest.kt": {
+      "expected_sha256": "1cff1f1d1877ca48de143d471f43c72cd58978be5c54be8efbe1f9fae611a87e",
+      "actual_sha256": "1cff1f1d1877ca48de143d471f43c72cd58978be5c54be8efbe1f9fae611a87e",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/TestVaultSetup.kt": {
+      "expected_sha256": "fc6c9ccf0e5bbda4048163a0cb9a31909963f364c92de20cb11053007ffd71ae",
+      "actual_sha256": "fc6c9ccf0e5bbda4048163a0cb9a31909963f364c92de20cb11053007ffd71ae",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/CaptureRecoveryTest.kt": {
+      "expected_sha256": "22f2d678350b75f1c381c91aaf26f79198cb283152c48224fe36a74c89e6e353",
+      "actual_sha256": "22f2d678350b75f1c381c91aaf26f79198cb283152c48224fe36a74c89e6e353",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/PreservationTest.kt": {
+      "expected_sha256": "7636e5f1ccd3acd0f9436aa7c26930cf5c30198426e66d35fcdb02b76a6c3fd0",
+      "actual_sha256": "7636e5f1ccd3acd0f9436aa7c26930cf5c30198426e66d35fcdb02b76a6c3fd0",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/LiveUiActions.kt": {
+      "expected_sha256": "5f62e047fcbf1af9a1ccb616436290cd2e3731398eed1f477a7e9cb7ea45f65e",
+      "actual_sha256": "5f62e047fcbf1af9a1ccb616436290cd2e3731398eed1f477a7e9cb7ea45f65e",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/DesktopParityTest.kt": {
+      "expected_sha256": "38967e1ee331d3e085ef13d7eba44724f14e29712a3cc3cd97497b8147a96e67",
+      "actual_sha256": "38967e1ee331d3e085ef13d7eba44724f14e29712a3cc3cd97497b8147a96e67",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/PendingRetryUiTest.kt": {
+      "expected_sha256": "3db73108e490664977ce0890e1977d23d3c7ca3b700103fc9217f0b23ede34ee",
+      "actual_sha256": "3db73108e490664977ce0890e1977d23d3c7ca3b700103fc9217f0b23ede34ee",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/BilingualCloudTest.kt": {
+      "expected_sha256": "9a63f0209f44ae40a43affaff7fe6cfd4fd29920afb11102e8e38b22648d0402",
+      "actual_sha256": "9a63f0209f44ae40a43affaff7fe6cfd4fd29920afb11102e8e38b22648d0402",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt": {
+      "expected_sha256": "29987b83fdc38da6073e4f11b47ada9ab3788c1647203d8fe588475edc3b1d8e",
+      "actual_sha256": "29987b83fdc38da6073e4f11b47ada9ab3788c1647203d8fe588475edc3b1d8e",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/TranscriptExportTest.kt": {
+      "expected_sha256": "c1ae16c687cf4406cc8a4d6b2feced42a6682e825e2295e32eaf597f09f42288",
+      "actual_sha256": "c1ae16c687cf4406cc8a4d6b2feced42a6682e825e2295e32eaf597f09f42288",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/LiveCloudCaptureTest.kt": {
+      "expected_sha256": "98badb2735db27bdadf5031b75677ab271e7ea1be066116aa258290bc73a3cfe",
+      "actual_sha256": "98badb2735db27bdadf5031b75677ab271e7ea1be066116aa258290bc73a3cfe",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/EncryptedStorageTest.kt": {
+      "expected_sha256": "5748fcb613e1938121f341b3da099adbeff7f00857af803d8f346f74d61e4d1a",
+      "actual_sha256": "5748fcb613e1938121f341b3da099adbeff7f00857af803d8f346f74d61e4d1a",
+      "matches": true
+    },
+    "app/src/androidTest/java/com/example/data/local/DatabaseSeeder.kt": {
+      "expected_sha256": "9e4bbe71aa0582db006670a04ae7d3b4e85b144a35e26c256c1ee9127f83b293",
+      "actual_sha256": "9e4bbe71aa0582db006670a04ae7d3b4e85b144a35e26c256c1ee9127f83b293",
+      "matches": true
+    }
+  },
+  "artifacts": {
+    "app/build/outputs/apk/debug/app-debug.apk": {
+      "expected_sha256": "3ebbdbddde7c3b9a71560ddf0826854f251af79ad27bbf85a04fe1c08bf9dfe1",
+      "actual_sha256": "3d4d0cd9d7ffdb1ce18d5ebaf329d1fef5e4800dc882a74213d0bc735bcacd65",
+      "bytes": 281446461,
+      "matches": false
+    },
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+      "expected_sha256": "fdf697666b6ce7df1a11dae41f7f2eaaa195d7769aab9ca3ee0208ce27c2e561",
+      "actual_sha256": "0c7d7c2719d765be8b9af3e38a3a6f579f584e5968e9e0ca267e187653be1097",
+      "bytes": 11734950,
+      "matches": false
+    }
+  },
+  "production_source_changes": false,
+  "installed_app_changes": false,
+  "cloud_writes": false,
+  "device_tests_this_audit": false,
+  "device_recording_checksums_this_audit": null,
+  "canonical_apks_rebuilt_this_audit": null,
+  "findings": {
+    "A1": "probe-confirmed",
+    "A2": "source-confirmed; native runtime unverified",
+    "A3": "probe-confirmed fault-injected waits",
+    "A4": "source-confirmed; platform timeout untested",
+    "A5": "source-confirmed UI/service state trace"
+  },
+  "canonical_apk_provenance_note": "This audit invoked only testDebugUnitTest through a temporary build directory, not packaging tasks. At final verification, both canonical APK paths differed from the prior recorded hashes, with mtimes 2026-10-12T09:22:29Z. The cause of the replacement is unestablished; do not treat those canonical files as the previously device-tested artifacts.",
+  "retained_previous_apks_in_temporary_build": {
+    "/tmp/eviddex-r1-r2-build/outputs/apk/debug/app-debug.apk": {
+      "sha256": "3ebbdbddde7c3b9a71560ddf0826854f251af79ad27bbf85a04fe1c08bf9dfe1",
+      "bytes": 281737063,
+      "matches_previous_verified_apk": true
+    },
+    "/tmp/eviddex-r1-r2-build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+      "sha256": "fdf697666b6ce7df1a11dae41f7f2eaaa195d7769aab9ca3ee0208ce27c2e561",
+      "bytes": 11830731,
+      "matches_previous_verified_apk": true
+    }
+  }
+}

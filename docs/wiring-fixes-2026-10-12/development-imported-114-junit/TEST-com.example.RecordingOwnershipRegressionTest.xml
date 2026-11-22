@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.RecordingOwnershipRegressionTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-12T12:47:32.011Z" hostname="iPhone" time="1.346">
+  <properties/>
+  <testcase name="platformTimeoutPreservesSavedMediaAndReportsItsReason" classname="com.example.RecordingOwnershipRegressionTest" time="0.081"/>
+  <testcase name="delayedPendingJournalReportsOwnershipAndEventuallyFinishesWithoutSealing" classname="com.example.RecordingOwnershipRegressionTest" time="0.281"/>
+  <testcase name="cancelledAudioLaunchReleasesTheMicrophoneWithoutEnteringTheCaptureBody" classname="com.example.RecordingOwnershipRegressionTest" time="0.124"/>
+  <testcase name="sealIndependentlyRejectsAnAttemptWithMissingProcessedCoverage" classname="com.example.RecordingOwnershipRegressionTest" time="0.056"/>
+  <testcase name="pauseWhileCompletionWriteIsSuspendedKeepsThePreviousScript" classname="com.example.RecordingOwnershipRegressionTest" time="0.076"/>
+  <testcase name="timedOutInitializationCannotStartCaptureLater" classname="com.example.RecordingOwnershipRegressionTest" time="0.158"/>
+  <testcase name="admittedSealCannotBeFalselyPausedAndDelayedCommitKeepsOwnership" classname="com.example.RecordingOwnershipRegressionTest" time="0.159"/>
+  <testcase name="videoFinalSegmentIsProcessedAcrossEmptyQueryAndInputCloseRace" classname="com.example.RecordingOwnershipRegressionTest" time="0.064"/>
+  <testcase name="captureDeadlineReportsUnresolvedAndRetainsLateFinalFileBeforeAllowingRestart" classname="com.example.RecordingOwnershipRegressionTest" time="0.235"/>
+  <testcase name="audioFinalSegmentIsProcessedAcrossEmptyQueryAndInputCloseRace" classname="com.example.RecordingOwnershipRegressionTest" time="0.06"/>
+  <testcase name="audioStopReturnsDeadlineFailureAndRetainsItsUnfinishedWriter" classname="com.example.RecordingOwnershipRegressionTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

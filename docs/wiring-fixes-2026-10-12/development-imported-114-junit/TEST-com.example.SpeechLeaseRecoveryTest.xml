@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.SpeechLeaseRecoveryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-12T12:47:34.387Z" hostname="iPhone" time="0.097">
+  <properties/>
+  <testcase name="immediateRetryWaitsCancellablyWithoutRejectingOrReleasingPreviousNativeOwner" classname="com.example.SpeechLeaseRecoveryTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

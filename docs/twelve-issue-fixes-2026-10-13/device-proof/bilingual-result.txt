@@ -1,0 +1,15 @@
+Video with audio stream initiated at 2026-10-13T15:14:07.649Z.
+Machine transcript: English/Spanish, offline; model=Whisper-base-int8/sherpa-onnx-1.12.14; diarization=pyannote+speaker-embedding; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+SEGMENT 0: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+STOP_STATUS: Unsealed; original media retained. Transcript pending. Saved media is retained; retry from the Vault.
+
+RECOVERY: Transcript replay attempt 2ab1ce05-a90f-48f8-9aa9-46f4f3b5e97a from saved segments; interrupted capture may have gaps. Recognition and speaker labels are estimates.
+[+00:00.267–+00:04.620] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]
+[+00:07.624–+00:09.953] Speaker 2 (estimated): "grabada por refael Ernesto" [language=es; confidence=unavailable]
+[+00:10.000–+00:11.387] Speaker 2 (estimated): "Moran el Salvador." [language=es; confidence=unavailable]
+[+00:13.227–+00:14.965] Speaker 2 (estimated): "segunda parte tele" [language=es; confidence=unavailable]
+[+00:15.000–+00:19.977] Speaker 2 (estimated): "ingenioso caballero Donkey Hote de la Mancha, por Miguel de Servantes" [language=es; confidence=unavailable]
+[+00:20.000–+00:24.977] Speaker 2 (estimated): "Sáverra, Capítulos 33 y 34" [language=es; confidence=unavailable]
+[+00:27.969–+00:28.964] Speaker unknown: "He began a confused..." [language=en; confidence=unavailable]
+[+00:28.964–+00:29.977] Speaker unknown: "complaint against the wizard." [language=en; confidence=unavailable]
+[+00:30.000–+00:32.327] Speaker 1 (estimated): "who would vanish behind the curtain on the left." [language=en; confidence=unavailable]

@@ -1,0 +1,23 @@
+{
+  "kind": "diagnostic-reproduction",
+  "source": "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)/src/App.tsx",
+  "results": [
+    {
+      "cloudMetadataSaveReturned": false,
+      "persistedCloudSynced": true,
+      "persistedSyncStatus": "synced",
+      "claimedStorageKey": "enc_vault/2026/review-desktop-memory-only.webm",
+      "reportedSuccess": true,
+      "binaryUploadPerformedByHandler": false
+    },
+    {
+      "cloudMetadataSaveReturned": true,
+      "persistedCloudSynced": true,
+      "persistedSyncStatus": "synced",
+      "claimedStorageKey": "enc_vault/2026/review-desktop-memory-only.webm",
+      "reportedSuccess": true,
+      "binaryUploadPerformedByHandler": false
+    }
+  ],
+  "note": "Exact production handler extracted at its source declaration boundaries and transpiled with esbuild; storage/provider dependencies are controlled memory-only doubles. No browser database, Firebase or user recording was changed."
+}

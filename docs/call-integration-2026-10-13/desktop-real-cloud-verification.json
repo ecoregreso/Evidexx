@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "scope": "Actual downloaded call cloud evidence verified by production desktop integrity/parser modules",
+  "checkedAtUtc": "2026-10-13T10:51:08.562Z",
+  "proofDirectory": "/tmp/eviddex-call-proof/private-verification/files/verification/call-cloud-a9c52087-2f9e-4602-85ce-7b4ad917e1de",
+  "packageDirectory": "/tmp/eviddex-call-proof/cloud-sealed-extracted",
+  "verifierSource": "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)/src/services/nativeEvidenceIntegrity.ts",
+  "verifierSourceSha256": "2d94554c66704a56bb8f4cff60ac2a88513b92fa7104d4cb1dfc6c59702d918c",
+  "callParserSource": "/home/joe/Downloads/eviddex--secure-tamper-proof-evidence-logger-for-civilians (1)/src/services/callCaptureMetadata.ts",
+  "callParserSourceSha256": "b299c954e925bbcee260c51974f2f34e901b299367563a7188ff16ec068ace0d",
+  "pendingManifestSha256": "9795a33be7848b617b163e631c7f7e619631be219df8ee34cf6df3cc6a3fbcf7",
+  "sealedManifestSha256": "080fbecb6edaa32f0d361985c12b119c474ac9fc0ca9e2275be93b666fcadc27",
+  "checks": [
+    "Downloaded pending/final digests match native server-read receipts and exact incident identity",
+    "Pending manifest media hash/sequence/totals verified for all 1 listed segments; metadata explicitly pending",
+    "Final V2 media, transcript, bookmark and metadata seal verified across all 5 WAV segments",
+    "Production parser and human-readable script retain provided caller details, consent admission time, microphone caveat, actual local notice outcomes and user bookmark",
+    "12 altered metadata, script, event and media scenarios rejected by the production verifier"
+  ],
+  "tamperingRejected": [
+    {
+      "scenario": "Edited raw caller name with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited raw caller number with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited raw direction with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited raw consent affirmation with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited raw notice request with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited raw consent timestamp with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited raw capture source with original canonical seal",
+      "reason": "Integrity check failed: metadata field 17"
+    },
+    {
+      "scenario": "Edited human-readable script",
+      "reason": "Integrity check failed: metadata field 18"
+    },
+    {
+      "scenario": "Edited local notice event notes",
+      "reason": "Integrity check failed: metadata field 96"
+    },
+    {
+      "scenario": "Edited user call bookmark notes",
+      "reason": "Integrity check failed: metadata field 126"
+    },
+    {
+      "scenario": "Changed final WAV bytes",
+      "reason": "Integrity check failed: recorded media segment 1"
+    },
+    {
+      "scenario": "Changed pending WAV bytes",
+      "reason": "Integrity check failed: recorded media segment 1"
+    }
+  ],
+  "physicalTelephoneCaptureVerified": false,
+  "remoteNoticeAudibilityVerified": false,
+  "liveHumanSpeechVerified": false,
+  "browserCloudAccessVerified": false,
+  "incidentId": "10919426-ee47-44e9-9aec-4492a84d1380",
+  "pendingVerified": {
+    "sealed": false,
+    "verifiedChunks": 1
+  },
+  "sealedVerified": {
+    "sealed": true,
+    "verifiedChunks": 5
+  },
+  "sealVersion": 2,
+  "packageSha256": "59463b31d516cd130e214f7e5706df8acd5f580d79565ea01500f961ecfb39bf",
+  "firstDownloadedWavSha256": "6c620943c2ecb0f0feb8b6f50281284479808e3f2de7b12a6f14a0b4f48d236f",
+  "scriptSha256": "c70cf6da4f8940a2162e8658358635f89a9a34cad316f18a415b7de62c5f0232",
+  "exactCallerMetadataPreserved": true,
+  "consentTimestampMatchesAdmission": true,
+  "pendingMetadataAuthenticated": false,
+  "sealedMetadataAuthenticated": true,
+  "noticeOutcomeTags": [
+    "LOCAL_NOTICE_REQUESTED",
+    "LOCAL_NOTICE_GENERATION_STARTED",
+    "LOCAL_NOTICE_GENERATION_ENDED"
+  ]
+}

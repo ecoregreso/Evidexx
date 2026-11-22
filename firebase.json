@@ -1,0 +1,5 @@
+{
+  "firestore": [{"database": "ai-studio-eviddexandroidap-6490a194-ed2a-4e2d-bfdf-ce369c30f48d", "rules": "firestore.rules"}],
+  "storage": {"rules": "cloud/storage.rules"},
+  "emulators": {"firestore": {"port": 8185}, "storage": {"port": 9195}, "ui": {"enabled": false}, "singleProjectMode": true}
+}

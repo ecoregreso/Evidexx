@@ -1,0 +1,14 @@
+{
+  "incidentId": "86f74ee0-6e4c-45bc-b5ee-5eef1a0d0ca2",
+  "captureRequestId": "e9bfa674-aaa4-45fd-b7da-cab50dbf7544",
+  "initialStop": "sealed",
+  "mediaChunks": 3,
+  "noticeTags": "LOCAL_NOTICE_REQUESTED,LOCAL_NOTICE_GENERATION_STARTED,LOCAL_NOTICE_GENERATION_ENDED",
+  "callContextPersisted": true,
+  "metadataTamperRejected": true,
+  "scriptTamperRejected": true,
+  "packageRetained": true,
+  "vaultCallContextDisplayed": true,
+  "physicalTelephoneCaptureVerified": false,
+  "liveHumanSpeechVerified": false
+}

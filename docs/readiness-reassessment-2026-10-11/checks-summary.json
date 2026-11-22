@@ -1,0 +1,21 @@
+{
+  "existing_suite": {
+    "tests": 60,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "rerun": true
+  },
+  "audit_probes": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "expected": "Current problematic behavior is reproduced, not fixed"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 88
+  },
+  "device_install": false,
+  "live_cloud_writes": false
+}

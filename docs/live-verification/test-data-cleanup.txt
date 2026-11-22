@@ -1,0 +1,1 @@
+Removed 317 disposable cloud objects, 17 evidence indices and the temporary test account. User data and configured bucket/rules preserved.

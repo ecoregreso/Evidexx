@@ -1,0 +1,7 @@
+// Optional, audit-only source registration. Does not modify the Android production module.
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.android.sourceSets.getByName('test').kotlin.srcDir(
+            new File(p.rootProject.projectDir, 'docs/readiness-reassessment-2026-10-11'))
+    }
+}

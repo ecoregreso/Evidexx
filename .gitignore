@@ -1,0 +1,40 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+.gradle/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+
+# Local consolidation rollback material can contain signing/configuration data.
+docs/consolidation-*/baseline-source.tar.gz
+docs/consolidation-*/baseline-app-debug.apk
+docs/consolidation-*/obsolete-placeholder.apk
+ai-studio-handoff/
+.android-web/
+
+# Missing Git LFS binary assets
+app/libs/sherpa-onnx-1.12.14.aar
+app/src/main/assets/speech2/base-decoder.int8.onnx
+app/src/main/assets/speech2/base-encoder.int8.onnx
+app/src/main/assets/speech2/model.int8.onnx
+
+# Private verification and chat records
+docs/chat-record-2026-10-12/
+docs/call-integration-2026-10-13/private-verification/
+docs/call-integration-2026-10-13/app-signing.txt
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem

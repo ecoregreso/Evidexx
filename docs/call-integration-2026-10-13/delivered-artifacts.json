@@ -1,0 +1,18 @@
+[
+  {
+    "type": "app",
+    "testedSource": "/tmp/eviddex-call-build/outputs/apk/debug/app-debug.apk",
+    "deliveredPath": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "bfb99e20e5b31dec4aaabb7a3ee1b7a2fed490816ac8f0872eb8166ec9f8fa87",
+    "byteLength": 281645192,
+    "matched": true
+  },
+  {
+    "type": "instrumentation",
+    "testedSource": "/tmp/eviddex-call-build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "deliveredPath": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "sha256": "2f8bbff88a15b8d338a4b0a1e5b0bcc040861b4c4fcbfce69707d050578a0c94",
+    "byteLength": 12175991,
+    "matched": true
+  }
+]

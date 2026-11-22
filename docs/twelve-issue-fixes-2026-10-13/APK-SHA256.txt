@@ -1,0 +1,2 @@
+eb5e79d15a62973df2eb3ed5d6d35c264535872e81dc1fe7e95765178dcfd57c  /home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk
+24472a6a6299d2a5d3d3645ec758210c6ab300374bcf58557a53c53c4219334f  /home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk

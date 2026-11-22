@@ -1,0 +1,1053 @@
+{
+  "count_by_severity": {
+    "Warning": 88
+  },
+  "issues": [
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "54",
+          "column": "56"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "59",
+          "column": "74"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "100",
+          "column": "149"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "119",
+          "column": "59"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "145",
+          "column": "69"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "176",
+          "column": "94"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "32",
+          "column": "91"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "33",
+          "column": "70"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "57",
+          "column": "86"
+        }
+      ]
+    },
+    {
+      "id": "ApplySharedPref",
+      "severity": "Warning",
+      "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "59",
+          "column": "102"
+        }
+      ]
+    },
+    {
+      "id": "OldTargetApi",
+      "severity": "Warning",
+      "message": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "18",
+          "column": "5"
+        }
+      ]
+    },
+    {
+      "id": "CredentialManagerMisuse",
+      "severity": "Warning",
+      "message": "Call to `CredentialManager.getCredential` without use of `NoCredentialException`",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/CloudBackupUi.kt",
+          "line": "76",
+          "column": "42"
+        }
+      ]
+    },
+    {
+      "id": "RedundantLabel",
+      "severity": "Warning",
+      "message": "Redundant label can be removed",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/AndroidManifest.xml",
+          "line": "60",
+          "column": "13"
+        }
+      ]
+    },
+    {
+      "id": "AndroidGradlePluginVersion",
+      "severity": "Warning",
+      "message": "A newer version of Gradle than 9.6.0 is available: 9.8.1",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/wrapper/gradle-wrapper.properties",
+          "line": "3",
+          "column": "17"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of `compileSdk` than 36 is available: 37",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "13",
+          "column": "26"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.camera:camera-video than 1.5.0 is available: 1.6.2",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "96",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of net.zetetic:sqlcipher-android than 4.10.0 is available: 4.19.1",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "115",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.work:work-runtime-ktx than 2.11.1 is available: 2.12.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "122",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.core:core-ktx than 1.18.0 is available: 1.19.1",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "3",
+          "column": "11"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "7",
+          "column": "23"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "8",
+          "column": "29"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "9",
+          "column": "27"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "10",
+          "column": "19"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.compose:compose-bom than 2024.09.00 is available: 2026.09.00",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "12",
+          "column": "14"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.navigation:navigation-compose than 2.8.9 is available: 2.10.2",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "14",
+          "column": "21"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "15",
+          "column": "15"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.room:room-ktx than 2.7.0 is available: 2.8.5",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "16",
+          "column": "11"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.room:room-compiler than 2.7.0 is available: 2.8.5",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "17",
+          "column": "16"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.test:core than 1.6.1 is available: 1.7.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "19",
+          "column": "8"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "20",
+          "column": "10"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of com.google.android.gms:play-services-location than 21.3.0 is available: 21.4.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "27",
+          "column": "24"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.camera:camera-camera2 than 1.5.0 is available: 1.6.2",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "28",
+          "column": "17"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.camera:camera-lifecycle than 1.5.0 is available: 1.6.2",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "29",
+          "column": "19"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.camera:camera-view than 1.5.0 is available: 1.6.2",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "30",
+          "column": "14"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.camera:camera-core than 1.5.0 is available: 1.6.2",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "31",
+          "column": "14"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.datastore:datastore-preferences than 1.1.7 is available: 1.2.1",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "36",
+          "column": "24"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of com.google.firebase:firebase-bom than 34.17.0 is available: 35.0.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "38",
+          "column": "15"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.credentials:credentials than 1.5.0 is available: 1.6.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "41",
+          "column": "15"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.credentials:credentials-play-services-auth than 1.5.0 is available: 1.6.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "41",
+          "column": "15"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of com.google.android.libraries.identity.googleid:googleid than 1.1.1 is available: 1.2.1",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "42",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.10 is available: 2.4.21",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "11",
+          "column": "10"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-test than 1.10.2 is available: 1.11.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "18",
+          "column": "25"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of com.squareup.retrofit2:retrofit than 2.12.0 is available: 3.0.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "22",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of com.squareup.retrofit2:converter-moshi than 2.12.0 is available: 3.0.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "23",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "24",
+          "column": "28"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-core than 1.10.2 is available: 1.11.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "25",
+          "column": "25"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of com.squareup.okhttp3:logging-interceptor than 4.10.0 is available: 5.5.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "32",
+          "column": "22"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of com.squareup.okhttp3:okhttp than 4.10.0 is available: 5.5.0",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "33",
+          "column": "10"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.robolectric:robolectric than 4.16.1 is available: 4.17",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "37",
+          "column": "15"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of com.google.zxing:core than 3.5.3 is available: 3.5.4",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/gradle/libs.versions.toml",
+          "line": "44",
+          "column": "9"
+        }
+      ]
+    },
+    {
+      "id": "Aligned16KB",
+      "severity": "Warning",
+      "message": "The native library `arm64-v8a/libonnxruntime4j_jni.so` (from `__local_aars__:/home/joe/Downloads/EVIDDEX-App/app/libs/sherpa-onnx-1.12.14.aar:unspecified`) is not 16 KB aligned",
+      "locations": [
+        {
+          "file": "/home/joe/.gradle/caches/9.6.0/transforms/f04d2abef64a7307b602a926565a2175/transformed/sherpa-onnx-1.12.14/jni/arm64-v8a/libonnxruntime4j_jni.so"
+        }
+      ]
+    },
+    {
+      "id": "Aligned16KB",
+      "severity": "Warning",
+      "message": "The native library `arm64-v8a/libonnxruntime4j_jni.so` (from `__local_aars__:/home/joe/Downloads/EVIDDEX-App/app/libs/sherpa-onnx-1.12.14.aar:unspecified`) is not 16 KB aligned",
+      "locations": [
+        {
+          "file": "/home/joe/.gradle/caches/9.6.0/transforms/f04d2abef64a7307b602a926565a2175/transformed/sherpa-onnx-1.12.14/jni/arm64-v8a/libonnxruntime4j_jni.so"
+        }
+      ]
+    },
+    {
+      "id": "Aligned16KB",
+      "severity": "Warning",
+      "message": "The native library `arm64-v8a/libonnxruntime4j_jni.so` (from `__local_aars__:/home/joe/Downloads/EVIDDEX-App/app/libs/sherpa-onnx-1.12.14.aar:unspecified`) is not 16 KB aligned",
+      "locations": [
+        {
+          "file": "/home/joe/.gradle/caches/9.6.0/transforms/f04d2abef64a7307b602a926565a2175/transformed/sherpa-onnx-1.12.14/jni/arm64-v8a/libonnxruntime4j_jni.so"
+        }
+      ]
+    },
+    {
+      "id": "WakelockTimeout",
+      "severity": "Warning",
+      "message": "Provide a timeout when requesting a wakelock with `PowerManager.Wakelock.acquire(long timeout)`. This will ensure the OS will cleanup any wakelocks that last longer than you intend, and will save your user's battery.",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/service/ForensicRecorderService.kt",
+          "line": "158",
+          "column": "13"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.purple_200` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "3",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.purple_500` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "4",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.purple_700` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "5",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.teal_200` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "6",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.teal_700` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "7",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.black` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "8",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.color.white` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/values/colors.xml",
+          "line": "9",
+          "column": "12"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.mipmap.ic_launcher_round` appears to be unused",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp"
+        }
+      ]
+    },
+    {
+      "id": "UsableSpace",
+      "severity": "Warning",
+      "message": "Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/recorder/CaptureRecovery.kt",
+          "line": "17",
+          "column": "25"
+        }
+      ]
+    },
+    {
+      "id": "MonochromeLauncherIcon",
+      "severity": "Warning",
+      "message": "The application adaptive icon is missing a monochrome tag",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/mipmap-anydpi-v26/brand_launcher.xml",
+          "line": "2",
+          "column": "1"
+        }
+      ]
+    },
+    {
+      "id": "IconLocation",
+      "severity": "Warning",
+      "message": "Found bitmap drawable `res/drawable/eviddex_launcher_icon.jpg` in densityless folder",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/res/drawable/eviddex_launcher_icon.jpg"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/CloudVaultRestore.kt",
+          "line": "66",
+          "column": "31"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "49",
+          "column": "9"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "59",
+          "column": "28"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "97",
+          "column": "87"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "100",
+          "column": "117"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "108",
+          "column": "9"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "145",
+          "column": "21"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "176",
+          "column": "25"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt",
+          "line": "200",
+          "column": "17"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/ui/settings/PrivacyPanel.kt",
+          "line": "21",
+          "column": "63"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/stealth/StealthPreferences.kt",
+          "line": "12",
+          "column": "22"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/stealth/StealthPreferences.kt",
+          "line": "16",
+          "column": "22"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/stealth/StealthPreferences.kt",
+          "line": "19",
+          "column": "22"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/stealth/StealthPreferences.kt",
+          "line": "22",
+          "column": "22"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "30",
+          "column": "13"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "33",
+          "column": "16"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "55",
+          "column": "13"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "59",
+          "column": "13"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/VaultAccess.kt",
+          "line": "75",
+          "column": "15"
+        }
+      ]
+    },
+    {
+      "id": "UseTomlInstead",
+      "severity": "Warning",
+      "message": "Use version catalog instead",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "96",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "UseTomlInstead",
+      "severity": "Warning",
+      "message": "Use version catalog instead",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "115",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "UseTomlInstead",
+      "severity": "Warning",
+      "message": "Use version catalog instead",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "121",
+          "column": "18"
+        }
+      ]
+    },
+    {
+      "id": "UseTomlInstead",
+      "severity": "Warning",
+      "message": "Use version catalog instead",
+      "locations": [
+        {
+          "file": "/home/joe/Downloads/EVIDDEX-App/app/build.gradle.kts",
+          "line": "122",
+          "column": "18"
+        }
+      ]
+    }
+  ]
+}

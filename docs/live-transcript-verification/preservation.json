@@ -1,0 +1,6 @@
+{
+  "existing_records_unchanged": 4,
+  "existing_media_files_unchanged": 15,
+  "install": "adb install -r; Success",
+  "apk_sha256": "ef1dbe7437cf90314dbaae86f9d0f6015a97b619fe569076b67336e6c46c45b5"
+}

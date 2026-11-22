@@ -1,0 +1,7 @@
++00:00.267–+00:04.620 Speaker 1 (estimated) [en]: He began a confused complaint against the wizard who had vanished behind the curtain on the left.
++00:05.000–+00:08.367 Speaker 2 (estimated) [es]: la por Rafael Ernesto Morán, el Salvador
++00:10.240–+00:14.003 Speaker 2 (estimated) [es]: Segunda para la de la por que refale el enitomo
++00:14.003–+00:14.239 Overlapping speech: Speaker 2 (estimated) + Speaker 1 (estimated) [en]: one
++00:14.239–+00:14.965 Speaker 2 (estimated) [en]: [inaudible]
++00:15.000–+00:15.285 Overlapping speech: Speaker 2 (estimated) + Speaker 1 (estimated) [ru]: Вер
++00:15.285–+00:16.838 Speaker 1 (estimated) [en]: behind the curtain on the left.

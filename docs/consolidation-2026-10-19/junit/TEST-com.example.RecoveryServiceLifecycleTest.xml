@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.RecoveryServiceLifecycleTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-10-19T16:03:30.730Z" hostname="iPhone" time="1.44">
+  <properties/>
+  <testcase name="previousProcessActiveRequestBecomesInterruptedAndNewRequestIgnoresOldCallback" classname="com.example.RecoveryServiceLifecycleTest" time="0.053"/>
+  <testcase name="failedForegroundAdmissionNeverStartsTranscriptionAndPublishesReason" classname="com.example.RecoveryServiceLifecycleTest" time="0.052"/>
+  <testcase name="finalStatusReconciliationPreservesActualPauseAndPriorAdmissionFailures" classname="com.example.RecoveryServiceLifecycleTest" time="0.049"/>
+  <testcase name="finalStatusReconciliationWaitsForMatchingIdleIncidentAndThenPublishesFailure" classname="com.example.RecoveryServiceLifecycleTest" time="0.055"/>
+  <testcase name="timeoutEngineFailureStillStopsForegroundAndServicePromptly" classname="com.example.RecoveryServiceLifecycleTest" time="0.045"/>
+  <testcase name="timeoutAfterCommitAdmissionDoesNotFalselyClaimSpeechPaused" classname="com.example.RecoveryServiceLifecycleTest" time="0.055"/>
+  <testcase name="platformTimeoutEndsForegroundImmediatelyWhileEngineRetainsCleanupOwnership" classname="com.example.RecoveryServiceLifecycleTest" time="0.053"/>
+  <testcase name="duplicateAcceptedRecoveryKeepsForegroundTypeAndDoesNotRestart" classname="com.example.RecoveryServiceLifecycleTest" time="0.067"/>
+  <testcase name="acceptedRequestAfterTimeoutResetsServiceOwnershipAndKeepsOldTimeoutReceipt" classname="com.example.RecoveryServiceLifecycleTest" time="0.068"/>
+  <testcase name="unexpectedServiceDestructionPausesRecoveryAndKeepsInterruptedReceipt" classname="com.example.RecoveryServiceLifecycleTest" time="0.068"/>
+  <testcase name="failedRecoveryKeepsFailureVisibleAfterBackgroundServiceEnds" classname="com.example.RecoveryServiceLifecycleTest" time="0.092"/>
+  <testcase name="originalRecoveryResultIsPublishedEvenWhenGlobalStatusChangesLater" classname="com.example.RecoveryServiceLifecycleTest" time="0.069"/>
+  <testcase name="finalSealedStatusCorrectsEarlyUnresolvedFailureReceipt" classname="com.example.RecoveryServiceLifecycleTest" time="0.08"/>
+  <testcase name="newRequestFailureAfterOldTimeoutIsPublished" classname="com.example.RecoveryServiceLifecycleTest" time="0.063"/>
+  <testcase name="finalCommitFailureAfterTimeoutAndServiceDestructionReplacesPersistedFinishingReceipt" classname="com.example.RecoveryServiceLifecycleTest" time="0.111"/>
+  <testcase name="engineAdmissionErrorPublishesReasonAndStopsUnusedForegroundService" classname="com.example.RecoveryServiceLifecycleTest" time="0.09"/>
+  <testcase name="staleNotificationCannotStopADifferentCurrentRecording" classname="com.example.RecoveryServiceLifecycleTest" time="0.081"/>
+  <testcase name="timeoutForOtherForegroundTypeDoesNotStopCapture" classname="com.example.RecoveryServiceLifecycleTest" time="0.064"/>
+  <testcase name="busyOtherRecordRejectsRetryWithDurableReasonWithoutStoppingCapture" classname="com.example.RecoveryServiceLifecycleTest" time="0.088"/>
+  <testcase name="oldLateFinalizationCannotFailOrSealANewerRequestForTheSameRecord" classname="com.example.RecoveryServiceLifecycleTest" time="0.064"/>
+  <testcase name="duplicateLegacyRecoveryWithoutRequestTokenKeepsOriginalRunningReceipt" classname="com.example.RecoveryServiceLifecycleTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

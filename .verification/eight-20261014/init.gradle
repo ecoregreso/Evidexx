@@ -1,0 +1,3 @@
+gradle.beforeProject { project ->
+ project.layout.buildDirectory.set(new File('/tmp/eviddex-eight-final/build',project.name))
+}

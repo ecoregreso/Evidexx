@@ -1,0 +1,10 @@
+{
+  "main/java/com/example/crypto/EvidenceSeal.kt": true,
+  "main/java/com/example/crypto/LedgerVerifier.kt": true,
+  "main/java/com/example/export/EvidencePackageExporter.kt": true,
+  "main/java/com/example/security/EvidenceFiles.kt": true,
+  "main/java/com/example/data/model/Incident.kt": true,
+  "main/java/com/example/data/model/EvidenceChunk.kt": true,
+  "main/java/com/example/data/model/LedgerBlock.kt": true,
+  "main/java/com/example/data/model/IncidentBookmark.kt": true
+}

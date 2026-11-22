@@ -1,0 +1,150 @@
+{
+  "scope": "Deep review of the unchanged twelve-finding repair; no production code or APK edits",
+  "allTwelveFullyFixed": false,
+  "verdicts": {
+    "1": "fixed in reviewed boundary",
+    "2": "original no-samples defect fixed; physical routes unqualified",
+    "3": "incomplete: replay drops provenance with prior journal",
+    "4": "core handoff fixed; prolonged video/short-gap qualification open",
+    "5": "normal imports fixed; corrupted import verification and repair incomplete",
+    "6": "fixed in reviewed admission/cancellation paths",
+    "7": "fixed; tap cursor captured before queue",
+    "8": "fixed original terminal-event omission",
+    "9": "script export lifecycle fixed in covered flow; process death/provider acceptance open",
+    "10": "incomplete: cached imports, missing blocks, corrupt receipt state and legacy coverage text",
+    "11": "context selection fixed; cross-cancellation busy state incomplete",
+    "12": "encryption/privacy text corrected"
+  },
+  "findings": [
+    {
+      "id": "R01",
+      "priority": 1,
+      "originalIssues": [
+        3
+      ],
+      "name": "Prior journal drops retained-original provenance",
+      "evidence": "production-engine diagnostic"
+    },
+    {
+      "id": "R02",
+      "priority": 1,
+      "originalIssues": [],
+      "name": "Desktop local media falsely marked cloud saved",
+      "evidence": "production handler, controlled metadata provider false and true"
+    },
+    {
+      "id": "R03",
+      "priority": 1,
+      "originalIssues": [],
+      "name": "Stale export payload labelled integrity passed",
+      "evidence": "exporter diagnostic; UI live/captured-snapshot race source confirmed"
+    },
+    {
+      "id": "R04",
+      "priority": 1,
+      "originalIssues": [
+        5,
+        10
+      ],
+      "name": "Imported verification ignores stored manifest",
+      "evidence": "production snapshot verifier diagnostic"
+    },
+    {
+      "id": "R05",
+      "priority": 2,
+      "originalIssues": [
+        5,
+        10
+      ],
+      "name": "Corrupt import hidden and skipped for redownload",
+      "evidence": "refresh and exists production diagnostics"
+    },
+    {
+      "id": "R06",
+      "priority": 2,
+      "originalIssues": [
+        10
+      ],
+      "name": "Missing block failures cannot reach review receipts",
+      "evidence": "ledger/receipt component diagnostic and UI source trace"
+    },
+    {
+      "id": "R07",
+      "priority": 2,
+      "originalIssues": [
+        10
+      ],
+      "name": "Corrupt auxiliary receipt load unhandled",
+      "evidence": "constructor parsing diagnostic and Vault source trace"
+    },
+    {
+      "id": "R08",
+      "priority": 2,
+      "originalIssues": [
+        11
+      ],
+      "name": "Shared assistant job cancels unrelated busy state without cleanup",
+      "evidence": "source confirmed; no rapid-action device reproducer"
+    }
+  ],
+  "checks": {
+    "existingRegressionTests": 153,
+    "diagnosticTestsReproducingDefects": 6,
+    "totalJUnitTests": 159,
+    "suites": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "desktopTypeCheck": "pass",
+    "temporaryDesktopProductionPwaBuild": "pass",
+    "pinSessionWebAuthnProofTests": 3,
+    "bridgeTests": 5,
+    "desktopCloudDiagnosticCases": 2
+  },
+  "preservation": {
+    "sourceFreezeFiles": 263,
+    "sourceDrift": [],
+    "canonicalApks": [
+      {
+        "path": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk",
+        "sha256": "eb5e79d15a62973df2eb3ed5d6d35c264535872e81dc1fe7e95765178dcfd57c",
+        "matchesPreviousTestedApk": true
+      },
+      {
+        "path": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "sha256": "24472a6a6299d2a5d3d3645ec758210c6ab300374bcf58557a53c53c4219334f",
+        "matchesPreviousTestedApk": true
+      }
+    ],
+    "unchangedAssetsModels": 26,
+    "signingKeyUnchanged": true,
+    "unchangedSealKeyDatabaseContracts": {
+      "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/crypto/EvidenceSeal.kt": true,
+      "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/security/DeviceCipher.kt": true,
+      "/home/joe/Downloads/EVIDDEX-App/app/src/main/java/com/example/data/local/EvidenceDatabase.kt": true
+    },
+    "freshDeviceUpgrade": {
+      "syntheticRecords": 3,
+      "originalMediaFiles": 3,
+      "sealedRecords": 2,
+      "unsealedRecords": 1,
+      "baselineSha256": "2c220f6eec5e9ab5e57b3f47bcd5ae898ac91e6a7827f4cfb522757786e3def0",
+      "installedApkSha256": "eb5e79d15a62973df2eb3ed5d6d35c264535872e81dc1fe7e95765178dcfd57c",
+      "freshInPlaceUpgradePass": true
+    },
+    "userPhoneBrowserProfileOrCloudEvidenceModified": false,
+    "negativeControls": "Only synthetic files, in-memory databases and controlled provider doubles were altered."
+  },
+  "limits": [
+    "No physical phone or actual telephone route test",
+    "No rapid report/question interleaving UI test",
+    "Review does not justify changing existing seals",
+    "Read-only overlay first had no installed tests; fresh empty emulator fixtures were seeded and verified with raw no-skip instrumentation passes",
+    "One read-only inventory permission review timed out; the allowed smaller retry succeeded"
+  ],
+  "highestPriority": [
+    "preserve provenance in future recovered seals without retrofitting existing seals",
+    "truthful desktop media backup",
+    "verify exact exported/imported bytes"
+  ]
+}

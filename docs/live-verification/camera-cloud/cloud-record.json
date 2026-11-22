@@ -1,0 +1,28 @@
+{
+  "schema": "eviddex-native-v2",
+  "blockHash": "4153681b779a6794806b18c37a3254a20d1eb6b46ba63a13e6a110b88dce72fe",
+  "chunksCount": 14,
+  "languages": [
+    "en",
+    "es"
+  ],
+  "captureState": "sealed",
+  "cloudStorageKey": "users\/27WPdzNXUHYT10gJ2kdPIIG7Nru1\/evidence\/555c9742-c7b1-450d-b6b8-daee383a5f02\/package_a5eb724aee5c062e687ddea6a3aed056f839b112839006bd2d259adcf8a2c20a.zip",
+  "packageSha256": "a5eb724aee5c062e687ddea6a3aed056f839b112839006bd2d259adcf8a2c20a",
+  "backedUpAt": null,
+  "mediaType": "video",
+  "manifestSha256": "32da01e92b5fb0ba938effebff4380cd032a6cdf604136359c848b1d12e7fbbf",
+  "manifestStorageKey": "users\/27WPdzNXUHYT10gJ2kdPIIG7Nru1\/evidence\/555c9742-c7b1-450d-b6b8-daee383a5f02\/manifest_32da01e92b5fb0ba938effebff4380cd032a6cdf604136359c848b1d12e7fbbf.json",
+  "title": "Incident #EVD-20261011-134030",
+  "userId": "27WPdzNXUHYT10gJ2kdPIIG7Nru1",
+  "transcriptPreview": "Video with audio stream initiated at 2026-10-11T20:40:30.080Z.\nMachine transcript: English\/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.\n[+00:03.405–+00:07.692] Speaker 1 (estimated): \"He began a confused complaint against the wizard who had vanished behind the curtain on the left.\" [language=en; confidence=unavailable]\n[+69s] BOOKMARK: Live cloud checkpoint - \n[+00:10.746–+00:14.526] Speaker 2 (estimated): \"Grabada por Rafael Ernesto Morán, el Salvador\" [language=es; confidence=unavailable]\n[+00:16.365–+00:19.977] Speaker 2 (estimated): \"Segunda parte del ingenioso caballero Tonky.\" [language=es; confidence=unavailable]\n[+00:20.030–+00:27.911] Speaker 2 (estimated): \"de la mancha, por Miguel de Servantes, Sáverra, Capítulos 33 y 34.\" [language=es; confidence=unavailable]\n[+00:31.185–+00:35.572] Speaker 1 (estimated): \"He began a confused complaint against the wizard who had vanished behind the curtain on the left.\" [language=en; confidence=unavailable]",
+  "speakerLabels": "acoustic estimates",
+  "transcriptIncluded": true,
+  "caseNumber": "EVD-20261011-134030",
+  "bookmarkCount": 1,
+  "totalBytes": 2969554,
+  "id": "555c9742-c7b1-450d-b6b8-daee383a5f02",
+  "durationMs": 69529,
+  "timestamp": 1791751230080,
+  "cloudSynced": true
+}

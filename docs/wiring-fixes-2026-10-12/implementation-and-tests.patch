@@ -1,0 +1,3157 @@
+diff --git a/app/src/androidTest/java/com/example/LiveProgressiveCloudTest.kt b/app/src/androidTest/java/com/example/LiveProgressiveCloudTest.kt
+new file mode 100644
+index 0000000..043e12a
+--- /dev/null
++++ b/app/src/androidTest/java/com/example/LiveProgressiveCloudTest.kt
+@@ -0,0 +1,188 @@
++package com.example
++
++import android.Manifest
++import android.content.Intent
++import androidx.core.content.ContextCompat
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import com.example.cloud.EvidenceCloudBackup
++import com.example.cloud.awaitCloud
++import com.example.crypto.IntegrityResult
++import com.example.crypto.LedgerVerifier
++import com.example.crypto.Sha256Util
++import com.example.recorder.validateVideoWithAudio
++import com.example.security.EvidenceFiles
++import com.example.service.ForensicRecorderService
++import com.google.firebase.firestore.DocumentSnapshot
++import com.google.firebase.firestore.FirebaseFirestore
++import com.google.firebase.firestore.Source
++import com.google.firebase.storage.FirebaseStorage
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.flow.first
++import kotlinx.coroutines.runBlocking
++import kotlinx.coroutines.withTimeout
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.io.File
++import java.util.UUID
++import java.util.zip.ZipFile
++
++/** Actual app camera/audio and progressive cloud wiring; no injected microphone speech claim. */
++@RunWith(AndroidJUnit4::class)
++class LiveProgressiveCloudTest {
++    @Test fun actualCameraAndAudioReachCloudWhileRecordingThenPublishVerifiedSealedPackage(): Unit = runBlocking {
++        val instrumentation = InstrumentationRegistry.getInstrumentation()
++        val context = instrumentation.targetContext
++        val app = context.applicationContext as EviddexApplication
++        val credentialsFile = File(context.filesDir, "cloud-test.json")
++        check(credentialsFile.isFile) { "Provision only a disposable cloud account on the disposable emulator." }
++        val account = JSONObject(credentialsFile.readText())
++        check(account.getString("email").startsWith("eviddex-wiring-") && account.getString("email").endsWith("@example.invalid")) {
++            "This test requires the new disposable wiring-verification account."
++        }
++        listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS).forEach {
++            instrumentation.uiAutomation.grantRuntimePermission(context.packageName, it)
++        }
++        prepareTestVault(context)
++        val proof = File(context.getExternalFilesDir(null), "verification/progressive-cloud-${UUID.randomUUID()}").apply { mkdirs() }
++        val auth = EvidenceCloudBackup.auth(context)
++        var activity: MainActivity? = null
++        var phase = "sign_in"
++        try {
++            withTimeout(60_000) { auth.signInWithEmailAndPassword(account.getString("email"), account.getString("password")).awaitCloud() }
++            assertEquals("Use exactly the externally provisioned disposable identity", account.getString("uid"), auth.currentUser!!.uid)
++            val uid = auth.currentUser!!.uid
++            val config = EvidenceCloudBackup.config(context)
++            val cloud = FirebaseFirestore.getInstance(EvidenceCloudBackup.firebase(context), config.getString("firestoreDatabaseId"))
++            val storage = FirebaseStorage.getInstance(EvidenceCloudBackup.firebase(context))
++            activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
++            val previousId = app.recorderEngine.status.value.incidentId
++            phase = "actual_camera_start"
++            ContextCompat.startForegroundService(context, Intent(context, ForensicRecorderService::class.java).apply {
++                action = ForensicRecorderService.ACTION_START
++                putExtra("mediaType", "VIDEO")
++                putExtra("title", "Disposable actual progressive camera/cloud verification")
++            })
++            val recording = withTimeout(45_000) {
++                app.recorderEngine.status.first { it.isRecording && !it.isRecovering && it.incidentId != previousId && it.chunkCount >= 1 }
++            }
++            val id = recording.incidentId
++            assertEquals("VIDEO", recording.mediaType)
++            val dao = app.database.evidenceDao()
++            val index = cloud.collection("users").document(uid).collection("evidence").document(id)
++            phase = "progressive_cloud_before_stop"
++            val live: DocumentSnapshot = withTimeout(120_000) {
++                while (true) {
++                    val status = app.recorderEngine.status.value
++                    check(status.incidentId == id && status.isRecording && !status.isFinalizing && !status.isSealed) {
++                        "Capture ended before progressive cloud saving was observed: ${status.errorMessage}"
++                    }
++                    val record = index.get(Source.SERVER).awaitCloud()
++                    if (record.getString("captureState") == "recording" && (record.getLong("chunksCount") ?: 0) >= 1) return@withTimeout record
++                    delay(500)
++                }
++                @Suppress("UNREACHABLE_CODE")
++                error("No progressive cloud receipt")
++            }
++            assertEquals(false, live.getBoolean("cloudSynced"))
++            assertTrue("Camera must still be recording when its cloud receipt arrives", app.recorderEngine.status.value.isRecording)
++            assertFalse(app.recorderEngine.status.value.isSealed)
++            val pendingFile = File(proof, "pending-manifest.json")
++            val pendingKey = checkNotNull(live.getString("manifestStorageKey"))
++            storage.reference.child(pendingKey).getFile(pendingFile).awaitCloud()
++            assertEquals("Pending manifest download must match its acknowledged SHA-256", live.getString("manifestSha256"), Sha256Util.hashFile(pendingFile))
++            val pending = JSONObject(pendingFile.readText())
++            assertEquals(id, pending.getString("incidentId"))
++            assertFalse("Progressive cloud receipt must describe unsealed evidence", pending.getBoolean("isSealed"))
++            assertEquals(live.getLong("chunksCount"), pending.getLong("totalChunks"))
++            assertEquals(live.getLong("totalBytes"), pending.getLong("totalSizeBytes"))
++            val pendingFirst = pending.getJSONArray("chunks").getJSONObject(0)
++            assertEquals(0, pendingFirst.getInt("chunkIndex"))
++            val localFirst = dao.getChunksForIncident(id).first()
++            assertEquals(localFirst.chunkContentHash, pendingFirst.getString("chunkContentHash"))
++            assertEquals(localFirst.byteLength, pendingFirst.getLong("byteLength"))
++            // EvidenceCloudBackup publishes immutable media keys using this exact
++            // schema. Its current Firestore index has no mediaObjects array.
++            val mediaKey = "users/$uid/evidence/$id/chunk_0_${localFirst.chunkContentHash}.mp4"
++            val mediaReference = storage.reference.child(mediaKey)
++            val metadata = mediaReference.metadata.awaitCloud()
++            assertEquals(localFirst.byteLength, metadata.sizeBytes)
++            assertEquals(localFirst.chunkContentHash, metadata.getCustomMetadata("sha256"))
++            val downloadedFirst = File(proof, "cloud-first-segment.mp4")
++            mediaReference.getFile(downloadedFirst).awaitCloud()
++            assertEquals(localFirst.byteLength, downloadedFirst.length())
++            assertEquals("Cloud media bytes must match the saved camera segment", localFirst.chunkContentHash, Sha256Util.hashFile(downloadedFirst))
++            assertArrayEquals("Progressive cloud media must contain the original device bytes", EvidenceFiles.bytes(File(localFirst.filePath)), downloadedFirst.readBytes())
++            validateVideoWithAudio(downloadedFirst)
++            assertTrue("Recording must remain active throughout the progressive download check", app.recorderEngine.status.value.isRecording)
++            assertFalse(app.recorderEngine.status.value.isSealed)
++            File(proof, "progressive-receipt.json").writeText(JSONObject().put("incidentId", id)
++                .put("captureState", live.getString("captureState")).put("cloudSynced", live.getBoolean("cloudSynced"))
++                .put("manifestStorageKey", pendingKey).put("manifestSha256", Sha256Util.hashFile(pendingFile))
++                .put("mediaStorageKey", mediaKey).put("mediaSha256", Sha256Util.hashFile(downloadedFirst))
++                .put("mediaBytes", downloadedFirst.length()).put("recordingActiveDuringDownload", true).toString(2))
++            phase = "original_stop"
++            val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
++            context.startService(Intent(context, ForensicRecorderService::class.java).apply {
++                action = ForensicRecorderService.ACTION_STOP
++                putExtra("incidentId", id)
++            })
++            withTimeout(95_000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++            val initial = assertCaptureStopOutcome(context, id, "live_progressive_cloud_stop", stopRequestedAtMs = stopRequestedAt)
++            if (!initial.sealed) {
++                phase = "explicit_pending_recovery"
++                deliberatelyRecoverPendingTranscript(context, initial, "live_progressive_cloud_stop")
++            }
++            val incident = dao.getIncidentById(id)!!
++            assertTrue(incident.isSealed)
++            val block = dao.getBlockForIncident(id)!!
++            assertTrue(LedgerVerifier(dao).verifyIncident(block) is IntegrityResult.Valid)
++            phase = "sealed_cloud_package"
++            val sealed: DocumentSnapshot = withTimeout(240_000) {
++                while (true) {
++                    val record = index.get(Source.SERVER).awaitCloud()
++                    if (record.getString("captureState") == "sealed" && record.getBoolean("cloudSynced") == true) return@withTimeout record
++                    delay(500)
++                }
++                @Suppress("UNREACHABLE_CODE")
++                error("No sealed cloud receipt")
++            }
++            assertEquals(incident.totalChunks.toLong(), sealed.getLong("chunksCount"))
++            assertEquals(incident.totalSizeBytes, sealed.getLong("totalBytes"))
++            val archive = File(proof, "sealed-cloud-package.zip")
++            storage.reference.child(checkNotNull(sealed.getString("cloudStorageKey"))).getFile(archive).awaitCloud()
++            assertEquals("Sealed package download must match its acknowledged SHA-256", sealed.getString("packageSha256"), Sha256Util.hashFile(archive))
++            ZipFile(archive).use { zip ->
++                val finalManifest = JSONObject(zip.getInputStream(zip.getEntry("manifest.json")).bufferedReader().use { it.readText() })
++                assertEquals(id, finalManifest.getString("incidentId"))
++                assertTrue(finalManifest.getBoolean("isSealed"))
++                assertEquals(incident.transcript, finalManifest.getString("transcript"))
++                assertEquals(block.blockHash, finalManifest.getJSONObject("seal").getString("blockHash"))
++                assertArrayEquals("Final cloud package must retain the segment already saved while recording", downloadedFirst.readBytes(),
++                    zip.getInputStream(zip.getEntry("media/chunk_0.mp4")).use { it.readBytes() })
++            }
++            withTimeout(10_000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
++            val result = JSONObject().put("incidentId", id).put("proofDirectory", proof.absolutePath)
++                .put("actualAppEngine", true).put("actualCameraWithAudio", true).put("progressiveCloudBeforeStop", true)
++                .put("recordingActiveAtProgressiveReceipt", true).put("pendingManifestVerified", true).put("firstMediaVerified", true)
++                .put("initialStopOutcome", if (initial.sealed) "sealed" else "pending")
++                .put("explicitRecoveryRequired", !initial.sealed).put("finalSealVerified", true).put("sealedCloudPackageVerified", true)
++                .put("packageSha256", Sha256Util.hashFile(archive)).put("finalMediaChunks", incident.totalChunks)
++                .put("speechAccuracyProof", "Separate prerecorded native English/Spanish and speaker fixtures; no live microphone injection in this test")
++            File(proof, "result.json").writeText(result.toString(2))
++            android.util.Log.i("EVIDDEX_PROGRESSIVE_CLOUD_TEST", result.toString())
++        } catch (error: Exception) {
++            android.util.Log.e("EVIDDEX_PROGRESSIVE_CLOUD_TEST", "Failure in $phase; recorder=${app.recorderEngine.status.value}", error)
++            throw error
++        } finally {
++            try { withTimeout(95_000) { app.recorderEngine.stopAndSeal().join() } }
++            finally {
++                auth.signOut()
++                instrumentation.runOnMainSync { activity?.finish() }
++            }
++            // Retain the new evidence and all downloaded proof files on this disposable device.
++        }
++    }
++}
+diff --git a/app/src/androidTest/java/com/example/PendingRetryUiTest.kt b/app/src/androidTest/java/com/example/PendingRetryUiTest.kt
+index 0b0e7f8..4fa68f2 100644
+--- a/app/src/androidTest/java/com/example/PendingRetryUiTest.kt
++++ b/app/src/androidTest/java/com/example/PendingRetryUiTest.kt
+@@ -17,19 +17,101 @@ import org.junit.Assert.*
+ import org.junit.Rule
+ import org.junit.Test
+ import org.junit.runner.RunWith
++import java.util.UUID
+ import java.io.File
+ 
+ /** Prerecorded speech fixture used to verify the actual Vault retry button and foreground lifecycle. */
+ @RunWith(AndroidJUnit4::class)
+ class PendingRetryUiTest {
+     @get:Rule val compose = createEmptyComposeRule()
++
++    @Test fun anotherRecordingDisablesRetryWithReasonThenSavedSpeechCanBeRetried(): Unit = runBlocking {
++        val instrumentation = InstrumentationRegistry.getInstrumentation()
++        val context = instrumentation.targetContext
++        val app = context.applicationContext as EviddexApplication
++        listOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.POST_NOTIFICATIONS).forEach {
++            instrumentation.uiAutomation.grantRuntimePermission(context.packageName, it)
++        }
++        prepareTestVault(context)
++        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
++        val fixture = File(context.filesDir, "retry-busy-fixture-${UUID.randomUUID()}.wav")
++        instrumentation.context.assets.open("english-chunks/audio_0.wav").use { input -> fixture.outputStream().use { input.copyTo(it) } }
++        val fixtureEngine = ForensicRecorderEngine(context, TelemetryManager(context), app.database, scope, Dispatchers.Main,
++            audioFactory = { callback, _ -> object : AudioCapture {
++                override val isTerminated = true
++                override fun start(incidentId: String, scope: CoroutineScope) {}
++                override suspend fun stop() { callback(fixture, 5000, 0) }
++            } }, voiceFactory = { object : VoiceTranscriber {
++                override val isTranscribing = MutableStateFlow(false)
++                override val interimCaption = MutableStateFlow("")
++                override val recentTranscripts = MutableStateFlow<List<LiveTranscriptLine>>(emptyList())
++                override fun clearTranscripts() {}
++                override fun startTranscribing(startTimeMs: Long) { error("Prepared pending record for busy UI verification") }
++                override fun stopTranscribing() {}
++            } })
++        var activity: MainActivity? = null
++        try {
++            fixtureEngine.startRecording("AUDIO", "Disposable pending record B for busy retry verification")
++            withTimeout(30_000) { fixtureEngine.stopAndSeal().join() }
++            val idB = fixtureEngine.status.value.incidentId
++            val dao = app.database.evidenceDao()
++            val pendingB = assertCaptureStopOutcome(context, idB, "busy_retry_prepared_record_b", fixtureEngine, dao)
++            assertFalse(pendingB.sealed)
++            activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
++            compose.onNodeWithTag("navigation_menu").performClick()
++            compose.onNodeWithTag("nav_tab_vault").performClick()
++            compose.onNodeWithTag("vault_record_$idB").performClick()
++            compose.waitUntil(15_000) { compose.onAllNodesWithTag("recover_evidence").fetchSemanticsNodes().isNotEmpty() }
++            compose.onNodeWithTag("recover_evidence").performScrollTo().assertIsEnabled()
++            val beforeAttempt = dao.getLatestTranscriptionAttempt(idB)
++            val previousActiveId = app.recorderEngine.status.value.incidentId
++            androidx.core.content.ContextCompat.startForegroundService(context,
++                Intent(context, ForensicRecorderService::class.java).apply {
++                    action = ForensicRecorderService.ACTION_START
++                    putExtra("mediaType", "AUDIO")
++                    putExtra("title", "Disposable actual recording A during retry UI verification")
++                })
++            withTimeout(15_000) {
++                app.recorderEngine.status.first { it.isRecording && it.incidentId != previousActiveId && it.chunkCount >= 1 }
++            }
++            val idA = app.recorderEngine.status.value.incidentId
++            assertNotEquals(idB, idA)
++            compose.onNodeWithTag("recover_evidence").performScrollTo().assertIsNotEnabled()
++            compose.onNodeWithTag("recovery_busy_status").assertTextContains("Finish the current recording", substring = true)
++            assertEquals("Busy UI must not create a hidden retry attempt for record B", beforeAttempt, dao.getLatestTranscriptionAttempt(idB))
++            assertEquals("Busy UI must retain record B's media", pendingB.chunks, dao.getChunksForIncident(idB))
++            val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
++            context.startService(Intent(context, ForensicRecorderService::class.java).apply {
++                action = ForensicRecorderService.ACTION_STOP
++                putExtra("incidentId", idA)
++            })
++            withTimeout(95_000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++            assertCaptureStopOutcome(context, idA, "busy_retry_actual_recording_a_stop", stopRequestedAtMs = stopRequestedAt)
++            withTimeout(10_000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
++            compose.onNodeWithTag("recover_evidence").performScrollTo().assertIsEnabled()
++            compose.onNodeWithTag("recovery_busy_status").assertDoesNotExist()
++            compose.onNodeWithTag("recover_evidence").performClick()
++            withTimeout(15_000) { app.recorderEngine.status.first { it.incidentId == idB && it.isFinalizing } }
++            withTimeout(200_000) { app.recorderEngine.status.first { !it.isFinalizing } }
++            assertCompletedRecovery(context, pendingB, "busy_retry_record_b_after_a_finished")
++            val incident = dao.getIncidentById(idB)!!
++            assertTrue("Enabled retry must persist actual recognized fixture speech", com.example.data.model.parseTranscript(incident.transcript).isNotEmpty())
++            withTimeout(10_000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
++            compose.onNodeWithTag("recovery_request_status").assertTextContains("completed", substring = true)
++        } finally {
++            withTimeout(95_000) { app.recorderEngine.stopAndSeal().join() }
++            scope.cancel()
++            instrumentation.runOnMainSync { activity?.finish() }
++        }
++    }
++
+     @Test fun vaultRetryRunsInForegroundAndSealsSavedSpeechAfterActivityGoesToBackground() = runBlocking {
+         val instrumentation = InstrumentationRegistry.getInstrumentation()
+         val context = instrumentation.targetContext
+         val app = context.applicationContext as EviddexApplication
+         prepareTestVault(context)
+         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+-        val fixture = File(context.filesDir, "retry-ui-fixture.wav")
++        val fixture = File(context.filesDir, "retry-ui-fixture-${UUID.randomUUID()}.wav")
+         instrumentation.context.assets.open("english-chunks/audio_0.wav").use { input -> fixture.outputStream().use { input.copyTo(it) } }
+         val engine = ForensicRecorderEngine(context, TelemetryManager(context), app.database, scope, Dispatchers.Main,
+             audioFactory = { callback, _ -> object : AudioCapture {
+@@ -50,22 +132,32 @@ class PendingRetryUiTest {
+             withTimeout(30000) { engine.stopAndSeal().join() }
+             assertFalse(engine.status.value.isSealed)
+             val id = engine.status.value.incidentId
+-            val original = app.database.evidenceDao().getChunksForIncident(id).single()
++            val initial = assertCaptureStopOutcome(context, id, "vault_retry_forced_pending", engine, app.database.evidenceDao())
++            assertFalse("Fixture must expose the pending branch before the user retries", initial.sealed)
++            val original = initial.chunks.single()
+             activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+             compose.onNodeWithTag("navigation_menu").performClick()
+             compose.onNodeWithTag("nav_tab_vault").performClick()
+             compose.onNodeWithTag("vault_record_$id").performClick()
++            // Detail loads its Room flows asynchronously; Compose being idle does not
++            // mean the saved incident has been emitted and its Retry control rendered.
++            compose.waitUntil(15_000) { compose.onAllNodesWithTag("recover_evidence").fetchSemanticsNodes().isNotEmpty() }
+             compose.onNodeWithTag("recover_evidence").performScrollTo().performClick()
+             withTimeout(15000) { app.recorderEngine.status.first { it.incidentId == id && it.isFinalizing } }
+             assertTrue(ForensicRecorderService.isServiceRunning)
+             instrumentation.runOnMainSync { activity!!.moveTaskToBack(true) }
+             withTimeout(200000) { app.recorderEngine.status.first { !it.isFinalizing } }
++            assertRecorderActivityBackgrounded()
++            assertCompletedRecovery(context, initial, "vault_retry_background")
+             assertTrue(app.recorderEngine.status.value.errorMessage, app.recorderEngine.status.value.isSealed)
+             assertEquals(original, app.database.evidenceDao().getChunksForIncident(id).single())
+             val incident = app.database.evidenceDao().getIncidentById(id)!!
+             assertTrue("Actual offline recognition must persist fixture words", com.example.data.model.parseTranscript(incident.transcript).isNotEmpty())
+             assertTrue(LedgerVerifier(app.database.evidenceDao()).verifyIncident(app.database.evidenceDao().getBlockForIncident(id)!!) is IntegrityResult.Valid)
+             withTimeout(10000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
++            val receipt = com.example.service.RecoveryRequests.get(context).statuses.value[id]
++            assertEquals("User retry completion must remain visible after background work", com.example.service.RecoveryRequestState.SEALED, receipt?.state)
++            assertTrue("User retry must explain its result", receipt?.message.orEmpty().isNotBlank())
+         } finally { scope.cancel(); instrumentation.runOnMainSync { activity?.finish() } }
+     }
+ }
+diff --git a/app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt b/app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt
+index 1cff389..973f6d6 100644
+--- a/app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt
++++ b/app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt
+@@ -64,6 +64,8 @@ class PendingSpeechCloudTest {
+             phase = "stop"
+             withTimeout(90000) { engine.stopAndSeal().join() }
+             val id = engine.status.value.incidentId
++            val initial = assertCaptureStopOutcome(context, id, "cloud_fixture_pending_stop", engine, app.database.evidenceDao())
++            assertFalse(initial.sealed)
+             assertFalse(engine.status.value.isSealed)
+             assertEquals("PENDING", app.database.evidenceDao().getLatestTranscriptionAttempt(id)!!.state)
+             assertEquals(originalHash, app.database.evidenceDao().getChunksForIncident(id).single().chunkContentHash)
+@@ -85,6 +87,7 @@ class PendingSpeechCloudTest {
+             failSpeech = false
+             phase = "recovery"
+             withTimeout(90000) { engine.recoverAndSeal(id).join() }
++            assertCompletedRecovery(context, initial, "cloud_fixture_explicit_retry", engine, app.database.evidenceDao())
+             assertTrue(engine.status.value.errorMessage, engine.status.value.isSealed)
+             withTimeout(180000) {
+                 androidx.work.WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(EvidenceCloudBackup.name(id))
+diff --git a/app/src/androidTest/java/com/example/RecorderServiceTest.kt b/app/src/androidTest/java/com/example/RecorderServiceTest.kt
+index d3a063c..1f638f4 100644
+--- a/app/src/androidTest/java/com/example/RecorderServiceTest.kt
++++ b/app/src/androidTest/java/com/example/RecorderServiceTest.kt
+@@ -48,7 +48,7 @@ class RecorderServiceTest {
+         compose.mainClock.autoAdvance = true
+     }
+ 
+-    @Test fun notificationStopWhileBackgroundedFlushesFinalAudioAndSealsOnce() = runBlocking {
++    @Test fun notificationStopWhileBackgroundedPreservesFinalAudioAndReportsSealOrExplicitRetry() = runBlocking {
+         val before = app.database.evidenceDao().getLedgerBlocksSnapshot().size
+         val previousId = app.recorderEngine.status.value.incidentId
+         compose.onNodeWithTag("start_recording_button").performScrollTo().performClick()
+@@ -60,10 +60,13 @@ class RecorderServiceTest {
+         delay(250)
+         val manager = context.getSystemService(NotificationManager::class.java)
+         val action = manager.activeNotifications.first { it.id == ForensicRecorderService.NOTIFICATION_ID }.notification.actions.last()
++        val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
+         action.actionIntent.send()
+         action.actionIntent.send()
+-        withTimeout(120000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
+-        finishPendingTestTranscript(context)
++        withTimeout(95000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++        assertRecorderActivityBackgrounded()
++        val initial = assertCaptureStopOutcome(context, id, "audio_notification_stop", stopRequestedAtMs = stopRequestedAt)
++        if (!initial.sealed) deliberatelyRecoverPendingTranscript(context, initial, "audio_notification_stop")
+         assertTrue(app.recorderEngine.status.value.errorMessage, app.recorderEngine.status.value.isSealed)
+         val dao = app.database.evidenceDao()
+         val incident = dao.getIncidentById(id)!!
+@@ -90,7 +93,7 @@ class RecorderServiceTest {
+         } finally { file.writeBytes(original) }
+     }
+ 
+-    @Test fun onScreenStopSealsRecordingAndRemovesForegroundService() = runBlocking {
++    @Test fun onScreenStopReportsCompleteOrPendingAndExplicitRetryRemovesForegroundService() = runBlocking {
+         val previousId = app.recorderEngine.status.value.incidentId
+         compose.onNodeWithTag("start_recording_button").performScrollTo().performClick()
+         compose.mainClock.autoAdvance = false
+@@ -98,9 +101,12 @@ class RecorderServiceTest {
+         delay(500)
+         // The live clock/telemetry continually changes; advance frames explicitly for the stop action.
+         compose.mainClock.autoAdvance = false
++        val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
+         compose.clickLiveNode("stop_recording_button")
+-        withTimeout(120000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
+-        finishPendingTestTranscript(context)
++        withTimeout(95000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++        val id = app.recorderEngine.status.value.incidentId
++        val initial = assertCaptureStopOutcome(context, id, "audio_on_screen_stop", stopRequestedAtMs = stopRequestedAt)
++        if (!initial.sealed) deliberatelyRecoverPendingTranscript(context, initial, "audio_on_screen_stop")
+         assertTrue(app.recorderEngine.status.value.errorMessage, app.recorderEngine.status.value.isSealed)
+         val block = app.database.evidenceDao().getBlockForIncident(app.recorderEngine.status.value.incidentId)!!
+         assertTrue(LedgerVerifier(app.database.evidenceDao()).verifyIncident(block) is IntegrityResult.Valid)
+diff --git a/app/src/androidTest/java/com/example/RecoveryPlatformTimeoutTest.kt b/app/src/androidTest/java/com/example/RecoveryPlatformTimeoutTest.kt
+new file mode 100644
+index 0000000..1a12d28
+--- /dev/null
++++ b/app/src/androidTest/java/com/example/RecoveryPlatformTimeoutTest.kt
+@@ -0,0 +1,108 @@
++package com.example
++
++import android.content.Intent
++import android.os.Build
++import androidx.core.content.ContextCompat
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import com.example.recorder.*
++import com.example.service.ForensicRecorderService
++import com.example.service.RecoveryRequestState
++import com.example.service.RecoveryRequests
++import com.example.telemetry.TelemetryManager
++import kotlinx.coroutines.*
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.first
++import org.junit.Assume
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.io.File
++import java.io.FileInputStream
++import java.util.UUID
++
++/**
++ * Actual Android timeout delivery, gated for a disposable API 35+ emulator.
++ * The host must temporarily set data_sync_fgs_timeout_duration to <= 1000ms
++ * and restore its original value after this test. Ordinary suites skip it.
++ */
++@RunWith(AndroidJUnit4::class)
++class RecoveryPlatformTimeoutTest {
++    @Test fun androidDataSyncTimeoutStopsForegroundServiceAndRetainsPendingMedia() = runBlocking {
++        val instrumentation = InstrumentationRegistry.getInstrumentation()
++        Assume.assumeTrue("Run only with the isolated platform timeout harness",
++            InstrumentationRegistry.getArguments().getString("foregroundTimeoutTest") == "true")
++        Assume.assumeTrue("Data-sync timeout callback requires Android 15+", Build.VERSION.SDK_INT >= 35)
++        val configuredTimeout = instrumentation.uiAutomation.executeShellCommand(
++            "device_config get activity_manager data_sync_fgs_timeout_duration"
++        ).use { descriptor -> FileInputStream(descriptor.fileDescriptor).bufferedReader().readText().trim().toLongOrNull() }
++        check(configuredTimeout != null && configuredTimeout in 1..1000) {
++            "Configure the disposable emulator's data_sync_fgs_timeout_duration to 1..1000ms before running; restore it afterward."
++        }
++        val context = instrumentation.targetContext
++        val app = context.applicationContext as EviddexApplication
++        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
++        prepareTestVault(context)
++        val fixture = File(context.filesDir, "platform-timeout-${UUID.randomUUID()}.mp4")
++        instrumentation.context.assets.open("two-speakers.mp4").use { input -> fixture.outputStream().use { input.copyTo(it) } }
++        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
++        val fixtureEngine = ForensicRecorderEngine(context, TelemetryManager(context), app.database, scope, Dispatchers.Main,
++            videoFactory = { callback, _ -> object : AudioCapture {
++                override val isTerminated = true
++                override fun start(incidentId: String, scope: CoroutineScope) {}
++                override suspend fun stop() { callback(fixture, 29_000, 0) }
++            } }, voiceFactory = { object : VoiceTranscriber {
++                override val isTranscribing = MutableStateFlow(false)
++                override val interimCaption = MutableStateFlow("")
++                override val recentTranscripts = MutableStateFlow<List<LiveTranscriptLine>>(emptyList())
++                override fun clearTranscripts() {}
++                override fun startTranscribing(startTimeMs: Long) { error("Prepared pending speech for platform timeout verification") }
++                override fun stopTranscribing() {}
++            } })
++        var activity: MainActivity? = null
++        try {
++            fixtureEngine.startRecording("VIDEO", "Disposable Android recovery timeout verification")
++            withTimeout(90_000) { fixtureEngine.stopAndSeal().join() }
++            val id = fixtureEngine.status.value.incidentId
++            val initial = assertCaptureStopOutcome(context, id, "platform_timeout_prepared_pending", fixtureEngine, app.database.evidenceDao())
++            assertFalse(initial.sealed)
++            activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
++                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
++            val receipts = RecoveryRequests.get(context)
++            val requestId = receipts.request(id)
++            ContextCompat.startForegroundService(context, Intent(context, ForensicRecorderService::class.java).apply {
++                action = ForensicRecorderService.ACTION_RECOVER
++                putExtra("incidentId", id)
++                putExtra(ForensicRecorderService.EXTRA_RECOVERY_REQUEST_ID, requestId)
++            })
++            withTimeout(15_000) { app.recorderEngine.status.first { it.incidentId == id && it.isRecovering } }
++            instrumentation.runOnMainSync { activity!!.moveTaskToBack(true) }
++            val receipt = withTimeout(15_000) {
++                receipts.statuses.first { it[id]?.requestId == requestId && it[id]?.state == RecoveryRequestState.PAUSED }[id]!!
++            }
++            assertTrue("Platform timeout must explain why retry paused", receipt.message.contains("Android ended"))
++            withTimeout(5_000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
++            assertFalse("Timed-out service must remove its foreground notification",
++                context.getSystemService(android.app.NotificationManager::class.java).activeNotifications.any {
++                    it.id == ForensicRecorderService.NOTIFICATION_ID
++                })
++            // Foreground teardown must happen promptly; journal cleanup is allowed
++            // to finish separately while the engine blocks another recording.
++            withTimeout(90_000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++            assertRecorderActivityBackgrounded()
++            val pending = assertCaptureStopOutcome(context, id, "platform_timeout_pending", phase = "platform_timeout")
++            assertFalse("Android timeout must not claim successful sealing", pending.sealed)
++            assertEquals("Android timeout must retain every original chunk", initial.chunks, pending.chunks)
++            assertEquals("Platform-specific receipt must survive later cancellation callbacks", RecoveryRequestState.PAUSED,
++                receipts.statuses.value[id]?.state)
++        } finally {
++            if (app.recorderEngine.status.value.isRecovering) {
++                app.recorderEngine.pauseRecovery()
++                withTimeout(90_000) { app.recorderEngine.stopAndSeal().join() }
++            }
++            scope.cancel()
++            instrumentation.runOnMainSync { activity?.finish() }
++            // The fixture is registered evidence on this disposable device; retain it.
++        }
++    }
++}
+diff --git a/app/src/androidTest/java/com/example/TestVaultSetup.kt b/app/src/androidTest/java/com/example/TestVaultSetup.kt
+index 028144e..e0def50 100644
+--- a/app/src/androidTest/java/com/example/TestVaultSetup.kt
++++ b/app/src/androidTest/java/com/example/TestVaultSetup.kt
+@@ -1,5 +1,24 @@
+ package com.example
++
+ import android.content.Context
++import android.content.Intent
++import android.util.Log
++import androidx.core.content.ContextCompat
++import androidx.test.platform.app.InstrumentationRegistry
++import com.example.crypto.IntegrityResult
++import com.example.crypto.LedgerVerifier
++import com.example.crypto.Sha256Util
++import com.example.data.local.EvidenceDao
++import com.example.data.model.EvidenceChunk
++import com.example.recorder.ForensicRecorderEngine
++import com.example.service.ForensicRecorderService
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.withContext
++import kotlinx.coroutines.withTimeout
++import org.json.JSONObject
++import org.junit.Assert.*
++import java.io.File
+ 
+ /** Test-APK-only credential setup for the dedicated emulator; no production bypass. */
+ fun prepareTestVault(context: Context) {
+@@ -12,45 +31,146 @@ fun prepareTestVault(context: Context) {
+     check(access.unlock("654321") == com.example.security.VaultSession.REAL)
+ }
+ 
+-/** Exercise the same foreground recovery action as the Vault after bounded Stop returns pending. */
+-suspend fun finishPendingTestTranscript(context: android.content.Context) {
++data class CaptureStopOutcome(
++    val incidentId: String,
++    val sealed: Boolean,
++    val attemptId: String,
++    val chunks: List<EvidenceChunk>
++)
++
++/**
++ * Assert and retain the original Stop result before any activity reopen or retry.
++ * A correct bounded Stop may produce either a complete seal or durable pending
++ * speech. A passing test must say which branch it observed.
++ */
++suspend fun assertCaptureStopOutcome(
++    context: Context,
++    id: String,
++    label: String,
++    engine: ForensicRecorderEngine = (context.applicationContext as EviddexApplication).recorderEngine,
++    dao: EvidenceDao = (context.applicationContext as EviddexApplication).database.evidenceDao(),
++    phase: String = "initial_stop",
++    stopRequestedAtMs: Long? = null
++): CaptureStopOutcome {
++    val status = engine.status.value
++    // Capture the return latency before media hashing and integrity verification.
++    val stopElapsedMs = stopRequestedAtMs?.let { android.os.SystemClock.elapsedRealtime() - it }
++    if (stopElapsedMs != null) assertTrue("Ordinary Stop exceeded its 90-second total budget: ${stopElapsedMs}ms", stopElapsedMs in 0..90_000)
++    assertEquals("Stop result must belong to the original incident", id, status.incidentId)
++    assertFalse("Capture must have stopped before checking its outcome", status.isRecording)
++    assertFalse("Initial Stop outcome must have finished finalization", status.isFinalizing)
++    assertFalse("Ordinary Stop must not leave capture ownership unresolved", status.shutdownUnresolved)
++    val incident = checkNotNull(dao.getIncidentById(id))
++    val chunks = dao.getChunksForIncident(id)
++    val attempt = checkNotNull(dao.getLatestTranscriptionAttempt(id))
++    assertTrue("Stop must preserve recorded media", chunks.isNotEmpty())
++    assertEquals("Every saved segment must remain registered", incident.totalChunks, chunks.size)
++    assertEquals("Saved segment indexes must be contiguous", chunks.indices.toList(), chunks.map { it.chunkIndex })
++    assertEquals("Media size must agree with the incident", chunks.sumOf { it.byteLength }, incident.totalSizeBytes)
++    chunks.forEach { chunk ->
++        val media = File(chunk.filePath)
++        assertTrue("Saved segment ${chunk.chunkIndex} must exist", media.isFile)
++        assertEquals("Saved segment length must be preserved", chunk.byteLength, com.example.security.EvidenceFiles.length(media))
++        assertEquals("Saved segment contents must be preserved", chunk.chunkContentHash, Sha256Util.hashFile(media))
++    }
++    assertEquals("Database and recorder seal state must agree", incident.isSealed, status.isSealed)
++    val block = dao.getBlockForIncident(id)
++    if (incident.isSealed) {
++        assertEquals("Sealing requires a completed speech attempt", "COMPLETE", attempt.state)
++        assertEquals("Seal must cover transcription of every saved segment", chunks.size, attempt.processedChunks)
++        assertEquals("Published progress must cover every saved segment", chunks.size, status.transcribedChunks)
++        assertNotNull("A sealed incident must have a ledger block", block)
++        assertTrue("The original Stop seal must verify", LedgerVerifier(dao).verifyIncident(block!!) is IntegrityResult.Valid)
++    } else {
++        assertEquals("Unsealed speech must be explicitly journaled as pending", "PENDING", attempt.state)
++        assertEquals("Pending speech must be visible in recorder status", "PENDING", status.transcriptionState)
++        assertTrue("Pending speech must explain why retry is needed", attempt.error.isNotBlank())
++        assertNull("Pending speech must not claim a completed seal", block)
++    }
++    recordCaptureOutcome(context, label, phase, id, incident.isSealed, chunks.size, attempt.processedChunks, attempt.state, stopElapsedMs)
++    return CaptureStopOutcome(id, incident.isSealed, attempt.id, chunks)
++}
++
++/** One deliberate retry, only after the caller has asserted and logged pending. */
++suspend fun deliberatelyRecoverPendingTranscript(context: Context, initial: CaptureStopOutcome, label: String) {
++    check(!initial.sealed) { "Only pending Stop outcomes need an explicit retry." }
+     val app = context.applicationContext as EviddexApplication
+-    if (app.recorderEngine.status.value.isSealed) return
+-    val id = app.recorderEngine.status.value.incidentId
+-    check(!app.recorderEngine.status.value.isRecording && !app.recorderEngine.status.value.isFinalizing)
+-    check(app.database.evidenceDao().getChunksForIncident(id).isNotEmpty())
+-    check(!app.database.evidenceDao().getIncidentById(id)!!.isSealed)
+-    val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
++    withTimeout(10_000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
+     prepareTestVault(context)
+-    // The recorder's Compose test clock is intentionally manual; do not wait for UI idleness here.
++    val instrumentation = InstrumentationRegistry.getInstrumentation()
++    // Android requires a foreground user action to start recovery. Reopen only
++    // after the initial background Stop result has been recorded above.
+     instrumentation.runOnMainSync {
+-        context.startActivity(android.content.Intent(context, MainActivity::class.java)
+-            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
++        context.startActivity(Intent(context, MainActivity::class.java)
++            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+     }
+-    kotlinx.coroutines.withTimeout(15000) {
+-        while (!kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
++    withTimeout(15_000) {
++        while (!withContext(Dispatchers.Main) {
+             androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                 .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).any { it is MainActivity }
+-        }) kotlinx.coroutines.delay(50)
+-    }
+-    repeat(3) {
+-        val previous = app.database.evidenceDao().getLatestTranscriptionAttempt(id)?.id
+-        androidx.core.content.ContextCompat.startForegroundService(context,
+-            android.content.Intent(context, com.example.service.ForensicRecorderService::class.java).apply {
+-                action = com.example.service.ForensicRecorderService.ACTION_RECOVER
+-                putExtra("incidentId", id)
+-            })
+-        kotlinx.coroutines.withTimeout(15000) {
+-            while (app.database.evidenceDao().getLatestTranscriptionAttempt(id)?.id == previous) kotlinx.coroutines.delay(50)
+-        }
+-        kotlinx.coroutines.withTimeout(200000) {
+-            while (app.recorderEngine.status.value.isFinalizing) kotlinx.coroutines.delay(50)
+-        }
+-        if (app.recorderEngine.status.value.isSealed) return
+-        check(app.recorderEngine.status.value.errorMessage.orEmpty().contains("Previous speech worker")) {
+-            app.recorderEngine.status.value.errorMessage.orEmpty()
++        }) delay(50)
++    }
++    val receipts = com.example.service.RecoveryRequests.get(context)
++    val requestId = receipts.request(initial.incidentId)
++    ContextCompat.startForegroundService(context, Intent(context, ForensicRecorderService::class.java).apply {
++        action = ForensicRecorderService.ACTION_RECOVER
++        putExtra("incidentId", initial.incidentId)
++        putExtra(ForensicRecorderService.EXTRA_RECOVERY_REQUEST_ID, requestId)
++    })
++    withTimeout(15_000) {
++        while (app.database.evidenceDao().getLatestTranscriptionAttempt(initial.incidentId)?.id == initial.attemptId) {
++            val receipt = receipts.statuses.value[initial.incidentId]
++            check(receipt != null && receipt.requestId == requestId && receipt.state !in listOf(
++                com.example.service.RecoveryRequestState.REJECTED, com.example.service.RecoveryRequestState.FAILED,
++                com.example.service.RecoveryRequestState.PAUSED, com.example.service.RecoveryRequestState.INTERRUPTED
++            )) {
++                "Explicit retry was rejected or failed: ${receipt?.message}"
++            }
++            delay(50)
+         }
+-        kotlinx.coroutines.delay(2000)
+     }
+-    error("Speech worker did not release its model lease for retry")
++    withTimeout(200_000) {
++        while (app.recorderEngine.status.value.isFinalizing) delay(50)
++    }
++    assertCompletedRecovery(context, initial, label)
++    withTimeout(10_000) {
++        while (receipts.statuses.value[initial.incidentId]?.state != com.example.service.RecoveryRequestState.SEALED) delay(25)
++    }
++    assertEquals("Recovery service must retain a completion receipt for this request", requestId,
++        receipts.statuses.value[initial.incidentId]?.requestId)
++}
++
++suspend fun assertCompletedRecovery(
++    context: Context,
++    initial: CaptureStopOutcome,
++    label: String,
++    engine: ForensicRecorderEngine = (context.applicationContext as EviddexApplication).recorderEngine,
++    dao: EvidenceDao = (context.applicationContext as EviddexApplication).database.evidenceDao()
++) {
++    assertTrue("Explicit recovery must complete: ${engine.status.value.errorMessage}", engine.status.value.isSealed)
++    assertEquals("Recovery must leave original chunk records unchanged", initial.chunks, dao.getChunksForIncident(initial.incidentId))
++    val attempt = checkNotNull(dao.getLatestTranscriptionAttempt(initial.incidentId))
++    assertNotEquals("A deliberate retry must create a new journal attempt", initial.attemptId, attempt.id)
++    assertEquals("COMPLETE", attempt.state)
++    assertEquals("Retry must process every retained segment", initial.chunks.size, attempt.processedChunks)
++    assertCaptureStopOutcome(context, initial.incidentId, label, engine, dao, phase = "explicit_retry")
++}
++
++private fun recordCaptureOutcome(context: Context, label: String, phase: String, id: String, sealed: Boolean, mediaChunks: Int, processed: Int, state: String, stopElapsedMs: Long?) {
++    val result = JSONObject().put("test", label).put("phase", phase).put("incidentId", id)
++        .put("outcome", if (sealed) "sealed" else "pending").put("savedMediaChunks", mediaChunks)
++        .put("submittedChunks", JSONObject.NULL) // This journal exposes processed coverage, not submission count.
++        .put("processedChunks", processed).put("transcriptionState", state).put("stopElapsedMs", stopElapsedMs ?: JSONObject.NULL)
++    Log.i("EVIDDEX_CAPTURE_OUTCOME", result.toString())
++    val directory = File(context.getExternalFilesDir(null), "verification").apply { mkdirs() }
++    File(directory, "capture-stop-outcomes.jsonl").appendText(result.toString() + "\n")
++}
++
++/** No test-driven activity resume may precede a background Stop outcome assertion. */
++suspend fun assertRecorderActivityBackgrounded() {
++    val resumedRecorder = withContext(Dispatchers.Main) {
++        androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
++            .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).any { it is MainActivity }
++    }
++    assertFalse("Background Stop must finish without reopening the recorder activity", resumedRecorder)
+ }
+diff --git a/app/src/androidTest/java/com/example/VideoEvidenceTest.kt b/app/src/androidTest/java/com/example/VideoEvidenceTest.kt
+index 4f64073..fb14dbb 100644
+--- a/app/src/androidTest/java/com/example/VideoEvidenceTest.kt
++++ b/app/src/androidTest/java/com/example/VideoEvidenceTest.kt
+@@ -77,6 +77,7 @@ class VideoEvidenceTest {
+         delay(200)
+         assertEquals("Duplicate Start must keep the original video session", id, app.recorderEngine.status.value.incidentId)
+         assertEquals("VIDEO", app.recorderEngine.status.value.mediaType)
++        val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
+         if (background) {
+             context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+             delay(600)
+@@ -84,8 +85,11 @@ class VideoEvidenceTest {
+             val action = manager.activeNotifications.first { it.id == ForensicRecorderService.NOTIFICATION_ID }.notification.actions.last()
+             action.actionIntent.send(); action.actionIntent.send()
+         } else compose.clickLiveNode("stop_recording_button")
+-        withTimeout(120000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
+-        finishPendingTestTranscript(context)
++        withTimeout(95000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++        if (background) assertRecorderActivityBackgrounded()
++        val label = if (background) "video_notification_stop" else "video_on_screen_stop"
++        val initial = assertCaptureStopOutcome(context, id, label, stopRequestedAtMs = stopRequestedAt)
++        if (!initial.sealed) deliberatelyRecoverPendingTranscript(context, initial, label)
+         assertTrue(app.recorderEngine.status.value.errorMessage, app.recorderEngine.status.value.isSealed)
+         val dao = app.database.evidenceDao()
+         val incident = dao.getIncidentById(id)!!
+@@ -115,7 +119,17 @@ class VideoEvidenceTest {
+         withTimeout(10000) { while (ForensicRecorderService.isServiceRunning) delay(25) }
+         if (!background) {
+             compose.mainClock.autoAdvance = true
+-            compose.onNodeWithText("VIEW IN VAULT").performClick()
++            // Immediate Stop may show its confirmation dialog; an explicit
++            // foreground recovery does not. Exercise the real Vault route in both cases.
++            if (compose.onAllNodesWithText("VIEW IN VAULT").fetchSemanticsNodes().isNotEmpty()) {
++                compose.onNodeWithText("DISMISS").performClick()
++            }
++            compose.onNodeWithTag("navigation_menu").performClick()
++            compose.onNodeWithTag("nav_tab_vault").performClick()
++            compose.onNodeWithTag("vault_search_field").performTextReplacement(incident.caseNumber)
++            compose.waitUntil(10000) { compose.onAllNodesWithTag("vault_record_$id").fetchSemanticsNodes().isNotEmpty() }
++            compose.onNodeWithTag("vault_record_$id").performScrollTo().performClick()
++            compose.waitUntil(15000) { compose.onAllNodesWithTag("video_playback").fetchSemanticsNodes().isNotEmpty() }
+             compose.onNodeWithTag("video_playback").performScrollTo().assertIsDisplayed()
+             compose.onNodeWithTag("evidence_play_pause").performScrollTo().performClick()
+             compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("Pause recording").fetchSemanticsNodes().isNotEmpty() }
+@@ -127,7 +141,7 @@ class VideoEvidenceTest {
+             compose.onNodeWithTag("playback_error").assertDoesNotExist()
+         }
+     }
+-    @Test fun onScreenStopSealsCameraVideoWithAutomaticAudioAndDetectsTamper() = runBlocking { capture(false) }
++    @Test fun onScreenVideoStopReportsSealOrPendingRetryWithAutomaticAudioAndDetectsTamper() = runBlocking { capture(false) }
+ 
+     /** Host streams the attributed bilingual fixture through the emulator microphone. */
+     @Test fun bilingualMicrophoneSpeechIsCapturedInCameraVideoAndSealed() = runBlocking {
+@@ -154,12 +168,14 @@ class VideoEvidenceTest {
+             while (!done.exists()) { compose.mainClock.advanceTimeBy(64); delay(100) }
+         }
+         delay(1000)
++        val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
+         compose.clickLiveNode("stop_recording_button")
+-        withTimeout(180000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
+-        finishPendingTestTranscript(context)
++        withTimeout(95000) { app.recorderEngine.status.first { !it.isRecording && !it.isFinalizing } }
++        val id = app.recorderEngine.status.value.incidentId
++        val initial = assertCaptureStopOutcome(context, id, "video_bilingual_microphone_stop", stopRequestedAtMs = stopRequestedAt)
++        if (!initial.sealed) deliberatelyRecoverPendingTranscript(context, initial, "video_bilingual_microphone_stop")
+         assertTrue(app.recorderEngine.status.value.errorMessage, app.recorderEngine.status.value.isSealed)
+         val dao = app.database.evidenceDao()
+-        val id = app.recorderEngine.status.value.incidentId
+         val incident = dao.getIncidentById(id)!!
+         val lines = app.recorderEngine.transcriber.recentTranscripts.value
+         File(dir, "camera-microphone-speech-result.txt").writeText(incident.transcript)
+@@ -181,18 +197,18 @@ class VideoEvidenceTest {
+         ready.delete(); done.delete()
+         Unit
+     }
+-    @Test fun backgroundNotificationStopSealsCameraVideoExactlyOnce() = runBlocking {
++    @Test fun backgroundVideoStopReportsSealOrPendingRetryAndSealsExactlyOnce() = runBlocking {
+         val before = app.database.evidenceDao().getLedgerBlocksSnapshot().size
+         capture(true)
+         assertEquals(before + 1, app.database.evidenceDao().getLedgerBlocksSnapshot().size)
+     }
+ 
+-    @Test fun humanSpeechInMp4IsTranscribedWithTwoSpeakersAndSealedBeforeVerification() = runBlocking {
++    @Test fun mp4SpeechUsesProductionStopBudgetThenExplicitRetryAndVerifiesTwoSpeakers() = runBlocking {
+         val db = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+         val file = File(context.cacheDir, "human-speech.mp4")
+         instrumentation.context.assets.open("two-speakers.mp4").use { source -> file.outputStream().use { source.copyTo(it) } }
+-        val engine = ForensicRecorderEngine(context, TelemetryManager(context), db, scope, Dispatchers.Main, transcriptDrainTimeoutMs = 600000, recoveryDrainTimeoutMs = 600000,
++        val engine = ForensicRecorderEngine(context, TelemetryManager(context), db, scope, Dispatchers.Main,
+             videoFactory = { callback, _ -> object : AudioCapture {
+                 override val isTerminated = true // Fixture owns no native capture resources.
+                 override fun start(incidentId: String, scope: CoroutineScope) {}
+@@ -200,9 +216,15 @@ class VideoEvidenceTest {
+             } })
+         try {
+             engine.startRecording("VIDEO", "Human speech fixture")
+-            withTimeout(650000) { engine.stopAndSeal().join() }
+-            assertTrue(engine.status.value.errorMessage, engine.status.value.isSealed)
++            val stopRequestedAt = android.os.SystemClock.elapsedRealtime()
++            withTimeout(95000) { engine.stopAndSeal().join() }
+             val dao = db.evidenceDao()
++            val initial = assertCaptureStopOutcome(context, engine.status.value.incidentId, "video_mp4_fixture_stop", engine, dao, stopRequestedAtMs = stopRequestedAt)
++            if (!initial.sealed) {
++                withTimeout(200000) { engine.recoverAndSeal(initial.incidentId).join() }
++                assertCompletedRecovery(context, initial, "video_mp4_fixture_stop", engine, dao)
++            }
++            assertTrue(engine.status.value.errorMessage, engine.status.value.isSealed)
+             val incident = dao.getIncidentById(engine.status.value.incidentId)!!
+             val lines = engine.transcriber.recentTranscripts.value
+             android.util.Log.i("EVIDDEX_VIDEO_TEST", lines.joinToString("\n") { "${it.relativeTime} ${it.speaker}: ${it.text}" })
+diff --git a/app/src/main/java/com/example/EviddexApplication.kt b/app/src/main/java/com/example/EviddexApplication.kt
+index 5a4e2af..db8e2bf 100644
+--- a/app/src/main/java/com/example/EviddexApplication.kt
++++ b/app/src/main/java/com/example/EviddexApplication.kt
+@@ -14,7 +14,13 @@ class EviddexApplication : Application() {
+     val vaultAccess by lazy { com.example.security.VaultAccess(this) }
+     val database by lazy { EvidenceDatabase.getInstance(this) }
+     val telemetryManager by lazy { TelemetryManager(this) }
+-    val recorderEngine by lazy { ForensicRecorderEngine(this, telemetryManager, onSealed = { com.example.cloud.EvidenceCloudBackup.enqueue(this, it) }, onEvidenceChanged = { com.example.cloud.EvidenceCloudBackup.enqueue(this, it) }) }
++    val recorderEngine: ForensicRecorderEngine by lazy { ForensicRecorderEngine(this, telemetryManager, onSealed = { id ->
++        com.example.cloud.EvidenceCloudBackup.enqueue(this, id)
++    }, onEvidenceChanged = { id ->
++        com.example.cloud.EvidenceCloudBackup.enqueue(this, id)
++    }, onRecoveryFinalized = { id, requestId, finished ->
++        com.example.service.RecoveryRequests.get(this).completeRequest(id, requestId, finished)
++    }) }
+ 
+     override fun onCreate() {
+         super.onCreate()
+diff --git a/app/src/main/java/com/example/recorder/AudioChunkRecorder.kt b/app/src/main/java/com/example/recorder/AudioChunkRecorder.kt
+index 5f9d3bc..6d98974 100644
+--- a/app/src/main/java/com/example/recorder/AudioChunkRecorder.kt
++++ b/app/src/main/java/com/example/recorder/AudioChunkRecorder.kt
+@@ -6,10 +6,16 @@ import android.media.AudioFormat
+ import android.media.AudioRecord
+ import android.media.MediaRecorder
+ import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.CoroutineDispatcher
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.Job
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.launch
++import kotlinx.coroutines.withTimeoutOrNull
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++import kotlinx.coroutines.ensureActive
++import java.util.concurrent.atomic.AtomicBoolean
+ import java.io.File
+ import java.io.FileOutputStream
+ import java.io.RandomAccessFile
+@@ -25,33 +31,50 @@ class AudioChunkRecorder(
+     private val chunkDurationMs: Long = 5000L,
+     private val onChunkReady: suspend (File, Long, Int) -> Unit,
+     private val onAudioLevel: (Float, Float) -> Unit,
+-    private val onFailure: (Exception) -> Unit = {}
++    private val onFailure: (Exception) -> Unit = {},
++    private val shutdownTimeoutMs: Long = 40_000,
++    private val captureDispatcher: CoroutineDispatcher = Dispatchers.IO
+ ) : AudioCapture {
+     @Volatile private var isRecording = false
+     @Volatile private var recordingJob: Job? = null
+-    override val isTerminated get() = recordingJob == null || recordingJob!!.isCompleted
++    @Volatile private var resourcesReleased = true
++    override val isTerminated get() = (recordingJob == null || recordingJob!!.isCompleted) && resourcesReleased
++    private val stopMutex = Mutex()
++    private var stopAttempted = false
++    private var stopError: Exception? = null
+     private var audioRecord: AudioRecord? = null
+-    private var captureFailure: Exception? = null
++    @Volatile private var captureFailure: Exception? = null
+ 
+     @SuppressLint("MissingPermission")
+     override fun start(incidentId: String, scope: CoroutineScope) {
+-        check(recordingJob == null) { "Previous audio capture has not finished." }
++        check(recordingJob == null && resourcesReleased) { "Previous audio capture has not finished." }
++        scope.coroutineContext.ensureActive()
+         val bufferSize = max(AudioRecord.getMinBufferSize(sampleRate,
+             AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), 8192)
+         val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, sampleRate,
+             AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufferSize)
++        audioRecord = recorder
++        resourcesReleased = false
+         try {
+             check(recorder.state == AudioRecord.STATE_INITIALIZED) { "Microphone could not be initialized." }
+             recorder.startRecording()
+             check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone did not start." }
+         } catch (e: Exception) {
+-            recorder.release()
++            try { recorder.release(); audioRecord = null; resourcesReleased = true }
++            catch (releaseFailure: Exception) { e.addSuppressed(releaseFailure) }
+             throw e
+         }
+-        audioRecord = recorder
+         captureFailure = null
+         isRecording = true
+-        recordingJob = scope.launch(Dispatchers.IO) {
++        val bodyStarted = AtomicBoolean(false)
++        fun releaseMicrophone() {
++            isRecording = false
++            try { recorder.stop() } catch (_: Exception) {}
++            try { recorder.release(); audioRecord = null; resourcesReleased = true }
++            catch (e: Exception) { captureFailure = captureFailure ?: e }
++        }
++        recordingJob = scope.launch(captureDispatcher) {
++            bodyStarted.set(true)
+             try {
+                 var index = 0
+                 val buffer = ShortArray(1024)
+@@ -92,21 +115,37 @@ class AudioChunkRecorder(
+             } catch (e: Exception) {
+                 captureFailure = e
+             } finally {
+-                isRecording = false
+-                try { recorder.stop() } catch (_: Exception) {}
+-                recorder.release()
++                releaseMicrophone()
+                 captureFailure?.let(onFailure)
+             }
++        }.also { capture ->
++            // DEFAULT coroutine start can be cancelled before its body/finally ever executes.
++            capture.invokeOnCompletion { cause ->
++                if (!bodyStarted.get()) {
++                    captureFailure = IllegalStateException("Audio capture did not start; microphone released.", cause)
++                    releaseMicrophone()
++                    captureFailure?.let(onFailure)
++                }
++            }
+         }
+     }
+ 
+     override suspend fun stop() {
+         isRecording = false
+-        // Do not cancel: the writer must finish its partial WAV and persist its callback.
+-        recordingJob?.join()
+-        recordingJob = null
+-        audioRecord = null
+-        captureFailure?.let { throw it }
++        stopMutex.withLock {
++            if (!stopAttempted) {
++                stopAttempted = true
++                try {
++                    // A deadline cancels only this join, never the partial-WAV writer or its callback.
++                    check(withTimeoutOrNull(shutdownTimeoutMs) { recordingJob?.join(); true } == true) {
++                        "Audio shutdown unresolved; final media and microphone ownership are retained."
++                    }
++                    check(isTerminated) { "Microphone cleanup is unresolved." }
++                    captureFailure?.let { throw it }
++                } catch (e: Exception) { stopError = e }
++            }
++            stopError?.let { throw it }
++        }
+     }
+ 
+     private fun writeWavHeader(file: File, pcmBytes: Long) {
+diff --git a/app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt b/app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt
+index f37a8aa..ef72369 100644
+--- a/app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt
++++ b/app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt
+@@ -52,18 +52,21 @@ class ForensicRecorderEngine(
+     private val callbackDispatcher: CoroutineDispatcher = Dispatchers.Main,
+     private val onSealed: (String) -> Unit = {},
+     private val onEvidenceChanged: (String) -> Unit = {},
++    private val onRecoveryFinalized: (String, String, RecordingStatus) -> Unit = { _, _, _ -> },
+     private val protectMedia: (File) -> Unit = com.example.security.EvidenceFiles::protect,
+     private val audioFactory: AudioCaptureFactory? = null,
+     private val videoFactory: AudioCaptureFactory? = null,
+     private val voiceFactory: ((LiveTranscriptLine) -> Unit) -> VoiceTranscriber =
+         { callback -> ForensicVoiceTranscriber(context, callback) },
+     private val transcriptDrainTimeoutMs: Long = 15_000,
+-    private val recoveryDrainTimeoutMs: Long = 180_000
++    private val recoveryDrainTimeoutMs: Long = 180_000,
++    private val captureShutdownTimeoutMs: Long = 50_000,
++    private val finalizationWaitTimeoutMs: Long = 5_000
+ ) {
+     private val dao = db.evidenceDao()
+     private val _status = MutableStateFlow(RecordingStatus())
+     val status: StateFlow<RecordingStatus> = _status.asStateFlow()
+-    private class Session(val id: String, val recovery: Boolean = false) {
++    private class Session(val id: String, val recovery: Boolean = false, val recoveryRequestId: String? = null) {
+         val attemptId = UUID.randomUUID().toString()
+         val started = CompletableDeferred<Unit>()
+         val wake = Channel<Unit>(Channel.CONFLATED)
+@@ -72,7 +75,11 @@ class ForensicRecorderEngine(
+         var voice: VoiceTranscriber? = null
+         var speechJob: Deferred<Unit>? = null
+         var result: CompletableDeferred<Result<String>>? = null
++        @Volatile var finalChunkCount: Int? = null
+         @Volatile var inputClosed = false
++        @Volatile var abortStart = false
++        @Volatile var pauseReason: String? = null
++        @Volatile var sealAdmitted = false
+         @Volatile var pauseRequested = false
+         @Volatile var acceptSpeech = true
+         @Volatile var acceptMedia = true
+@@ -105,6 +112,10 @@ class ForensicRecorderEngine(
+         return done
+     }
+     private fun changed(id: String) { try { onEvidenceChanged(id) } catch (_: Exception) {} }
++    private fun recoveryFinished(s: Session, finished: RecordingStatus) {
++        val requestId = s.recoveryRequestId ?: return
++        try { onRecoveryFinalized(s.id, requestId, finished) } catch (_: Exception) {}
++    }
+     private suspend fun chunkReady(s: Session, file: File, duration: Long, index: Int): Unit = withContext(NonCancellable) {
+         // Once a completed file reaches us, finish registration even if capture is being cancelled.
+         // Video retains its job ownership while this bounded, single-file handoff is outstanding.
+@@ -165,10 +176,15 @@ class ForensicRecorderEngine(
+                 voice.startTranscribing(timestamp)
+                 var index = 0
+                 while (true) {
+-                    val chunk = dao.getChunk(s.id, index)
++                    var chunk = dao.getChunk(s.id, index)
+                     if (chunk == null) {
+-                        if (s.inputClosed) break
+-                        s.wake.receive(); continue
++                        if (!s.inputClosed) { s.wake.receive(); continue }
++                        val expected = checkNotNull(s.finalChunkCount) { "Final media coverage is unavailable." }
++                        check(index <= expected) { "Transcript coverage exceeds the saved media." }
++                        if (index == expected) break
++                        // The original SELECT may have completed before Stop committed its final file.
++                        // Closed input publishes an immutable count; every remaining row must be reread.
++                        chunk = checkNotNull(dao.getChunk(s.id, index)) { "Saved segment $index is missing; transcript remains pending." }
+                     }
+                     // Waits/failures here cannot block capture, file protection, or cloud scheduling.
+                     withTimeout(recoveryDrainTimeoutMs) { voice.submitSavedMedia(File(chunk.filePath)) }
+@@ -183,15 +199,22 @@ class ForensicRecorderEngine(
+                 withTimeout(recoveryDrainTimeoutMs) { voice.finishTranscribing() }
+                 closeSpeechCallbacks(s)
+                 enqueue(s) {
+-                    val attempt = checkNotNull(dao.getTranscriptionAttempt(s.attemptId))
+-                    dao.updateTranscriptionAttempt(attempt.copy(state = "COMPLETE"))
+-                    val incident = checkNotNull(dao.getIncidentById(s.id)); check(!incident.isSealed)
+-                    dao.updateIncident(incident.copy(transcript = attempt.sourceTranscript + attempt.speech))
++                    db.withTransaction {
++                        val attempt = checkNotNull(dao.getTranscriptionAttempt(s.attemptId))
++                        val incident = checkNotNull(dao.getIncidentById(s.id)); check(!incident.isSealed)
++                        val chunks = dao.getChunksForIncident(s.id)
++                        requireCompleteCoverage(s, chunks, incident.totalChunks, attempt.processedChunks)
++                        check(!s.pauseRequested) { s.pauseReason ?: "Transcription paused." }
++                        dao.updateTranscriptionAttempt(attempt.copy(state = "COMPLETE", error = ""))
++                        check(!s.pauseRequested) { s.pauseReason ?: "Transcription paused." }
++                        // Replacement speech stays staged until the immutable seal transaction commits.
++                        // A paused or failed replay must never replace the previously visible script.
++                    }
+                 }.await()
+                 update(s) { it.copy(transcriptionState = "COMPLETE") }; changed(s.id)
+             } catch (e: Exception) {
+                 closeSpeechCallbacks(s); s.voice?.cancelTranscribing()
+-                val reason = if (e is CancellationException) "Speech processing paused; retry saved media from the Vault." else e.message ?: "Speech processing interrupted"
++                val reason = s.pauseReason ?: if (e is CancellationException) "Speech processing paused; retry saved media from the Vault." else e.message ?: "Speech processing interrupted"
+                 withContext(NonCancellable) {
+                     enqueue(s) {
+                         dao.getTranscriptionAttempt(s.attemptId)?.let { dao.updateTranscriptionAttempt(it.copy(state = "PENDING", error = reason)) }
+@@ -225,7 +248,9 @@ class ForensicRecorderEngine(
+             dao.insertIncident(Incident(s.id, case, title.ifBlank { "Incident #$case" }, now, mediaType, 0, 0, 0,
+                 Sha256Util.GENESIS_HASH, Sha256Util.GENESIS_HASH, "", false, latitude = tele.latitude, longitude = tele.longitude,
+                 altitude = tele.altitudeMeters, locationDescription = tele.locationDescription(), transcript = source))
+-            startSpeech(s, now, source, ""); s.capture!!.start(s.id, engineScope); changed(s.id)
++            startSpeech(s, now, source, "")
++            check(!s.abortStart) { "Recording initialization timed out; capture was not started." }
++            s.capture!!.start(s.id, engineScope); changed(s.id)
+         }
+         engineScope.launch {
+             try { initialization.await(); s.started.complete(Unit) }
+@@ -250,9 +275,9 @@ class ForensicRecorderEngine(
+         }; update(s) { it.copy(bookmarkCount = it.bookmarkCount + 1) }
+     }
+     /** Replay from zero rebuilds speaker/language context. Prior attempts and text stay journaled. */
+-    @Synchronized fun recoverAndSeal(id: String): Job {
++    @Synchronized fun recoverAndSeal(id: String, onCompleted: (String) -> Unit = {}, onFailure: (String) -> Unit = {}, requestId: String? = null): Job {
+         check(!_status.value.isRecording && !_status.value.isFinalizing && session?.capture?.isTerminated != false) { "Finish the current recording first." }
+-        val s = Session(id, recovery = true); session = s
++        val s = Session(id, recovery = true, recoveryRequestId = requestId); session = s
+         _status.value = RecordingStatus(isRecording = true, isFinalizing = true, isRecovering = true, incidentId = id, transcriptionState = "PENDING")
+         val initialization = enqueue(s) {
+             val original = checkNotNull(dao.getIncidentById(id))
+@@ -272,84 +297,178 @@ class ForensicRecorderEngine(
+         }
+         engineScope.launch {
+             try { initialization.await(); s.started.complete(Unit) } catch (e: Exception) { s.started.completeExceptionally(e) }
+-        }; return stopAndSeal()
++        }; return stopAndSeal(onCompleted, onFailure)
+     }
+     /** Pauses a saved-media replay without changing its original media or publishing an incomplete replacement. */
+-    @Synchronized fun pauseRecovery() {
+-        val s = session ?: return
+-        if (!s.recovery || !_status.value.isFinalizing) return
++    @Synchronized fun pauseRecovery(reason: String = "Transcription paused. Saved media remains available for retry."): Boolean {
++        val s = session ?: return false
++        if (!s.recovery || !_status.value.isFinalizing) return false
++        if (s.sealAdmitted) {
++            update(s) { it.copy(errorMessage = "Evidence sealing is already committing. Waiting for protected storage to finish.") }
++            return false
++        }
+         s.pauseRequested = true
++        s.pauseReason = reason
++        update(s) { it.copy(transcriptionState = "PENDING", transcriptionError = reason, errorMessage = reason) }
++        closeSpeechCallbacks(s)
++        s.voice?.cancelTranscribing()
++        s.speechJob?.cancel(CancellationException(reason))
++        return true
++    }
++    /** Android must end foreground execution promptly; journal cleanup remains owned by engineScope. */
++    fun stopRecoveryForServiceTimeout() = pauseRecovery("Android ended background transcription time. Saved media is retained; retry from the Vault.")
++
++    private fun requireCompleteCoverage(s: Session, chunks: List<EvidenceChunk>, total: Int, processed: Int) {
++        val expected = checkNotNull(s.finalChunkCount) { "Final media coverage is unavailable." }
++        check(s.inputClosed && expected == total && expected == chunks.size && processed == expected &&
++            chunks.map { it.chunkIndex } == (0 until expected).toList()) {
++            "Transcript coverage is incomplete; saved media remains available for retry."
++        }
++    }
++
++    private fun cancelSpeech(s: Session) {
+         closeSpeechCallbacks(s)
+         s.voice?.cancelTranscribing()
+-        s.speechJob?.cancel(CancellationException("Recovery paused"))
++        s.speechJob?.cancel(CancellationException(s.pauseReason ?: "Speech completion deadline exceeded"))
++    }
++
++    private fun unresolved(s: Session, result: CompletableDeferred<Result<String>>, message: String) {
++        update(s) { it.copy(shutdownUnresolved = true, transcriptionState = "PENDING", errorMessage = message) }
++        result.complete(Result.failure(IllegalStateException(message)))
+     }
++
++    /** A deadline reports unresolved ownership; it never abandons an in-flight capture or transaction. */
++    private suspend fun <T> awaitOwned(s: Session, result: CompletableDeferred<Result<String>>,
++        work: Deferred<T>, timeoutMs: Long, message: String): T {
++        val completed = withTimeoutOrNull(timeoutMs) { work.join(); true } == true
++        if (!completed) unresolved(s, result, message)
++        // This continuation only monitors the existing owner. The caller already received the deadline result.
++        return work.await()
++    }
++
+     @Synchronized fun stopAndSeal(onCompleted: (String) -> Unit = {}, onFailure: (String) -> Unit = {}): Job {
+         val s = session ?: return engineScope.launch { withContext(callbackDispatcher) { onFailure("No active recording.") } }
+         val result = s.result ?: CompletableDeferred<Result<String>>().also { deferred ->
+             s.result = deferred; update(s) { it.copy(isFinalizing = true) }
+             engineScope.launch {
+                 var failure: Exception? = null
+-                try { s.started.await() } catch (e: Exception) { failure = e }
+-                try { s.capture?.stop() } catch (e: Exception) { failure = failure ?: e }
++                // Initialization and capture run outside the timeout coroutine, so blocked native/storage work
++                // cannot prevent a truthful deadline response and cannot be discarded by cancelling the waiter.
++                if (withTimeoutOrNull(finalizationWaitTimeoutMs) { s.started.join(); true } != true) {
++                    s.abortStart = true
++                    failure = IllegalStateException("Recording initialization is still waiting for storage. New recordings are blocked until it finishes.")
++                    unresolved(s, deferred, failure.message!!)
++                    cancelSpeech(s)
++                }
++                try { s.started.await() } catch (e: Exception) { failure = failure ?: e }
++                val captureStop = engineScope.async { s.capture?.stop() }
++                try {
++                    if (withTimeoutOrNull(captureShutdownTimeoutMs) { captureStop.join(); true } != true) {
++                        failure = failure ?: IllegalStateException("Capture shutdown deadline exceeded; completed media is retained.")
++                        unresolved(s, deferred, "Capture shutdown unresolved. New recordings are blocked until camera, microphone and final media registration finish.")
++                        cancelSpeech(s)
++                    }
++                    captureStop.await()
++                } catch (e: Exception) { failure = failure ?: e }
+                 if (s.capture?.isTerminated == false) {
+-                    closeSpeechCallbacks(s); s.voice?.cancelTranscribing(); s.speechJob?.cancel()
+-                    update(s) { it.copy(shutdownUnresolved = true, errorMessage = "Capture shutdown unresolved. New recordings are blocked until camera and microphone cleanup completes.") }
+-                    deferred.complete(Result.failure(IllegalStateException("Capture shutdown unresolved; saved media is recoverable.")))
+-                    // Retain ownership and foreground service until native cleanup actually completes.
+-                    while (s.capture?.isTerminated == false) delay(250)
+-                    s.acceptMedia = false; telemetryManager.stopTracking()
+-                    update(s) { it.copy(isRecording = false, isFinalizing = false, shutdownUnresolved = false,
+-                        transcriptionState = "PENDING", errorMessage = "Capture stopped after a shutdown failure. Retry saved evidence from the Vault.") }
+-                    changed(s.id); return@launch
++                    failure = failure ?: IllegalStateException("Capture shutdown unresolved; saved media is recoverable.")
++                    cancelSpeech(s)
++                    unresolved(s, deferred, "Capture shutdown unresolved. New recordings are blocked until camera and microphone cleanup completes.")
++                    while (s.capture?.isTerminated == false) delay(100)
+                 }
+                 s.acceptMedia = false; telemetryManager.stopTracking()
+-                s.inputClosed = true; s.wake.trySend(Unit)
+                 try {
+-                    // Replay has a deadline per segment, so a progressing backlog can finish.
+-                    // The UI/notification can pause it. Live Stop always keeps its short total deadline.
++                    val closure = enqueue(s) {
++                        val incident = dao.getIncidentById(s.id)
++                        val chunks = dao.getChunksForIncident(s.id)
++                        check(incident == null || (incident.totalChunks == chunks.size && chunks.map { it.chunkIndex } == chunks.indices.toList())) {
++                            "Saved segment sequence is incomplete; recovery is required."
++                        }
++                        s.finalChunkCount = chunks.size
++                        s.inputClosed = true
++                        s.wake.trySend(Unit)
++                    }
++                    awaitOwned(s, deferred, closure, finalizationWaitTimeoutMs,
++                        "Final media registration is waiting for storage. New recordings are blocked until it finishes.")
++                } catch (e: Exception) { failure = failure ?: e; cancelSpeech(s) }
++                if (failure != null) cancelSpeech(s)
++                try {
+                     if (s.recovery) s.speechJob?.await()
+                     else withTimeout(transcriptDrainTimeoutMs) { s.speechJob?.await() }
+-                }
+-                catch (e: Exception) {
++                } catch (e: Exception) {
+                     failure = failure ?: e
+-                    closeSpeechCallbacks(s); s.voice?.cancelTranscribing(); s.speechJob?.cancel(); s.speechJob?.join()
++                    cancelSpeech(s)
++                    if (withTimeoutOrNull(finalizationWaitTimeoutMs) { s.speechJob?.join(); true } != true) {
++                        unresolved(s, deferred, "Transcription cleanup is waiting for storage. Saved media is retained; new recordings are blocked until it finishes.")
++                        s.speechJob?.join()
++                    }
+                 }
+                 try {
+-                    enqueue(s) {
++                    val seal = enqueue(s) {
+                         failure?.let { throw it }; s.writeFailure?.let { throw it }
+-                        check(dao.getTranscriptionAttempt(s.attemptId)?.state == "COMPLETE") { "Transcript pending; retry from the Vault." }
+-                            db.withTransaction {
+-                                val incident = checkNotNull(dao.getIncidentById(s.id))
+-                                check(!incident.isSealed) { "Incident was already sealed." }
+-                                val chunks = dao.getChunksForIncident(incident.id)
+-                                check(chunks.isNotEmpty()) { "No media was captured; incident remains unsealed." }
+-                                val bookmarks = dao.getBookmarksForIncident(incident.id)
+-                                val root = MerkleTreeUtil.calculateMerkleRoot(chunks.map { it.chunkContentHash } + bookmarks.map { it.bookmarkHash })
+-                                val sealed = incident.copy(merkleRoot = root, isSealed = true)
+-                                val latest = dao.getLatestBlock()
+-                                var block = LedgerBlock(incidentId = incident.id, caseNumber = incident.caseNumber,
+-                                    timestamp = System.currentTimeMillis(), prevBlockHash = latest?.blockHash ?: Sha256Util.GENESIS_HASH,
+-                                    blockHash = "", merkleRoot = root, chunkCount = chunks.size,
+-                                    byteSize = incident.totalSizeBytes, isVerified = false, sealVersion = 2,
+-                                    metadataHash = EvidenceSeal.metadataHash(sealed, chunks, bookmarks))
+-                                block = block.copy(blockHash = EvidenceSeal.blockHash(block))
+-                                dao.updateIncident(sealed)
+-                                val number = dao.insertBlock(block)
+-                                val verification = LedgerVerifier(dao).verifyIncident(block.copy(blockNumber = number))
+-                                check(verification is IntegrityResult.Valid) {
+-                                    (verification as IntegrityResult.Tampered).reason
+-                                }
+-                                dao.updateBlock(block.copy(blockNumber = number, isVerified = true,
+-                                    verificationTimestamp = System.currentTimeMillis()))
++                        db.withTransaction {
++                            val incident = checkNotNull(dao.getIncidentById(s.id))
++                            check(!incident.isSealed) { "Incident was already sealed." }
++                            val attempt = checkNotNull(dao.getTranscriptionAttempt(s.attemptId))
++                            check(attempt.state == "COMPLETE" && !s.pauseRequested) { s.pauseReason ?: "Transcript pending; retry from the Vault." }
++                            val chunks = dao.getChunksForIncident(incident.id)
++                            requireCompleteCoverage(s, chunks, incident.totalChunks, attempt.processedChunks)
++                            check(chunks.isNotEmpty()) { "No media was captured; incident remains unsealed." }
++                            val bookmarks = dao.getBookmarksForIncident(incident.id)
++                            val root = MerkleTreeUtil.calculateMerkleRoot(chunks.map { it.chunkContentHash } + bookmarks.map { it.bookmarkHash })
++                            val sealed = incident.copy(merkleRoot = root, isSealed = true,
++                                transcript = attempt.sourceTranscript + attempt.speech)
++                            val latest = dao.getLatestBlock()
++                            var block = LedgerBlock(incidentId = incident.id, caseNumber = incident.caseNumber,
++                                timestamp = System.currentTimeMillis(), prevBlockHash = latest?.blockHash ?: Sha256Util.GENESIS_HASH,
++                                blockHash = "", merkleRoot = root, chunkCount = chunks.size,
++                                byteSize = incident.totalSizeBytes, isVerified = false, sealVersion = 2,
++                                metadataHash = EvidenceSeal.metadataHash(sealed, chunks, bookmarks))
++                            block = block.copy(blockHash = EvidenceSeal.blockHash(block))
++                            // Pause and admission share one short critical section. Once admitted,
++                            // this transaction must finish or roll back; pause cannot claim to stop it.
++                            synchronized(this@ForensicRecorderEngine) {
++                                check(!s.pauseRequested) { s.pauseReason ?: "Transcription paused." }
++                                s.sealAdmitted = true
+                             }
+-
+-                    }.await()
+-                    update(s) { it.copy(isRecording = false, isFinalizing = false, isRecovering = false, isSealed = true) }
++                            dao.updateIncident(sealed)
++                            val number = dao.insertBlock(block)
++                            val verification = LedgerVerifier(dao).verifyIncident(block.copy(blockNumber = number))
++                            check(verification is IntegrityResult.Valid) { (verification as IntegrityResult.Tampered).reason }
++                            dao.updateBlock(block.copy(blockNumber = number, isVerified = true, verificationTimestamp = System.currentTimeMillis()))
++                        }
++                    }
++                    awaitOwned(s, deferred, seal, finalizationWaitTimeoutMs,
++                        "Evidence finalization is waiting for storage. New recordings are blocked until the transaction finishes.")
++                    synchronized(this@ForensicRecorderEngine) {
++                        val finished = _status.value.copy(isRecording = false, isFinalizing = false, isRecovering = false, shutdownUnresolved = false,
++                            isSealed = true, errorMessage = null, transcriptionError = null)
++                        update(s) { finished }
++                        recoveryFinished(s, finished)
++                    }
+                     deferred.complete(Result.success(s.id)); try { onSealed(s.id) } catch (_: Exception) {}
+                 } catch (e: Exception) {
+-                    val message = if (s.pauseRequested) "Transcription paused. Saved media remains available for retry." else if (e is TimeoutCancellationException) "Transcript pending. Saved media is retained; retry from the Vault." else e.message ?: "Recording could not be sealed."
+-                    update(s) { it.copy(isRecording = false, isFinalizing = false, isRecovering = false, isSealed = false, errorMessage = message) }
+-                    deferred.complete(Result.failure(IllegalStateException(message, e))); changed(s.id)
++                    val message = s.pauseReason ?: if (e is TimeoutCancellationException) "Transcript pending. Saved media is retained; retry from the Vault." else e.message ?: "Recording could not be sealed."
++                    try {
++                        val pending = enqueue(s) {
++                            if (dao.getIncidentById(s.id)?.isSealed != true) {
++                                dao.getTranscriptionAttempt(s.attemptId)?.let {
++                                    dao.updateTranscriptionAttempt(it.copy(state = "PENDING", error = message))
++                                }
++                            }
++                        }
++                        awaitOwned(s, deferred, pending, finalizationWaitTimeoutMs,
++                            "Pending evidence status is waiting for storage. New recordings are blocked until it finishes.")
++                    } catch (_: Exception) { /* Original media remains retained even if the journal is unavailable. */ }
++                    synchronized(this@ForensicRecorderEngine) {
++                        val finished = _status.value.copy(isRecording = false, isFinalizing = false, isRecovering = false, shutdownUnresolved = false,
++                            isSealed = false, transcriptionState = "PENDING", errorMessage = message)
++                        update(s) { finished }
++                        // Bind late storage results to the exact request and its immutable final status.
++                        recoveryFinished(s, finished)
++                        changed(s.id)
++                        deferred.complete(Result.failure(IllegalStateException(message, e)))
++                    }
+                 }
+             }
+         }
+diff --git a/app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt b/app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt
+index 3866ef1..a5252bf 100644
+--- a/app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt
++++ b/app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt
+@@ -57,8 +57,12 @@ class ForensicVoiceTranscriber(
+             var speakerHistory = FloatArray(0)
+             val pending = ByteArrayOutputStream()
+             try {
+-                check(modelLease.tryLock()) { "Previous speech worker is still stopping. Retry saved media shortly." }
++                // A cancelled native inference may still be returning. Wait for its sole lease
++                // instead of rejecting an immediate retry or allocating another model instance.
++                interim.value = "Waiting for previous speech processing to finish cleanup…"
++                modelLease.lock()
+                 leaseHeld = true
++                workerContext.ensureActive()
+                 val models = SpeechModels.get(context)
+                 workerContext.ensureActive()
+                 interim.value = "Listening — text appears as each short audio segment is processed."
+diff --git a/app/src/main/java/com/example/recorder/RecordingSources.kt b/app/src/main/java/com/example/recorder/RecordingSources.kt
+index f115772..f4e674e 100644
+--- a/app/src/main/java/com/example/recorder/RecordingSources.kt
++++ b/app/src/main/java/com/example/recorder/RecordingSources.kt
+@@ -9,7 +9,7 @@ interface AudioCapture {
+     /** False until the capture job and native resource cleanup have both completed. */
+     val isTerminated: Boolean
+     fun start(incidentId: String, scope: CoroutineScope)
+-    /** Returns only after the final file and its database callback are complete. */
++    /** Success means final media registration and cleanup finished. A deadline throws while ownership remains retained. */
+     suspend fun stop()
+ }
+ 
+diff --git a/app/src/main/java/com/example/recorder/VideoChunkRecorder.kt b/app/src/main/java/com/example/recorder/VideoChunkRecorder.kt
+index 93bf0c3..257a82a 100644
+--- a/app/src/main/java/com/example/recorder/VideoChunkRecorder.kt
++++ b/app/src/main/java/com/example/recorder/VideoChunkRecorder.kt
+@@ -17,10 +17,10 @@ import kotlinx.coroutines.sync.Mutex
+ import kotlinx.coroutines.sync.withLock
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.asStateFlow
++import kotlinx.coroutines.flow.first
+ import java.io.ByteArrayOutputStream
+ import java.io.File
+ import java.util.concurrent.atomic.AtomicBoolean
+-import kotlin.coroutines.resume
+ import kotlin.coroutines.resumeWithException
+ 
+ /** Continuous camera + one microphone, encoded once and cut into independently playable MP4s. */
+@@ -37,10 +37,19 @@ class VideoChunkRecorder(
+     @Volatile private var job: Job? = null
+     @Volatile private var resourcesReleased = true
+     @Volatile private var cleanupThread: HandlerThread? = null
++    @Volatile private var cleanupJob: Job? = null
++    private val nativeFailure: (Exception) -> Unit = { error ->
++        failure = failure ?: error
++        stopping.set(true)
++    }
++    private val cameraOwnership = CallbackResourceOwner<CameraDevice>({ it.close() }, nativeFailure)
++    private val sessionOwnership = CallbackResourceOwner<CameraCaptureSession>({ it.close() }, nativeFailure)
+     private val stopMutex = Mutex()
+     private var stopAttempted = false
+     private var stopError: Exception? = null
+-    override val isTerminated get() = (job == null || job!!.isCompleted) && resourcesReleased && cleanupThread?.isAlive != true
++    override val isTerminated get() = (job == null || job!!.isCompleted) && resourcesReleased &&
++        cameraOwnership.isReleased && sessionOwnership.isReleased &&
++        cleanupJob?.isCompleted != false && cleanupThread?.isAlive != true
+     @Volatile private var failure: Exception? = null
+     private sealed interface Output {
+         data class Format(val video: Boolean, val value: MediaFormat) : Output
+@@ -50,16 +59,19 @@ class VideoChunkRecorder(
+     @android.annotation.SuppressLint("MissingPermission")
+     @Synchronized override fun start(incidentId: String, scope: CoroutineScope) {
+         check(job == null) { "Previous video capture has not finished." }
++        check(scope.isActive) { "Video capture scope has already stopped." }
+         check(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) { "Camera permission is required." }
+         check(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { "Microphone permission is required." }
+         stopping.set(false); failure = null; resourcesReleased = false
++        val bodyStarted = AtomicBoolean(false)
+         job = scope.launch(Dispatchers.IO) {
++            bodyStarted.set(true)
+             var video: MediaCodec? = null; var audio: MediaCodec? = null; var microphone: AudioRecord? = null
+-            var camera: CameraDevice? = null; var session: CameraCaptureSession? = null
+             var inputSurface: Surface? = null; var reader: ImageReader? = null
+-            val thread = HandlerThread("EvidenceCamera").apply { start() }.also { cleanupThread = it }
+-            val handler = Handler(thread.looper)
++            val thread = HandlerThread("EvidenceCamera").also { cleanupThread = it }
+             try {
++                thread.start()
++                val handler = Handler(thread.looper)
+                 coroutineScope {
+                     val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+                     val cameraId = manager.cameraIdList.firstOrNull { manager.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK }
+@@ -96,21 +108,16 @@ class VideoChunkRecorder(
+                             if (now - lastPreview > 200) { lastPreview = now; try { image.value = previewBitmap(frame, orientation) } catch (_: Exception) {} }
+                         }
+                     }, handler)
+-                    val device = withTimeout(15000) { suspendCancellableCoroutine<CameraDevice> { continuation ->
+-                        manager.openCamera(cameraId, object : CameraDevice.StateCallback() {
+-                            override fun onOpened(value: CameraDevice) { if (continuation.isActive) continuation.resume(value) else value.close() }
+-                            override fun onDisconnected(value: CameraDevice) { value.close(); failure = IllegalStateException("Camera disconnected."); stopping.set(true); if (continuation.isActive) continuation.resumeWithException(failure!!) }
+-                            override fun onError(value: CameraDevice, error: Int) { value.close(); failure = IllegalStateException("Camera failed ($error)."); stopping.set(true); if (continuation.isActive) continuation.resumeWithException(failure!!) }
+-                        }, handler)
+-                    } }.also { camera = it }
++                    val device = withTimeout(15000) {
++                        awaitCameraDevice(cameraOwnership, nativeFailure) { callback -> manager.openCamera(cameraId, callback, handler) }
++                    }
+                     val surfaces = listOfNotNull(surface, previewReader?.surface)
+-                    val captureSession = withTimeout(15000) { suspendCancellableCoroutine<CameraCaptureSession> { continuation ->
+-                        @Suppress("DEPRECATION")
+-                        device.createCaptureSession(surfaces, object : CameraCaptureSession.StateCallback() {
+-                            override fun onConfigured(value: CameraCaptureSession) { if (continuation.isActive) continuation.resume(value) else value.close() }
+-                            override fun onConfigureFailed(value: CameraCaptureSession) { if (continuation.isActive) continuation.resumeWithException(IllegalStateException("Camera session could not start.")) }
+-                        }, handler)
+-                    } }.also { session = it }
++                    val captureSession = withTimeout(15000) {
++                        awaitCameraSession(sessionOwnership) { callback ->
++                            @Suppress("DEPRECATION")
++                            device.createCaptureSession(surfaces, callback, handler)
++                        }
++                    }
+                     val output = Channel<Output>(256)
+                     val writer = EncodedSegmentWriter(File(context.filesDir, "vault/$incidentId"), orientation, onChunkReady)
+                     val sink = launch {
+@@ -198,23 +205,38 @@ class VideoChunkRecorder(
+                     output.close(); sink.join()
+                     failure?.let { throw it }
+                 }
+-            } catch (e: Exception) { failure = e }
++            } catch (e: Exception) { failure = failure ?: e }
+             finally {
+-                var released = true
+-                fun release(action: () -> Unit) { try { action() } catch (e: Exception) { released = false; failure = failure ?: e } }
+-                release { session?.close() }; release { camera?.close() }
+-                release { microphone?.release() }
+-                listOfNotNull(audio, video).forEach { codec ->
+-                    try { codec.stop() } catch (_: Exception) {} // release is required even if stop failed.
+-                    release { codec.release() }
+-                }
+-                release { inputSurface?.release() }; release { reader?.close() }
+-                thread.quitSafely(); thread.join(2000)
+                 image.value = null
+-                resourcesReleased = released
++                sessionOwnership.requestClose()
++                cameraOwnership.requestClose()
++                // A camera close is asynchronous. Keep its callback handler and all output
++                // resources owned until the native device/session acknowledge closure. The
++                // cleanup job deliberately survives capture-scope cancellation.
++                val retainedCleanup = CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
++                    cameraOwnership.awaitReleased()
++                    sessionOwnership.awaitReleased()
++                    var released = true
++                    fun release(action: () -> Unit) { try { action() } catch (e: Exception) { released = false; nativeFailure(e) } }
++                    release { microphone?.release() }
++                    listOfNotNull(audio, video).forEach { codec ->
++                        try { codec.stop() } catch (_: Exception) {} // release is required even if stop failed.
++                        release { codec.release() }
++                    }
++                    release { inputSurface?.release() }; release { reader?.close() }
++                    release { thread.quitSafely() }
++                    // Never publish termination while the callback thread remains alive.
++                    while (thread.isAlive) thread.join(250)
++                    resourcesReleased = released
++                }.also { cleanupJob = it }
++                withContext(NonCancellable) {
++                    if (withTimeoutOrNull(5_000) { retainedCleanup.join(); true } != true) {
++                        nativeFailure(IllegalStateException("Native video resource cleanup is unresolved; capture ownership retained."))
++                    }
++                }
+             }
+             failure?.let(onFailure)
+-        }
++        }.also { capture -> capture.invokeOnCompletion { if (!bodyStarted.get()) resourcesReleased = true } }
+     }
+ 
+     override suspend fun stop() {
+@@ -251,6 +273,131 @@ class VideoChunkRecorder(
+     }
+ }
+ 
++/** Owns an asynchronous native request even before its resource arrives in a callback. */
++internal class CallbackResourceOwner<T : Any>(
++    private val close: (T) -> Unit,
++    private val onCloseFailure: (Exception) -> Unit
++) {
++    private val lock = Any()
++    private val released = MutableStateFlow(true)
++    private var requestPending = false
++    private var value: T? = null
++    private var closeRequested = false
++    private var closeStarted = false
++    val isReleased get() = released.value
++
++    fun beginRequest() = synchronized(lock) {
++        check(released.value && !closeRequested) { "Native resource request is already owned or closing." }
++        requestPending = true
++        released.value = false
++    }
++
++    fun received(resource: T) {
++        synchronized(lock) {
++            requestPending = false
++            check(value == null || value === resource) { "Unexpected replacement native resource." }
++            value = resource
++        }
++        closeIfRequested()
++    }
++
++    /** Used only when the platform throws before accepting the asynchronous request. */
++    fun requestRejected() = synchronized(lock) {
++        if (requestPending && value == null) {
++            requestPending = false
++            released.value = true
++        }
++    }
++
++    fun requestClose() {
++        synchronized(lock) { closeRequested = true }
++        closeIfRequested()
++    }
++
++    private fun closeIfRequested() {
++        val resource = synchronized(lock) {
++            if (!closeRequested || closeStarted || value == null) null
++            else value.also { closeStarted = true }
++        } ?: return
++        try { close(resource) } catch (error: Exception) { onCloseFailure(error) }
++        // Successful close() is not release evidence; await the platform callback.
++    }
++
++    fun closed(resource: T) = synchronized(lock) {
++        if (value === resource || (requestPending && value == null)) {
++            value = null
++            requestPending = false
++            released.value = true
++        }
++    }
++
++    suspend fun awaitReleased() { released.first { it } }
++}
++
++/** The owner is updated in the callback, before prompt cancellation can discard delivery. */
++internal suspend fun awaitCameraDevice(
++    owner: CallbackResourceOwner<CameraDevice>,
++    onFailure: (Exception) -> Unit,
++    request: (CameraDevice.StateCallback) -> Unit
++): CameraDevice = suspendCancellableCoroutine { continuation ->
++    owner.beginRequest()
++    continuation.invokeOnCancellation { owner.requestClose() }
++    if (!continuation.isActive) {
++        owner.requestRejected()
++        return@suspendCancellableCoroutine
++    }
++    val callback = object : CameraDevice.StateCallback() {
++        override fun onOpened(value: CameraDevice) {
++            owner.received(value)
++            if (continuation.isActive) continuation.resume(value) { _, _, _ -> owner.requestClose() }
++            else owner.requestClose()
++        }
++        private fun failed(value: CameraDevice, error: Exception) {
++            owner.received(value)
++            owner.requestClose()
++            onFailure(error)
++            if (continuation.isActive) continuation.resumeWithException(error)
++        }
++        override fun onDisconnected(value: CameraDevice) = failed(value, IllegalStateException("Camera disconnected."))
++        override fun onError(value: CameraDevice, error: Int) = failed(value, IllegalStateException("Camera failed ($error)."))
++        override fun onClosed(value: CameraDevice) { owner.closed(value) }
++    }
++    try { request(callback) } catch (error: Exception) {
++        owner.requestRejected()
++        if (continuation.isActive) continuation.resumeWithException(error)
++    }
++}
++
++internal suspend fun awaitCameraSession(
++    owner: CallbackResourceOwner<CameraCaptureSession>,
++    request: (CameraCaptureSession.StateCallback) -> Unit
++): CameraCaptureSession = suspendCancellableCoroutine { continuation ->
++    owner.beginRequest()
++    continuation.invokeOnCancellation { owner.requestClose() }
++    if (!continuation.isActive) {
++        owner.requestRejected()
++        return@suspendCancellableCoroutine
++    }
++    val callback = object : CameraCaptureSession.StateCallback() {
++        override fun onConfigured(value: CameraCaptureSession) {
++            owner.received(value)
++            if (continuation.isActive) continuation.resume(value) { _, _, _ -> owner.requestClose() }
++            else owner.requestClose()
++        }
++        override fun onConfigureFailed(value: CameraCaptureSession) {
++            // Android specifies that this callback itself means the failed session is
++            // closed. Calling close() here is illegal, and onClosed need not follow it.
++            owner.closed(value)
++            if (continuation.isActive) continuation.resumeWithException(IllegalStateException("Camera session could not start."))
++        }
++        override fun onClosed(value: CameraCaptureSession) { owner.closed(value) }
++    }
++    try { request(callback) } catch (error: Exception) {
++        owner.requestRejected()
++        if (continuation.isActive) continuation.resumeWithException(error)
++    }
++}
++
+ /** Reject a file lacking either real video samples or real audio samples. */
+ fun validateVideoWithAudio(file: File) {
+     check(file.isFile && file.length() > 0) { "No video file was captured." }
+diff --git a/app/src/main/java/com/example/service/ForensicRecorderService.kt b/app/src/main/java/com/example/service/ForensicRecorderService.kt
+index 3ab639d..50a65b3 100644
+--- a/app/src/main/java/com/example/service/ForensicRecorderService.kt
++++ b/app/src/main/java/com/example/service/ForensicRecorderService.kt
+@@ -24,7 +24,7 @@ import kotlinx.coroutines.cancel
+ import kotlinx.coroutines.launch
+ import com.example.R
+ 
+-class ForensicRecorderService : Service() {
++open class ForensicRecorderService : Service() {
+ 
+     companion object {
+         const val CHANNEL_ID = "eviddex_recording_channel"
+@@ -34,13 +34,20 @@ class ForensicRecorderService : Service() {
+         const val ACTION_RECOVER = "com.example.eviddex.ACTION_RECOVER"
+         const val ACTION_STOP = "com.example.eviddex.ACTION_STOP"
+         const val ACTION_BOOKMARK = "com.example.eviddex.ACTION_BOOKMARK"
++        const val EXTRA_RECOVERY_REQUEST_ID = "recoveryRequestId"
+ 
+         @Volatile var isServiceRunning = false
+     }
+ 
+     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+-    private val engine get() = (application as EviddexApplication).recorderEngine
++    private val applicationOperations by lazy { EngineServiceOperations((application as EviddexApplication).recorderEngine) }
++    internal open val recorderOperations: RecorderServiceOperations get() = applicationOperations
++    internal open val recoveryRequests: RecoveryRequests get() = RecoveryRequests.get(this)
+     private var foregroundStarted = false
++    private var ownedIncidentId: String? = null
++    private var recoveryRequestId: String? = null
++    private var platformTimedOut = false
++    private val timedOutRequests = mutableSetOf<String>()
+     private var wakeLock: PowerManager.WakeLock? = null
+ 
+     override fun onCreate() {
+@@ -49,7 +56,10 @@ class ForensicRecorderService : Service() {
+         acquireWakeLock()
+         isServiceRunning = true
+         serviceScope.launch {
+-            engine.status.collect { status ->
++            recorderOperations.status.collect { status ->
++                if (status.incidentId == ownedIncidentId && status.isSealed) {
++                    recoveryRequestId?.let { recoveryRequests.recordSealed(status.incidentId, it) }
++                }
+                 if (foregroundStarted && status.incidentId.isNotEmpty()) {
+                     if (!status.isRecording && !status.isFinalizing) {
+                         finishService()
+@@ -66,49 +76,129 @@ class ForensicRecorderService : Service() {
+         when (intent?.action) {
+             ACTION_START -> {
+                 // A duplicate start must not replace a live video's foreground camera type.
+-                if (engine.status.value.isRecording || engine.status.value.isFinalizing) return START_NOT_STICKY
++                if (recorderOperations.status.value.isRecording || recorderOperations.status.value.isFinalizing ||
++                    recorderOperations.status.value.shutdownUnresolved) {
++                    if (!foregroundStarted) stopSelf(startId)
++                    return START_NOT_STICKY
++                }
+                 try {
+                     startForegroundWithTypes(intent.getStringExtra("mediaType") ?: "AUDIO")
+-                    engine.startRecording(intent.getStringExtra("mediaType") ?: "AUDIO",
++                    platformTimedOut = false
++                    recorderOperations.startRecording(intent.getStringExtra("mediaType") ?: "AUDIO",
+                         intent.getStringExtra("title") ?: "")
+-                    if (!engine.status.value.isRecording) finishService()
++                    ownedIncidentId = recorderOperations.status.value.incidentId.takeIf { it.isNotEmpty() }
++                    if (!recorderOperations.status.value.isRecording) finishService()
+                 } catch (e: Exception) {
+-                    engine.stopAndSeal(onCompleted = { finishService() }, onFailure = { finishService() })
++                    if (ownedIncidentId != null) recorderOperations.stopAndSeal(onCompleted = { finishService() }, onFailure = { finishService() })
++                    else finishService()
+                 }
+             }
+             ACTION_RECOVER -> {
++                val incidentId = intent.getStringExtra("incidentId")
++                if (incidentId.isNullOrBlank()) {
++                    if (!foregroundStarted) stopSelf(startId)
++                    return START_NOT_STICKY
++                }
++                val deliveredRequestId = intent.getStringExtra(EXTRA_RECOVERY_REQUEST_ID)
++                // Redelivery of this accepted request must not report rejection or change foreground types.
++                if (ownedIncidentId == incidentId && recorderOperations.status.value.isRecovering &&
++                    (deliveredRequestId == null || recoveryRequestId == deliveredRequestId))
++                    return START_NOT_STICKY
++                val requestId = deliveredRequestId ?: recoveryRequests.request(incidentId)
++                val status = recorderOperations.status.value
++                if (status.isRecording || status.isFinalizing || status.shutdownUnresolved) {
++                    recoveryRequests.update(incidentId, requestId, RecoveryRequestState.REJECTED,
++                        "Finish the current recording or transcription retry first. Saved evidence is retained.")
++                    if (!foregroundStarted) stopSelf(startId)
++                    return START_NOT_STICKY
++                }
+                 try {
+-                    if (engine.status.value.isRecording || engine.status.value.isFinalizing) return START_NOT_STICKY
+-                    val incidentId = requireNotNull(intent.getStringExtra("incidentId"))
+                     val notification = buildNotification("REPROCESSING SAVED SPEECH")
+-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+-                    else startForeground(NOTIFICATION_ID, notification)
++                    enterForeground(notification, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0)
+                     foregroundStarted = true
++                    platformTimedOut = false
+                     // Do not launch recovery if Android refuses foreground execution.
+-                    engine.recoverAndSeal(incidentId)
+-                } catch (_: Exception) { finishService() }
++                    ownedIncidentId = incidentId
++                    recoveryRequestId = requestId
++                    recoveryRequests.update(incidentId, requestId, RecoveryRequestState.RUNNING, "Reprocessing saved speech…")
++                    recorderOperations.recoverAndSeal(incidentId, onCompleted = {
++                        recoveryRequests.update(incidentId, requestId, RecoveryRequestState.SEALED, "Transcription completed and evidence sealed.")
++                        finishService(incidentId)
++                    }, onFailure = { message ->
++                        // A callback can arrive after onTimeout. Keep the platform-specific paused receipt.
++                        if (requestId !in timedOutRequests && recoveryRequests.statuses.value[incidentId]?.state != RecoveryRequestState.INTERRUPTED)
++                            recoveryRequests.update(incidentId, requestId,
++                            if (message.contains("paused", ignoreCase = true)) RecoveryRequestState.PAUSED else RecoveryRequestState.FAILED,
++                            message)
++                        finishService(incidentId)
++                    }, requestId = requestId)
++                } catch (error: Exception) {
++                    recoveryRequests.update(incidentId, requestId, RecoveryRequestState.FAILED,
++                        "Transcription retry could not start: ${error.message ?: "Android refused background execution"}. Saved evidence is retained.")
++                    finishService(incidentId)
++                }
+             }
+             ACTION_STOP -> {
+                 val requestedId = intent.getStringExtra("incidentId")
+-                if (requestedId == null || requestedId == engine.status.value.incidentId) {
+-                    if (engine.status.value.isRecovering) engine.pauseRecovery()
+-                    engine.stopAndSeal(onCompleted = { finishService() }, onFailure = { finishService() })
++                if (requestedId == null || requestedId == recorderOperations.status.value.incidentId) {
++                    if (recorderOperations.status.value.isRecovering) recorderOperations.pauseRecovery()
++                    recorderOperations.stopAndSeal(onCompleted = { finishService() }, onFailure = { finishService() })
+                 }
+             }
+-            ACTION_BOOKMARK -> engine.markBookmark("Notification bookmark")
++            ACTION_BOOKMARK -> recorderOperations.markBookmark("Notification bookmark")
+             else -> finishService()
+         }
+         // A restarted process cannot truthfully resume the previous in-memory audio session.
+         return START_NOT_STICKY
+     }
+ 
+-    private fun finishService() {
+-        if (engine.status.value.isRecording || engine.status.value.isFinalizing) return
++    private fun finishService(expectedIncidentId: String? = null) {
++        if (expectedIncidentId != null && ownedIncidentId != null && expectedIncidentId != ownedIncidentId) return
++        if (recorderOperations.status.value.isRecording || recorderOperations.status.value.isFinalizing) return
+         stopForeground(STOP_FOREGROUND_REMOVE)
+         foregroundStarted = false
++        ownedIncidentId = null
++        recoveryRequestId = null
+         stopSelf()
+     }
+ 
++    /** Android requires the timed-out data-sync foreground service to stop within a few seconds. */
++    @androidx.annotation.RequiresApi(35)
++    override fun onTimeout(startId: Int, fgsType: Int) {
++        if (fgsType and ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC == 0) return
++        platformTimedOut = true
++        val id = ownedIncidentId
++        try {
++            if (recorderOperations.status.value.isRecovering && id == recorderOperations.status.value.incidentId) {
++                var interruptionError: Exception? = null
++                val pauseAccepted = try { recorderOperations.stopRecoveryForServiceTimeout() }
++                    catch (error: Exception) { interruptionError = error; false }
++                recoveryRequestId?.let { requestId ->
++                    timedOutRequests += requestId
++                    recoveryRequests.update(id!!, requestId,
++                        if (pauseAccepted) RecoveryRequestState.PAUSED else RecoveryRequestState.INTERRUPTED,
++                        when {
++                            pauseAccepted -> "Android ended background transcription time. Saved media is retained; retry from the Vault."
++                            interruptionError != null -> "Android ended background transcription time. Recovery interruption could not be confirmed; saved evidence is retained. Review the result in the Vault."
++                            else -> "Android ended background transcription time. Final sealing is already finishing safely; wait for its result before retrying."
++                        })
++                }
++            }
++        } catch (error: Exception) {
++            android.util.Log.w("EviddexRecorder", "Could not publish background transcription timeout receipt", error)
++        } finally {
++            // Journal cleanup is engine-owned. No engine or receipt failure may defer platform shutdown.
++            try { stopForeground(STOP_FOREGROUND_REMOVE) }
++            catch (error: Exception) { android.util.Log.w("EviddexRecorder", "Could not remove timed-out foreground notification", error) }
++            finally { foregroundStarted = false; stopSelf(startId) }
++        }
++    }
++
++    internal open fun enterForeground(notification: Notification, types: Int) {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOTIFICATION_ID, notification, types)
++        else startForeground(NOTIFICATION_ID, notification)
++    }
++
+     private fun startForegroundWithTypes(mediaType: String) {
+         val notification = buildNotification("RECORDING ACTIVE // NOT YET SEALED")
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+@@ -118,9 +208,9 @@ class ForensicRecorderService : Service() {
+                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                 types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+             }
+-            startForeground(NOTIFICATION_ID, notification, types)
++            enterForeground(notification, types)
+         } else {
+-            startForeground(NOTIFICATION_ID, notification)
++            enterForeground(notification, 0)
+         }
+         foregroundStarted = true
+     }
+@@ -136,7 +226,7 @@ class ForensicRecorderService : Service() {
+ 
+         val stopIntent = Intent(this, ForensicRecorderService::class.java).apply {
+             action = ACTION_STOP
+-            val id = engine.status.value.incidentId
++            val id = recorderOperations.status.value.incidentId
+             putExtra("incidentId", id)
+             data = android.net.Uri.parse("eviddex://capture/$id/stop")
+         }
+@@ -151,7 +241,7 @@ class ForensicRecorderService : Service() {
+             .setSmallIcon(R.mipmap.ic_launcher)
+             .setOngoing(true)
+             .setContentIntent(pendingAppIntent)
+-            .addAction(android.R.drawable.ic_media_pause, if (engine.status.value.isRecovering) "Pause transcription" else "Stop & Seal", pendingStop)
++            .addAction(android.R.drawable.ic_media_pause, if (recorderOperations.status.value.isRecovering) "Pause transcription" else "Stop & Seal", pendingStop)
+             .setPriority(NotificationCompat.PRIORITY_HIGH)
+             .setCategory(NotificationCompat.CATEGORY_SERVICE)
+             .build()
+@@ -187,7 +277,17 @@ class ForensicRecorderService : Service() {
+     override fun onDestroy() {
+         super.onDestroy()
+         isServiceRunning = false
+-        if (engine.status.value.isRecording && !engine.status.value.isFinalizing) engine.stopAndSeal()
++        val status = recorderOperations.status.value
++        if (!platformTimedOut && ownedIncidentId == status.incidentId) {
++            if (status.isRecovering) {
++                val reason = "Background transcription service ended. Saved media is retained; retry from the Vault."
++                val paused = recorderOperations.pauseRecovery(reason)
++                val message = if (paused) reason else "Background transcription service ended. Final sealing is already finishing safely; wait for its result before retrying."
++                recoveryRequestId?.let { recoveryRequests.update(status.incidentId, it, RecoveryRequestState.INTERRUPTED, message) }
++            } else if (status.isRecording && !status.isFinalizing) recorderOperations.stopAndSeal()
++        }
++        ownedIncidentId = null
++        recoveryRequestId = null
+         serviceScope.cancel()
+         wakeLock?.let {
+             if (it.isHeld) it.release()
+diff --git a/app/src/main/java/com/example/service/RecorderServiceOperations.kt b/app/src/main/java/com/example/service/RecorderServiceOperations.kt
+new file mode 100644
+index 0000000..09849b9
+--- /dev/null
++++ b/app/src/main/java/com/example/service/RecorderServiceOperations.kt
+@@ -0,0 +1,30 @@
++package com.example.service
++
++import com.example.recorder.ForensicRecorderEngine
++import com.example.recorder.RecordingStatus
++import kotlinx.coroutines.flow.StateFlow
++
++/** The service owns Android lifetime; the engine owns evidence writes after that lifetime ends. */
++internal interface RecorderServiceOperations {
++    val status: StateFlow<RecordingStatus>
++    fun startRecording(mediaType: String, title: String)
++    fun recoverAndSeal(incidentId: String, onCompleted: (String) -> Unit, onFailure: (String) -> Unit, requestId: String)
++    fun stopAndSeal(onCompleted: (String) -> Unit = {}, onFailure: (String) -> Unit = {})
++    fun pauseRecovery(reason: String = "Transcription paused. Saved media remains available for retry."): Boolean
++    fun stopRecoveryForServiceTimeout(): Boolean
++    fun markBookmark(tag: String)
++}
++
++internal class EngineServiceOperations(private val engine: ForensicRecorderEngine) : RecorderServiceOperations {
++    override val status get() = engine.status
++    override fun startRecording(mediaType: String, title: String) = engine.startRecording(mediaType, title)
++    override fun recoverAndSeal(incidentId: String, onCompleted: (String) -> Unit, onFailure: (String) -> Unit, requestId: String) {
++        engine.recoverAndSeal(incidentId, onCompleted, onFailure, requestId = requestId)
++    }
++    override fun stopAndSeal(onCompleted: (String) -> Unit, onFailure: (String) -> Unit) {
++        engine.stopAndSeal(onCompleted, onFailure)
++    }
++    override fun pauseRecovery(reason: String) = engine.pauseRecovery(reason)
++    override fun stopRecoveryForServiceTimeout() = engine.stopRecoveryForServiceTimeout()
++    override fun markBookmark(tag: String) = engine.markBookmark(tag)
++}
+diff --git a/app/src/main/java/com/example/service/RecoveryRequests.kt b/app/src/main/java/com/example/service/RecoveryRequests.kt
+new file mode 100644
+index 0000000..1bf338d
+--- /dev/null
++++ b/app/src/main/java/com/example/service/RecoveryRequests.kt
+@@ -0,0 +1,113 @@
++package com.example.service
++
++import android.content.Context
++import androidx.core.content.edit
++import com.example.recorder.RecordingStatus
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.asStateFlow
++import org.json.JSONObject
++import java.util.UUID
++
++enum class RecoveryRequestState { REQUESTED, RUNNING, SEALED, REJECTED, FAILED, PAUSED, INTERRUPTED }
++
++data class RecoveryRequestStatus(
++    val requestId: String,
++    val state: RecoveryRequestState,
++    val message: String,
++    val updatedAt: Long = System.currentTimeMillis()
++) {
++    val isActive get() = state == RecoveryRequestState.REQUESTED || state == RecoveryRequestState.RUNNING
++}
++
++/** Request receipts contain no recording bytes or transcript. The evidence journal remains authoritative. */
++class RecoveryRequests private constructor(context: Context) {
++    private val preferences = context.getSharedPreferences("eviddex_recovery_requests", Context.MODE_PRIVATE)
++    private val _statuses = MutableStateFlow(readPreviousProcess())
++    val statuses: StateFlow<Map<String, RecoveryRequestStatus>> = _statuses.asStateFlow()
++
++    private fun readPreviousProcess(): Map<String, RecoveryRequestStatus> {
++        val saved = runCatching { JSONObject(preferences.getString("receipts", "{}")!!) }.getOrDefault(JSONObject())
++        val restored = saved.keys().asSequence().mapNotNull { id ->
++            runCatching {
++                val receipt = saved.getJSONObject(id)
++                val state = RecoveryRequestState.valueOf(receipt.getString("state"))
++                id to RecoveryRequestStatus(receipt.getString("requestId"),
++                    if (state == RecoveryRequestState.REQUESTED || state == RecoveryRequestState.RUNNING) RecoveryRequestState.INTERRUPTED else state,
++                    if (state == RecoveryRequestState.REQUESTED || state == RecoveryRequestState.RUNNING)
++                        "Previous transcription retry was interrupted. Saved evidence is retained; retry when ready."
++                    else receipt.getString("message"), receipt.getLong("updatedAt"))
++            }.getOrNull()
++        }.toMap()
++        persist(restored)
++        return restored
++    }
++
++    @Synchronized fun request(incidentId: String): String {
++        require(incidentId.isNotBlank()) { "Choose saved evidence to retry." }
++        val requestId = UUID.randomUUID().toString()
++        publish(incidentId, RecoveryRequestStatus(requestId, RecoveryRequestState.REQUESTED, "Starting transcription retry…"))
++        return requestId
++    }
++
++    /** Old callbacks must never replace the result of a more recent request for this record. */
++    @Synchronized fun update(incidentId: String, requestId: String, state: RecoveryRequestState, message: String) {
++        if (_statuses.value[incidentId]?.requestId != requestId) return
++        publish(incidentId, RecoveryRequestStatus(requestId, state, message.take(1000)))
++    }
++
++    /** Final immutable commit can complete after Android has already removed the service. */
++    @Synchronized fun recordSealed(incidentId: String, expectedRequestId: String? = null) {
++        val receipt = _statuses.value[incidentId] ?: return
++        if (expectedRequestId != null && receipt.requestId != expectedRequestId) return
++        if (receipt.state == RecoveryRequestState.SEALED) return
++        publish(incidentId, receipt.copy(state = RecoveryRequestState.SEALED,
++            message = "Transcription completed and evidence sealed.", updatedAt = System.currentTimeMillis()))
++    }
++
++    /** The engine can finish a storage operation after its service and original result callback end. */
++    @Synchronized fun reconcileFinalStatus(incidentId: String, status: RecordingStatus) {
++        if (status.incidentId != incidentId || status.isRecording || status.isFinalizing) return
++        if (status.isSealed) {
++            recordSealed(incidentId)
++            return
++        }
++        val receipt = _statuses.value[incidentId] ?: return
++        val awaitingSealResult = receipt.state == RecoveryRequestState.INTERRUPTED &&
++            receipt.message.contains("Final sealing", ignoreCase = true) && receipt.message.contains("finishing", ignoreCase = true)
++        if (!receipt.isActive && !awaitingSealResult) return
++        update(incidentId, receipt.requestId, RecoveryRequestState.FAILED,
++            status.errorMessage?.takeIf { it.isNotBlank() } ?: status.transcriptionError?.takeIf { it.isNotBlank() }
++                ?: "Transcription retry did not seal evidence. Saved media is retained; retry from the Vault.")
++    }
++
++    /** Engine finalization events retain their original identity even after a new retry is admitted. */
++    @Synchronized fun completeRequest(incidentId: String, requestId: String, finalStatus: RecordingStatus) {
++        if (_statuses.value[incidentId]?.requestId != requestId) return
++        reconcileFinalStatus(incidentId, finalStatus)
++    }
++
++    private fun publish(incidentId: String, receipt: RecoveryRequestStatus) {
++        val next = _statuses.value + (incidentId to receipt)
++        _statuses.value = next
++        persist(next)
++    }
++
++    private fun persist(values: Map<String, RecoveryRequestStatus>) {
++        val json = JSONObject()
++        values.forEach { (id, receipt) -> json.put(id, JSONObject().apply {
++            put("requestId", receipt.requestId); put("state", receipt.state.name)
++            put("message", receipt.message); put("updatedAt", receipt.updatedAt)
++        }) }
++        // apply updates memory immediately and queues persistence without blocking Android's timeout callback.
++        preferences.edit { putString("receipts", json.toString()) }
++    }
++
++    companion object {
++        @Volatile private var instance: RecoveryRequests? = null
++        fun get(context: Context): RecoveryRequests = instance ?: synchronized(this) {
++            instance ?: RecoveryRequests(context.applicationContext).also { instance = it }
++        }
++        internal fun reopenForTests(context: Context): RecoveryRequests = RecoveryRequests(context)
++    }
++}
+diff --git a/app/src/main/java/com/example/ui/recorder/RecorderScreen.kt b/app/src/main/java/com/example/ui/recorder/RecorderScreen.kt
+index 73016cf..6facbed 100644
+--- a/app/src/main/java/com/example/ui/recorder/RecorderScreen.kt
++++ b/app/src/main/java/com/example/ui/recorder/RecorderScreen.kt
+@@ -183,7 +183,7 @@ fun RecorderScreen(
+             com.example.ui.components.TranscriptScriptCard(
+                 script = savedIncident?.transcript.orEmpty(),
+                 fileName = "${status.caseNumber}-transcript.txt",
+-                status = when (status.transcriptionState) {
++                status = if (status.shutdownUnresolved) "Finalization unresolved. ${status.errorMessage.orEmpty()} Saved media is retained; retry becomes available after cleanup." else when (status.transcriptionState) {
+                     "COMPLETE" -> if (status.isSealed) "Transcript complete and sealed." else "Transcript complete; evidence not sealed."
+                     "PENDING" -> "Transcript pending / retry available. ${status.transcriptionError.orEmpty()} Saved media is retained."
+                     else -> "Speech: ${status.transcribedChunks}/${status.chunkCount} segments processed; ${(status.chunkCount - status.transcribedChunks).coerceAtLeast(0)} pending. $interimCaption"
+diff --git a/app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt b/app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt
+index 05b427a..8242b75 100644
+--- a/app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt
++++ b/app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt
+@@ -48,7 +48,6 @@ import androidx.compose.material3.TabRow
+ import androidx.compose.material3.TabRowDefaults
+ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+ import androidx.compose.material3.Text
+-import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+@@ -121,6 +120,10 @@ fun EvidenceDetailScreen(
+     val bookmarks by remember(incidentId) { dao.getBookmarksFlowForIncident(incidentId) }.collectAsState(initial = emptyList())
+     val recording by app.recorderEngine.status.collectAsState()
+     val capturing = recording.isRecording && recording.incidentId == incidentId
++    val recoveryRequests = remember { com.example.service.RecoveryRequests.get(context) }
++    val recoveryReceipts by recoveryRequests.statuses.collectAsState()
++    val recoveryReceipt = recoveryReceipts[incidentId]
++    val recorderBusy = recording.isRecording || recording.isFinalizing || recording.shutdownUnresolved
+     var readableFiles by remember(incidentId) { mutableIntStateOf(-1) }
+     LaunchedEffect(chunks) { readableFiles = withContext(Dispatchers.IO) { chunks.count { c -> File(c.filePath).let { it.isFile && it.canRead() && com.example.security.EvidenceFiles.length(it) == c.byteLength } } } }
+     var selectedTab by remember { mutableIntStateOf(0) } // 0: Overview & Playback, 1: Sensor Graph, 2: Cryptographic Audit
+@@ -342,18 +345,41 @@ fun EvidenceDetailScreen(
+             if (!currentIncident.isSealed && !capturing) {
+                 Button(onClick = {
+                     scope.launch {
++                        var submittedRequestId: String? = null
+                         try {
++                            val requestId = recoveryRequests.request(incidentId)
++                            submittedRequestId = requestId
+                             androidx.core.content.ContextCompat.startForegroundService(context,
+                                 android.content.Intent(context, com.example.service.ForensicRecorderService::class.java).apply {
+                                     action = com.example.service.ForensicRecorderService.ACTION_RECOVER
+                                     putExtra("incidentId", incidentId)
++                                    putExtra(com.example.service.ForensicRecorderService.EXTRA_RECOVERY_REQUEST_ID, requestId)
+                                 })
+-                        } catch (e: Exception) { Toast.makeText(context, e.message ?: "Recovery could not start", Toast.LENGTH_LONG).show() }
++                        } catch (e: Exception) {
++                            val message = "Transcription retry could not start: ${e.message ?: "Android refused background execution"}. Saved evidence is retained."
++                            submittedRequestId?.let { requestId ->
++                                recoveryRequests.update(incidentId, requestId, com.example.service.RecoveryRequestState.FAILED, message)
++                            }
++                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
++                        }
+                     }
+-                }, modifier = Modifier.testTag("recover_evidence")) { Text("Retry transcription & seal") }
++                }, enabled = !recorderBusy && recoveryReceipt?.isActive != true,
++                    modifier = Modifier.testTag("recover_evidence")) {
++                    Text(if (recoveryReceipt?.state == com.example.service.RecoveryRequestState.REQUESTED) "Starting retry…" else "Retry transcription & seal")
++                }
++                if (recorderBusy) Text(
++                    "Finish the current recording or transcription retry first. Saved evidence is retained.",
++                    color = AmberAlert, fontSize = 12.sp, modifier = Modifier.testTag("recovery_busy_status"))
++            }
++            recoveryReceipt?.let { receipt ->
++                Text(receipt.message, color = if (receipt.state == com.example.service.RecoveryRequestState.SEALED) EmeraldGlow else AmberAlert,
++                    fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp).testTag("recovery_request_status"))
+             }
+             if (capturing && recording.isRecovering) {
+-                androidx.compose.material3.OutlinedButton(onClick = { app.recorderEngine.pauseRecovery() },
++                androidx.compose.material3.OutlinedButton(onClick = {
++                    if (!app.recorderEngine.pauseRecovery()) Toast.makeText(context,
++                        "Final sealing has already started. Wait for its result.", Toast.LENGTH_LONG).show()
++                },
+                     modifier = Modifier.testTag("pause_transcript_recovery")) { Text("Pause transcription") }
+             }
+             verification?.let { result ->
+diff --git a/app/src/test/java/android/hardware/camera2/OwnershipCameraFakes.java b/app/src/test/java/android/hardware/camera2/OwnershipCameraFakes.java
+new file mode 100644
+index 0000000..e6e59b0
+--- /dev/null
++++ b/app/src/test/java/android/hardware/camera2/OwnershipCameraFakes.java
+@@ -0,0 +1,45 @@
++package android.hardware.camera2;
++
++import android.hardware.camera2.params.InputConfiguration;
++import android.hardware.camera2.params.OutputConfiguration;
++import android.os.Handler;
++import android.view.Surface;
++import java.util.List;
++
++/** Callback-driving fakes; close acknowledgment is deliberately separate from close(). */
++public final class OwnershipCameraFakes {
++    public static final class Device extends CameraDevice {
++        public int closeCalls;
++        public boolean failClose;
++        @Override public void close() {
++            closeCalls++;
++            if (failClose) throw new IllegalStateException("injected native close failure");
++        }
++        @Override public String getId() { return "owned-test-camera"; }
++        @Override public CaptureRequest.Builder createCaptureRequest(int template) { throw new UnsupportedOperationException(); }
++        @Override public CaptureRequest.Builder createReprocessCaptureRequest(TotalCaptureResult result) { throw new UnsupportedOperationException(); }
++        @Override public void createCaptureSession(List<Surface> outputs, CameraCaptureSession.StateCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public void createCaptureSessionByOutputConfigurations(List<OutputConfiguration> outputs, CameraCaptureSession.StateCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public void createConstrainedHighSpeedCaptureSession(List<Surface> outputs, CameraCaptureSession.StateCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public void createReprocessableCaptureSession(InputConfiguration input, List<Surface> outputs, CameraCaptureSession.StateCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public void createReprocessableCaptureSessionByConfigurations(InputConfiguration input, List<OutputConfiguration> outputs, CameraCaptureSession.StateCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++    }
++
++    public static final class Session extends CameraCaptureSession {
++        public int closeCalls;
++        private final Device device;
++        public Session(Device device) { this.device = device; }
++        @Override public void close() { closeCalls++; }
++        @Override public CameraDevice getDevice() { return device; }
++        @Override public Surface getInputSurface() { return null; }
++        @Override public boolean isReprocessable() { return false; }
++        @Override public void abortCaptures() { }
++        @Override public void stopRepeating() { }
++        @Override public void prepare(Surface surface) { }
++        @Override public void finalizeOutputConfigurations(List<OutputConfiguration> outputs) { }
++        @Override public int capture(CaptureRequest request, CaptureCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public int captureBurst(List<CaptureRequest> requests, CaptureCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public int setRepeatingBurst(List<CaptureRequest> requests, CaptureCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++        @Override public int setRepeatingRequest(CaptureRequest request, CaptureCallback callback, Handler handler) { throw new UnsupportedOperationException(); }
++    }
++}
+diff --git a/app/src/test/java/com/example/CameraOwnershipTest.kt b/app/src/test/java/com/example/CameraOwnershipTest.kt
+new file mode 100644
+index 0000000..5a14f02
+--- /dev/null
++++ b/app/src/test/java/com/example/CameraOwnershipTest.kt
+@@ -0,0 +1,196 @@
++package com.example
++
++import android.content.Context
++import android.hardware.camera2.CameraCaptureSession
++import android.hardware.camera2.CameraDevice
++import android.hardware.camera2.OwnershipCameraFakes
++import androidx.test.core.app.ApplicationProvider
++import com.example.recorder.CallbackResourceOwner
++import com.example.recorder.VideoChunkRecorder
++import com.example.recorder.awaitCameraDevice
++import com.example.recorder.awaitCameraSession
++import kotlinx.coroutines.*
++import kotlinx.coroutines.test.*
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35], application = android.app.Application::class)
++@OptIn(ExperimentalCoroutinesApi::class)
++class CameraOwnershipTest {
++    @Test fun cancellationAfterOnOpenedClosesUndeliveredCameraAndWaitsForAcknowledgment() = runTest {
++        val device = OwnershipCameraFakes.Device()
++        val owner = CallbackResourceOwner<CameraDevice>({ it.close() }, { throw it })
++        lateinit var callback: CameraDevice.StateCallback
++        var delivered = false
++        val opening = backgroundScope.launch(StandardTestDispatcher(testScheduler)) {
++            awaitCameraDevice(owner, { throw it }) { callback = it }
++            delivered = true
++        }
++        runCurrent()
++        callback.onOpened(device) // Delivery is queued, but the caller has not resumed.
++        opening.cancel()
++        runCurrent()
++        assertFalse(delivered)
++        assertEquals(1, device.closeCalls)
++        assertFalse(owner.isReleased)
++        callback.onClosed(device)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun cancellationBeforeOpenCallbackRetainsPendingRequestAndClosesLateDevice() = runTest {
++        val device = OwnershipCameraFakes.Device()
++        val owner = CallbackResourceOwner<CameraDevice>({ it.close() }, { throw it })
++        lateinit var callback: CameraDevice.StateCallback
++        val opening = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
++            awaitCameraDevice(owner, { throw it }) { callback = it }
++        }
++        opening.cancelAndJoin()
++        assertFalse(owner.isReleased)
++        callback.onOpened(device)
++        assertEquals(1, device.closeCalls)
++        assertFalse(owner.isReleased)
++        callback.onClosed(device)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun cancellationAfterOnConfiguredClosesUndeliveredSession() = runTest {
++        val session = OwnershipCameraFakes.Session(OwnershipCameraFakes.Device())
++        val owner = CallbackResourceOwner<CameraCaptureSession>({ it.close() }, { throw it })
++        lateinit var callback: CameraCaptureSession.StateCallback
++        var delivered = false
++        val configuring = backgroundScope.launch(StandardTestDispatcher(testScheduler)) {
++            awaitCameraSession(owner) { callback = it }
++            delivered = true
++        }
++        runCurrent()
++        callback.onConfigured(session)
++        configuring.cancel()
++        runCurrent()
++        assertFalse(delivered)
++        assertEquals(1, session.closeCalls)
++        assertFalse(owner.isReleased)
++        callback.onClosed(session)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun cancellationBeforeConfigurationCallbackClosesLateSession() = runTest {
++        val session = OwnershipCameraFakes.Session(OwnershipCameraFakes.Device())
++        val owner = CallbackResourceOwner<CameraCaptureSession>({ it.close() }, { throw it })
++        lateinit var callback: CameraCaptureSession.StateCallback
++        val configuring = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
++            awaitCameraSession(owner) { callback = it }
++        }
++        configuring.cancelAndJoin()
++        assertFalse(owner.isReleased)
++        callback.onConfigured(session)
++        assertEquals(1, session.closeCalls)
++        assertFalse(owner.isReleased)
++        callback.onClosed(session)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun configurationFailureIsAlreadyClosedAndDoesNotRequireAnotherCallback() = runTest {
++        val session = OwnershipCameraFakes.Session(OwnershipCameraFakes.Device())
++        val owner = CallbackResourceOwner<CameraCaptureSession>({ it.close() }, { throw it })
++        lateinit var callback: CameraCaptureSession.StateCallback
++        val configuring = async(UnconfinedTestDispatcher(testScheduler)) {
++            runCatching { awaitCameraSession(owner) { callback = it } }
++        }
++        callback.onConfigureFailed(session)
++        assertTrue(configuring.await().exceptionOrNull() is IllegalStateException)
++        assertTrue(owner.isReleased)
++        assertEquals(0, session.closeCalls)
++    }
++
++    @Test fun rejectedOpenRequestReleasesOwnershipWithoutWaitingForAnImpossibleCallback() = runTest {
++        val owner = CallbackResourceOwner<CameraDevice>({ it.close() }, { throw it })
++        val error = IllegalStateException("open request rejected")
++        val result = runCatching { awaitCameraDevice(owner, { throw it }) { throw error } }.exceptionOrNull()
++        // Coroutine stack-trace recovery may copy an exception crossing the suspension.
++        assertTrue(result is IllegalStateException)
++        assertEquals(error.message, result?.message)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun closeFailureRetainsOwnershipUntilActualClosedCallback() = runTest {
++        val device = OwnershipCameraFakes.Device().apply { failClose = true }
++        val errors = mutableListOf<Exception>()
++        val owner = CallbackResourceOwner<CameraDevice>({ it.close() }, { errors += it })
++        lateinit var callback: CameraDevice.StateCallback
++        val opening = async(UnconfinedTestDispatcher(testScheduler)) { awaitCameraDevice(owner, { errors += it }) { callback = it } }
++        callback.onOpened(device)
++        assertSame(device, opening.await())
++        owner.requestClose()
++        assertEquals(1, errors.size)
++        assertFalse(owner.isReleased)
++        callback.onClosed(device)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun openErrorOwnsAndClosesDeviceUntilClosedCallback() = runTest {
++        val device = OwnershipCameraFakes.Device()
++        val errors = mutableListOf<Exception>()
++        val owner = CallbackResourceOwner<CameraDevice>({ it.close() }, { errors += it })
++        lateinit var callback: CameraDevice.StateCallback
++        val opening = async(UnconfinedTestDispatcher(testScheduler)) {
++            runCatching { awaitCameraDevice(owner, { errors += it }) { callback = it } }
++        }
++        callback.onError(device, CameraDevice.StateCallback.ERROR_CAMERA_DEVICE)
++        assertTrue(opening.await().exceptionOrNull() is IllegalStateException)
++        assertEquals(1, errors.size)
++        assertEquals(1, device.closeCalls)
++        assertFalse(owner.isReleased)
++        callback.onClosed(device)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun disconnectAfterOpenClosesDeviceAndReportsFailure() = runTest {
++        val device = OwnershipCameraFakes.Device()
++        val errors = mutableListOf<Exception>()
++        val owner = CallbackResourceOwner<CameraDevice>({ it.close() }, { errors += it })
++        lateinit var callback: CameraDevice.StateCallback
++        val opening = async(UnconfinedTestDispatcher(testScheduler)) {
++            awaitCameraDevice(owner, { errors += it }) { callback = it }
++        }
++        callback.onOpened(device)
++        assertSame(device, opening.await())
++        callback.onDisconnected(device)
++        assertEquals(1, errors.size)
++        assertEquals(1, device.closeCalls)
++        assertFalse(owner.isReleased)
++        callback.onClosed(device)
++        assertTrue(owner.isReleased)
++    }
++
++    @Test fun closeAcknowledgmentGatesDependencyCleanupAndRecorderTermination() = runTest {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val recorder = VideoChunkRecorder(context, { _, _, _ -> }, {}, {})
++        val ownerField = VideoChunkRecorder::class.java.getDeclaredField("cameraOwnership").apply { isAccessible = true }
++        @Suppress("UNCHECKED_CAST") val owner = ownerField.get(recorder) as CallbackResourceOwner<CameraDevice>
++        val device = OwnershipCameraFakes.Device()
++        lateinit var callback: CameraDevice.StateCallback
++        val opening = async(UnconfinedTestDispatcher(testScheduler)) { awaitCameraDevice(owner, {}) { callback = it } }
++        callback.onOpened(device)
++        opening.await()
++        val jobField = VideoChunkRecorder::class.java.getDeclaredField("job").apply { isAccessible = true }
++        jobField.set(recorder, Job().apply { complete() })
++        var dependenciesReleased = false
++        val cleanup = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
++            owner.awaitReleased()
++            dependenciesReleased = true
++        }
++        owner.requestClose()
++        assertFalse(recorder.isTerminated)
++        assertFalse(dependenciesReleased)
++        assertTrue(runCatching { recorder.stop() }.exceptionOrNull()?.message!!.contains("unresolved"))
++        assertTrue(runCatching { recorder.start("blocked-restart", backgroundScope) }.isFailure)
++        callback.onClosed(device)
++        cleanup.join()
++        assertTrue(dependenciesReleased)
++        assertTrue(recorder.isTerminated)
++    }
++}
+diff --git a/app/src/test/java/com/example/EvidenceIntegrityTest.kt b/app/src/test/java/com/example/EvidenceIntegrityTest.kt
+index 21ae165..7fbfc03 100644
+--- a/app/src/test/java/com/example/EvidenceIntegrityTest.kt
++++ b/app/src/test/java/com/example/EvidenceIntegrityTest.kt
+@@ -16,7 +16,7 @@ import java.io.File
+ import java.util.UUID
+ 
+ @RunWith(RobolectricTestRunner::class)
+-@Config(sdk = [35])
++@Config(sdk = [35], application = android.app.Application::class)
+ class EvidenceIntegrityTest {
+     private lateinit var db: EvidenceDatabase
+     private lateinit var incident: Incident
+diff --git a/app/src/test/java/com/example/EvidenceMigrationTest.kt b/app/src/test/java/com/example/EvidenceMigrationTest.kt
+index e7aadef..14e516b 100644
+--- a/app/src/test/java/com/example/EvidenceMigrationTest.kt
++++ b/app/src/test/java/com/example/EvidenceMigrationTest.kt
+@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
+ import java.util.UUID
+ 
+ @RunWith(RobolectricTestRunner::class)
+-@Config(sdk = [35])
++@Config(sdk = [35], application = android.app.Application::class)
+ class EvidenceMigrationTest {
+     @Test fun upgradePreservesExistingIncidentAndLedger() = runBlocking {
+         val context = ApplicationProvider.getApplicationContext<Context>()
+diff --git a/app/src/test/java/com/example/ExampleRobolectricTest.kt b/app/src/test/java/com/example/ExampleRobolectricTest.kt
+index f1b8c67..1749140 100644
+--- a/app/src/test/java/com/example/ExampleRobolectricTest.kt
++++ b/app/src/test/java/com/example/ExampleRobolectricTest.kt
+@@ -9,7 +9,7 @@ import org.robolectric.RobolectricTestRunner
+ import org.robolectric.annotation.Config
+ 
+ @RunWith(RobolectricTestRunner::class)
+-@Config(sdk = [36])
++@Config(sdk = [36], application = android.app.Application::class)
+ class ExampleRobolectricTest {
+ 
+   @Test
+diff --git a/app/src/test/java/com/example/RecordingFinalizationTest.kt b/app/src/test/java/com/example/RecordingFinalizationTest.kt
+index b5ae968..3af6600 100644
+--- a/app/src/test/java/com/example/RecordingFinalizationTest.kt
++++ b/app/src/test/java/com/example/RecordingFinalizationTest.kt
+@@ -20,7 +20,7 @@ import java.io.File
+ import java.util.UUID
+ 
+ @RunWith(RobolectricTestRunner::class)
+-@Config(sdk = [35])
++@Config(sdk = [35], application = android.app.Application::class)
+ class RecordingFinalizationTest {
+     private lateinit var db: EvidenceDatabase
+     private lateinit var engine: ForensicRecorderEngine
+diff --git a/app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt b/app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt
+new file mode 100644
+index 0000000..3cb4538
+--- /dev/null
++++ b/app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt
+@@ -0,0 +1,323 @@
++package com.example
++
++import android.content.Context
++import androidx.room.Room
++import androidx.test.core.app.ApplicationProvider
++import com.example.crypto.IntegrityResult
++import com.example.crypto.LedgerVerifier
++import com.example.data.local.EvidenceDao
++import com.example.data.local.EvidenceDatabase
++import com.example.data.model.EvidenceChunk
++import com.example.data.model.Incident
++import com.example.data.model.TranscriptionAttempt
++import com.example.recorder.*
++import com.example.telemetry.TelemetryManager
++import kotlinx.coroutines.*
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.first
++import kotlinx.coroutines.test.*
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.io.File
++import java.util.UUID
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35], application = android.app.Application::class)
++class RecordingOwnershipRegressionTest {
++    private class Voice : VoiceTranscriber {
++        override val isTranscribing = MutableStateFlow(false)
++        override val interimCaption = MutableStateFlow("")
++        override val recentTranscripts = MutableStateFlow<List<LiveTranscriptLine>>(emptyList())
++        val submitted = mutableListOf<String>()
++        var fail = false
++        var gate: CompletableDeferred<Unit>? = null
++        val entered = CompletableDeferred<Unit>()
++        override fun clearTranscripts() {}
++        override fun startTranscribing(startTimeMs: Long) { isTranscribing.value = true; if (fail) error("Injected speech failure") }
++        override fun stopTranscribing() { isTranscribing.value = false }
++        override suspend fun submitSavedMedia(file: File) { entered.complete(Unit); gate?.await(); submitted.add(file.name) }
++    }
++    private class Fixture(val deadlineMs: Long = 100) {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val db = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
++        val dao = db.evidenceDao()
++        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
++        val dir = File(context.cacheDir, "ownership-${UUID.randomUUID()}").apply { mkdirs() }
++        val voice = Voice()
++        var evidenceChanged: (String) -> Unit = {}
++        var recoveryFinished: (String, String, RecordingStatus) -> Unit = { _, _, _ -> }
++        lateinit var emit: suspend () -> Unit
++        val started = CompletableDeferred<Unit>()
++        var captureStarts = 0
++        var stopGate: CompletableDeferred<Unit>? = null
++        @Volatile var terminated = true
++        val factory: AudioCaptureFactory = { callback, _ -> object : AudioCapture {
++            override val isTerminated get() = terminated
++            override fun start(incidentId: String, scope: CoroutineScope) {
++                captureStarts++
++                var index = 0
++                emit = { callback(File(dir, "segment-${index}.wav").apply { writeBytes(ByteArray(128) { it.toByte() }) }, 100, index++) }
++                started.complete(Unit)
++            }
++            override suspend fun stop() { stopGate?.await(); if (captureStarts > 0) emit(); terminated = true }
++        } }
++        val engine = ForensicRecorderEngine(context, TelemetryManager(context), db, scope, Dispatchers.Unconfined,
++            protectMedia = {}, onEvidenceChanged = { evidenceChanged(it) }, onRecoveryFinalized = { id, requestId, finished -> recoveryFinished(id, requestId, finished) }, voiceFactory = { voice }, audioFactory = factory, videoFactory = factory,
++            transcriptDrainTimeoutMs = deadlineMs, captureShutdownTimeoutMs = deadlineMs, finalizationWaitTimeoutMs = deadlineMs)
++        fun replaceDao(value: EvidenceDao) { ForensicRecorderEngine::class.java.getDeclaredField("dao").apply { isAccessible = true }.set(engine, value) }
++        suspend fun start(mode: String = "AUDIO") { engine.startRecording(mode); withTimeout(5000) { started.await() } }
++        fun close() { stopGate?.complete(Unit); voice.gate?.complete(Unit); scope.cancel(); db.close(); dir.deleteRecursively() }
++    }
++    private suspend fun waitUntil(test: () -> Boolean) { withTimeout(5000) { while (!test()) delay(5) } }
++
++    private fun finalSegmentRace(mode: String) = runBlocking {
++        val f = Fixture(5000)
++        val readEmpty = CompletableDeferred<Unit>(); val deliverEmpty = CompletableDeferred<Unit>()
++        f.replaceDao(object : EvidenceDao by f.dao {
++            override suspend fun getChunk(id: String, index: Int): EvidenceChunk? {
++                val row = f.dao.getChunk(id, index)
++                if (index == 0 && row == null && !readEmpty.isCompleted) { readEmpty.complete(Unit); deliverEmpty.await() }
++                return row
++            }
++        })
++        try {
++            f.start(mode); readEmpty.await()
++            val stop = f.engine.stopAndSeal()
++            waitUntil {
++                val session = ForensicRecorderEngine::class.java.getDeclaredField("session").apply { isAccessible = true }.get(f.engine)
++                session != null && session.javaClass.getDeclaredField("inputClosed").apply { isAccessible = true }.getBoolean(session)
++            }
++            // Keep the first empty SELECT's delivery paused across durable input closure.
++            deliverEmpty.complete(Unit)
++            withTimeout(5000) { stop.join() }
++            val id = f.engine.status.value.incidentId
++            val attempt = f.dao.getLatestTranscriptionAttempt(id)!!
++            assertTrue(f.engine.status.value.errorMessage, f.engine.status.value.isSealed)
++            assertEquals(1, attempt.processedChunks); assertEquals(1, f.voice.submitted.size)
++            assertEquals("COMPLETE", attempt.state)
++            assertTrue(LedgerVerifier(f.dao).verifyIncident(f.dao.getBlockForIncident(id)!!) is IntegrityResult.Valid)
++        } finally { deliverEmpty.complete(Unit); f.close() }
++    }
++    @Test fun audioFinalSegmentIsProcessedAcrossEmptyQueryAndInputCloseRace() = finalSegmentRace("AUDIO")
++    @Test fun videoFinalSegmentIsProcessedAcrossEmptyQueryAndInputCloseRace() = finalSegmentRace("VIDEO")
++
++    @Test fun sealIndependentlyRejectsAnAttemptWithMissingProcessedCoverage() = runBlocking {
++        val f = Fixture()
++        f.replaceDao(object : EvidenceDao by f.dao {
++            override suspend fun getTranscriptionAttempt(id: String): TranscriptionAttempt? {
++                val row = f.dao.getTranscriptionAttempt(id)
++                return if (row?.state == "COMPLETE") row.copy(processedChunks = 0) else row
++            }
++        })
++        try {
++            f.start(); withTimeout(5000) { f.engine.stopAndSeal().join() }
++            val id = f.engine.status.value.incidentId
++            assertFalse(f.engine.status.value.isSealed)
++            assertTrue(f.engine.status.value.errorMessage!!.contains("coverage"))
++            assertEquals(1, f.dao.getChunksForIncident(id).size)
++            assertNull(f.dao.getBlockForIncident(id))
++        } finally { f.close() }
++    }
++
++    @Test fun captureDeadlineReportsUnresolvedAndRetainsLateFinalFileBeforeAllowingRestart() = runBlocking {
++        val f = Fixture(); f.stopGate = CompletableDeferred(); f.terminated = false
++        try {
++            f.start(); val firstId = f.engine.status.value.incidentId
++            withTimeout(5000) { f.engine.stopAndSeal().join() }
++            assertTrue(f.engine.status.value.shutdownUnresolved)
++            f.engine.startRecording("VIDEO"); assertEquals(firstId, f.engine.status.value.incidentId)
++            f.stopGate!!.complete(Unit)
++            withTimeout(5000) { f.engine.status.first { !it.isFinalizing } }
++            assertEquals(1, f.dao.getChunksForIncident(firstId).size)
++            assertFalse(f.engine.status.value.isSealed); assertFalse(f.engine.status.value.shutdownUnresolved)
++            f.engine.startRecording("VIDEO"); assertNotEquals(firstId, f.engine.status.value.incidentId)
++            withTimeout(5000) { f.engine.stopAndSeal().join() }
++        } finally { f.close() }
++    }
++
++    @Test fun delayedPendingJournalReportsOwnershipAndEventuallyFinishesWithoutSealing() = runBlocking {
++        val f = Fixture(); f.voice.gate = CompletableDeferred()
++        val journalEntered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
++        f.replaceDao(object : EvidenceDao by f.dao {
++            override suspend fun updateTranscriptionAttempt(attempt: TranscriptionAttempt) {
++                if (attempt.state == "PENDING" && attempt.error.isNotEmpty()) { journalEntered.complete(Unit); release.await() }
++                f.dao.updateTranscriptionAttempt(attempt)
++            }
++        })
++        try {
++            f.start(); f.emit(); f.voice.entered.await()
++            val id = f.engine.status.value.incidentId
++            val stop = f.engine.stopAndSeal(); withTimeout(5000) { journalEntered.await(); stop.join() }
++            assertTrue(f.engine.status.value.shutdownUnresolved); assertTrue(f.engine.status.value.isFinalizing)
++            f.engine.startRecording("VIDEO"); assertEquals(id, f.engine.status.value.incidentId)
++            release.complete(Unit)
++            withTimeout(5000) { f.engine.status.first { !it.isFinalizing } }
++            assertFalse(f.engine.status.value.shutdownUnresolved); assertFalse(f.engine.status.value.isSealed)
++            assertEquals("PENDING", f.dao.getLatestTranscriptionAttempt(id)!!.state)
++            assertEquals(2, f.dao.getChunksForIncident(id).size)
++        } finally { release.complete(Unit); f.close() }
++    }
++
++    @Test fun timedOutInitializationCannotStartCaptureLater() = runBlocking {
++        val f = Fixture(); val entered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
++        f.replaceDao(object : EvidenceDao by f.dao {
++            override suspend fun insertIncident(incident: Incident) { entered.complete(Unit); release.await(); f.dao.insertIncident(incident) }
++        })
++        try {
++            f.engine.startRecording(); entered.await()
++            withTimeout(5000) { f.engine.stopAndSeal().join() }
++            assertTrue(f.engine.status.value.shutdownUnresolved); assertEquals(0, f.captureStarts)
++            release.complete(Unit)
++            withTimeout(5000) { f.engine.status.first { !it.isFinalizing } }
++            assertEquals(0, f.captureStarts); assertFalse(f.engine.status.value.isSealed)
++        } finally { release.complete(Unit); f.close() }
++    }
++
++    @Test fun platformTimeoutPreservesSavedMediaAndReportsItsReason() = runBlocking {
++        val f = Fixture()
++        try {
++            f.voice.fail = true; f.start(); withTimeout(5000) { f.engine.stopAndSeal().join() }
++            val id = f.engine.status.value.incidentId
++            val original = f.dao.getIncidentById(id)!!; val chunks = f.dao.getChunksForIncident(id)
++            f.voice.fail = false; f.voice.gate = CompletableDeferred()
++            val retry = f.engine.recoverAndSeal(id)
++            withTimeout(5000) { f.engine.status.first { it.isRecovering && it.transcriptionState == "PROCESSING" } }
++            f.engine.stopRecoveryForServiceTimeout()
++            assertEquals("PENDING", f.engine.status.value.transcriptionState)
++            assertTrue(f.engine.status.value.errorMessage!!.contains("Android"))
++            withTimeout(5000) { retry.join() }
++            assertEquals(original, f.dao.getIncidentById(id)); assertEquals(chunks, f.dao.getChunksForIncident(id))
++            assertFalse(f.engine.status.value.isSealed)
++            assertTrue(f.dao.getLatestTranscriptionAttempt(id)!!.error.contains("Android"))
++        } finally { f.close() }
++    }
++
++    @Test fun pauseWhileCompletionWriteIsSuspendedKeepsThePreviousScript() = runBlocking {
++        val f = Fixture(5000)
++        val completeEntered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
++        try {
++            f.voice.fail = true; f.start(); f.engine.stopAndSeal().join()
++            val id = f.engine.status.value.incidentId
++            val previous = f.dao.getIncidentById(id)!!
++            f.voice.fail = false
++            f.replaceDao(object : EvidenceDao by f.dao {
++                override suspend fun updateTranscriptionAttempt(attempt: TranscriptionAttempt) {
++                    if (attempt.state == "COMPLETE") { completeEntered.complete(Unit); release.await() }
++                    f.dao.updateTranscriptionAttempt(attempt)
++                }
++            })
++            val retry = f.engine.recoverAndSeal(id)
++            withTimeout(5000) { completeEntered.await() }
++            assertTrue(f.engine.pauseRecovery("Paused before commit"))
++            release.complete(Unit); withTimeout(5000) { retry.join() }
++            assertEquals(previous, f.dao.getIncidentById(id))
++            assertEquals("PENDING", f.dao.getLatestTranscriptionAttempt(id)!!.state)
++            assertNull(f.dao.getBlockForIncident(id))
++        } finally { release.complete(Unit); f.close() }
++    }
++
++    @Test fun admittedSealCannotBeFalselyPausedAndDelayedCommitKeepsOwnership() = runBlocking {
++        val f = Fixture()
++        val commitEntered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
++        try {
++            f.voice.fail = true; f.start(); f.engine.stopAndSeal().join()
++            val id = f.engine.status.value.incidentId
++            f.voice.fail = false
++            f.replaceDao(object : EvidenceDao by f.dao {
++                override suspend fun updateIncident(incident: Incident) {
++                    if (incident.isSealed) { commitEntered.complete(Unit); release.await() }
++                    f.dao.updateIncident(incident)
++                }
++            })
++            val retry = f.engine.recoverAndSeal(id)
++            withTimeout(5000) { commitEntered.await() }
++            assertFalse("An admitted immutable transaction must finish or roll back", f.engine.pauseRecovery())
++            withTimeout(5000) { retry.join() }
++            assertTrue(f.engine.status.value.shutdownUnresolved)
++            f.engine.startRecording(); assertEquals(id, f.engine.status.value.incidentId)
++            release.complete(Unit)
++            withTimeout(5000) { f.engine.status.first { !it.isFinalizing } }
++            assertTrue(f.engine.status.value.isSealed)
++            assertTrue(LedgerVerifier(f.dao).verifyIncident(f.dao.getBlockForIncident(id)!!) is IntegrityResult.Valid)
++        } finally { release.complete(Unit); f.close() }
++    }
++
++    @OptIn(ExperimentalCoroutinesApi::class)
++    @Test fun cancelledAudioLaunchReleasesTheMicrophoneWithoutEnteringTheCaptureBody() = runTest {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val captureScope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
++        val audio = AudioChunkRecorder(context, onChunkReady = { _, _, _ -> }, onAudioLevel = { _, _ -> },
++            captureDispatcher = StandardTestDispatcher(testScheduler))
++        audio.start("cancelled-launch", captureScope)
++        assertFalse(audio.isTerminated)
++        captureScope.cancel(); runCurrent()
++        assertTrue(audio.isTerminated)
++        assertNull(AudioChunkRecorder::class.java.getDeclaredField("audioRecord").apply { isAccessible = true }.get(audio))
++    }
++
++    @Test fun finalFailureReceiptRetainsItsSessionUntilTheAppReadsTheResult() = runBlocking {
++        val f = Fixture(5000)
++        val entered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
++        try {
++            f.voice.fail = true; f.start()
++            val id = f.engine.status.value.incidentId
++            f.evidenceChanged = { changedId ->
++                if (changedId == id && !f.engine.status.value.isRecording && !f.engine.status.value.isFinalizing) {
++                    entered.complete(Unit)
++                    runBlocking { release.await() }
++                    assertEquals("App-owned result receipt must still read the original session", id, f.engine.status.value.incidentId)
++                }
++            }
++            val stop = f.engine.stopAndSeal(); withTimeout(5000) { entered.await() }
++            val nextStart = async(Dispatchers.Default) { f.engine.startRecording("VIDEO") }
++            delay(50)
++            assertFalse("New admission must wait until the previous final receipt was delivered", nextStart.isCompleted)
++            release.complete(Unit)
++            withTimeout(5000) { stop.join(); nextStart.await() }
++            assertNotEquals(id, f.engine.status.value.incidentId)
++            f.evidenceChanged = {}
++            withTimeout(5000) { f.engine.stopAndSeal().join() }
++        } finally { release.complete(Unit); f.close() }
++    }
++
++    @OptIn(ExperimentalCoroutinesApi::class)
++    @Test fun audioStopReturnsDeadlineFailureAndRetainsItsUnfinishedWriter() = runTest {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val release = CompletableDeferred<Unit>()
++        val unfinished = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { withContext(NonCancellable) { release.await() } }
++        val audio = AudioChunkRecorder(context, onChunkReady = { _, _, _ -> }, onAudioLevel = { _, _ -> }, shutdownTimeoutMs = 100)
++        val field = AudioChunkRecorder::class.java.getDeclaredField("recordingJob").apply { isAccessible = true }
++        field.set(audio, unfinished)
++        try {
++            try { audio.stop(); fail("Expected unresolved shutdown") } catch (e: IllegalStateException) { assertTrue(e.message!!.contains("unresolved")) }
++            assertEquals(100L, testScheduler.currentTime)
++            assertSame(unfinished, field.get(audio)); assertFalse(audio.isTerminated)
++            release.complete(Unit); unfinished.join(); assertTrue(audio.isTerminated)
++        } finally { release.complete(Unit); unfinished.cancel() }
++    }
++
++    @Test fun recoveryFinalEventRetainsRequestAndResultWhenItsCallbackStartsNewCapture() = runBlocking {
++        val f = Fixture(5000)
++        val event = CompletableDeferred<Triple<String, String, RecordingStatus>>()
++        try {
++            f.voice.fail = true; f.start(); f.engine.stopAndSeal().join()
++            val id = f.engine.status.value.incidentId
++            f.voice.fail = false
++            f.recoveryFinished = { eventId, requestId, finished ->
++                f.engine.startRecording("VIDEO")
++                assertNotEquals(eventId, f.engine.status.value.incidentId)
++                event.complete(Triple(eventId, requestId, finished))
++            }
++            withTimeout(5000) { f.engine.recoverAndSeal(id, requestId = "original-retry").join() }
++            val (eventId, requestId, finished) = event.await()
++            assertEquals(id, eventId); assertEquals("original-retry", requestId)
++            assertEquals(id, finished.incidentId); assertTrue(finished.isSealed)
++            assertFalse(finished.isRecording); assertFalse(finished.isFinalizing)
++            f.recoveryFinished = { _, _, _ -> }
++            withTimeout(5000) { f.engine.stopAndSeal().join() }
++        } finally { f.close() }
++    }
++}
+diff --git a/app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt b/app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt
+new file mode 100644
+index 0000000..d286f3f
+--- /dev/null
++++ b/app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt
+@@ -0,0 +1,338 @@
++package com.example
++
++import android.app.Application
++import android.app.Notification
++import android.content.Context
++import android.content.Intent
++import android.content.pm.ServiceInfo
++import android.os.Looper
++import androidx.test.core.app.ApplicationProvider
++import com.example.recorder.RecordingStatus
++import com.example.service.ForensicRecorderService
++import com.example.service.RecorderServiceOperations
++import com.example.service.RecoveryRequestState
++import com.example.service.RecoveryRequests
++import kotlinx.coroutines.flow.MutableStateFlow
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.android.controller.ServiceController
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35], application = Application::class)
++class RecoveryServiceLifecycleTest {
++    private lateinit var context: Context
++    private lateinit var requests: RecoveryRequests
++    private lateinit var operations: FakeServiceOperations
++    private lateinit var controller: ServiceController<TestRecorderService>
++    private lateinit var service: TestRecorderService
++
++    @Before fun setup() {
++        context = ApplicationProvider.getApplicationContext()
++        context.getSharedPreferences("eviddex_recovery_requests", Context.MODE_PRIVATE).edit().clear().commit()
++        requests = RecoveryRequests.reopenForTests(context)
++        operations = FakeServiceOperations()
++        controller = Robolectric.buildService(TestRecorderService::class.java)
++        service = controller.get()
++        service.fakeOperations = operations
++        service.fakeRequests = requests
++        controller.create()
++    }
++
++    @After fun cleanup() { controller.destroy() }
++
++    private fun recover(id: String = "saved-record", requestId: String = requests.request(id)): String {
++        service.onStartCommand(Intent(context, ForensicRecorderService::class.java).apply {
++            action = ForensicRecorderService.ACTION_RECOVER
++            putExtra("incidentId", id)
++            putExtra(ForensicRecorderService.EXTRA_RECOVERY_REQUEST_ID, requestId)
++        }, 0, 1)
++        return requestId
++    }
++
++    @Test fun busyOtherRecordRejectsRetryWithDurableReasonWithoutStoppingCapture() {
++        operations.status.value = RecordingStatus(isRecording = true, incidentId = "active-record")
++        recover()
++        assertEquals(RecoveryRequestState.REJECTED, requests.statuses.value["saved-record"]!!.state)
++        assertTrue(requests.statuses.value["saved-record"]!!.message.contains("Finish the current"))
++        assertEquals(0, operations.recoveryCalls)
++        assertEquals(0, operations.stopCalls)
++        assertTrue(service.foregroundTypes.isEmpty())
++        assertTrue(shadowOf(service).isStoppedBySelf)
++        val restored = RecoveryRequests.reopenForTests(context).statuses.value["saved-record"]!!
++        assertEquals(RecoveryRequestState.REJECTED, restored.state)
++    }
++
++    @Test fun failedForegroundAdmissionNeverStartsTranscriptionAndPublishesReason() {
++        service.foregroundError = SecurityException("dataSync foreground execution refused")
++        recover()
++        val receipt = requests.statuses.value["saved-record"]!!
++        assertEquals(RecoveryRequestState.FAILED, receipt.state)
++        assertTrue(receipt.message.contains("dataSync foreground execution refused"))
++        assertEquals(0, operations.recoveryCalls)
++        assertTrue(shadowOf(service).isStoppedBySelf)
++    }
++
++    @Test fun engineAdmissionErrorPublishesReasonAndStopsUnusedForegroundService() {
++        operations.recoveryError = IllegalStateException("Finish the current recording first")
++        recover()
++        assertEquals(RecoveryRequestState.FAILED, requests.statuses.value["saved-record"]!!.state)
++        assertTrue(requests.statuses.value["saved-record"]!!.message.contains("Finish the current recording first"))
++        assertTrue(shadowOf(service).isStoppedBySelf)
++        assertTrue(shadowOf(service).isForegroundStopped)
++    }
++
++    @Test fun duplicateAcceptedRecoveryKeepsForegroundTypeAndDoesNotRestart() {
++        val request = recover()
++        recover(requestId = request)
++        assertEquals(1, operations.recoveryCalls)
++        assertEquals(listOf(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC), service.foregroundTypes)
++        assertEquals(RecoveryRequestState.RUNNING, requests.statuses.value["saved-record"]!!.state)
++    }
++
++    @Test fun duplicateLegacyRecoveryWithoutRequestTokenKeepsOriginalRunningReceipt() {
++        val request = recover()
++        service.onStartCommand(Intent().apply {
++            action = ForensicRecorderService.ACTION_RECOVER
++            putExtra("incidentId", "saved-record")
++        }, 0, 2)
++        assertEquals(1, operations.recoveryCalls)
++        assertEquals(request, requests.statuses.value["saved-record"]!!.requestId)
++        assertEquals(RecoveryRequestState.RUNNING, requests.statuses.value["saved-record"]!!.state)
++    }
++
++    @Test fun originalRecoveryResultIsPublishedEvenWhenGlobalStatusChangesLater() {
++        recover()
++        operations.status.value = RecordingStatus(incidentId = "saved-record", isSealed = true)
++        operations.complete!!("saved-record")
++        assertEquals(RecoveryRequestState.SEALED, requests.statuses.value["saved-record"]!!.state)
++        assertTrue(shadowOf(service).isStoppedBySelf)
++        assertEquals(RecoveryRequestState.SEALED,
++            RecoveryRequests.reopenForTests(context).statuses.value["saved-record"]!!.state)
++    }
++
++    @Test fun failedRecoveryKeepsFailureVisibleAfterBackgroundServiceEnds() {
++        recover()
++        operations.status.value = RecordingStatus(incidentId = "saved-record", errorMessage = "Saved media changed")
++        operations.fail!!("Saved media changed; recovery blocked.")
++        val receipt = RecoveryRequests.reopenForTests(context).statuses.value["saved-record"]!!
++        assertEquals(RecoveryRequestState.FAILED, receipt.state)
++        assertEquals("Saved media changed; recovery blocked.", receipt.message)
++        assertTrue(shadowOf(service).isStoppedBySelf)
++    }
++
++    @Test fun platformTimeoutEndsForegroundImmediatelyWhileEngineRetainsCleanupOwnership() {
++        recover()
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        assertEquals(1, operations.timeouts)
++        assertTrue("The engine can remain busy while its journal drains", operations.status.value.isFinalizing)
++        assertTrue(operations.status.value.shutdownUnresolved)
++        assertEquals(RecoveryRequestState.PAUSED, requests.statuses.value["saved-record"]!!.state)
++        assertTrue(shadowOf(service).isStoppedBySelf)
++        assertNull(shadowOf(service).lastForegroundNotification)
++        // The original callback must not obscure the platform timeout explanation.
++        operations.fail!!("Speech processing paused")
++        assertTrue(requests.statuses.value["saved-record"]!!.message.contains("Android ended"))
++        service.onDestroy()
++        assertEquals(0, operations.stopCalls)
++        assertEquals(0, operations.pauseCalls)
++    }
++
++    @Test fun acceptedRequestAfterTimeoutResetsServiceOwnershipAndKeepsOldTimeoutReceipt() {
++        recover()
++        val oldFailure = operations.fail!!
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        operations.status.value = RecordingStatus(incidentId = "saved-record")
++        recover(id = "next-record")
++        oldFailure("Speech processing paused")
++        assertTrue(requests.statuses.value["saved-record"]!!.message.contains("Android ended"))
++        service.onDestroy()
++        assertEquals(1, operations.pauseCalls)
++        assertEquals(RecoveryRequestState.INTERRUPTED, requests.statuses.value["next-record"]!!.state)
++    }
++
++    @Test fun newRequestFailureAfterOldTimeoutIsPublished() {
++        recover()
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        operations.status.value = RecordingStatus(incidentId = "saved-record")
++        recover(id = "next-record")
++        operations.status.value = RecordingStatus(incidentId = "next-record", errorMessage = "Saved media changed")
++        operations.fail!!("Saved media changed; recovery blocked.")
++        assertEquals(RecoveryRequestState.FAILED, requests.statuses.value["next-record"]!!.state)
++    }
++
++    @Test fun timeoutAfterCommitAdmissionDoesNotFalselyClaimSpeechPaused() {
++        recover()
++        operations.timeoutAccepted = false
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        val receipt = requests.statuses.value["saved-record"]!!
++        assertEquals(RecoveryRequestState.INTERRUPTED, receipt.state)
++        assertTrue(receipt.message.contains("Final sealing is already finishing"))
++        assertTrue(shadowOf(service).isStoppedBySelf)
++        requests.recordSealed("saved-record")
++        assertEquals(RecoveryRequestState.SEALED, requests.statuses.value["saved-record"]!!.state)
++    }
++
++    @Test fun timeoutEngineFailureStillStopsForegroundAndServicePromptly() {
++        recover()
++        operations.timeoutError = IllegalStateException("Injected timeout failure")
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        assertEquals(RecoveryRequestState.INTERRUPTED, requests.statuses.value["saved-record"]!!.state)
++        assertTrue(requests.statuses.value["saved-record"]!!.message.contains("could not be confirmed"))
++        assertTrue(shadowOf(service).isStoppedBySelf)
++        assertTrue(shadowOf(service).isForegroundStopped)
++    }
++
++    @Test fun finalSealedStatusCorrectsEarlyUnresolvedFailureReceipt() {
++        recover()
++        operations.status.value = operations.status.value.copy(shutdownUnresolved = true)
++        operations.fail!!("Evidence storage still finalizing; wait for completion.")
++        assertEquals(RecoveryRequestState.FAILED, requests.statuses.value["saved-record"]!!.state)
++        operations.status.value = RecordingStatus(incidentId = "saved-record", isSealed = true)
++        shadowOf(Looper.getMainLooper()).idle()
++        assertEquals(RecoveryRequestState.SEALED, requests.statuses.value["saved-record"]!!.state)
++    }
++
++    @Test fun finalCommitFailureAfterTimeoutAndServiceDestructionReplacesPersistedFinishingReceipt() {
++        recover()
++        operations.timeoutAccepted = false
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        service.onDestroy()
++        requests.reconcileFinalStatus("saved-record", RecordingStatus(incidentId = "saved-record",
++            errorMessage = "Protected storage failed while committing the seal. Saved media is retained."))
++        val restored = RecoveryRequests.reopenForTests(context).statuses.value["saved-record"]!!
++        assertEquals(RecoveryRequestState.FAILED, restored.state)
++        assertEquals("Protected storage failed while committing the seal. Saved media is retained.", restored.message)
++    }
++
++    @Test fun finalStatusReconciliationPreservesActualPauseAndPriorAdmissionFailures() {
++        listOf(RecoveryRequestState.PAUSED, RecoveryRequestState.REJECTED, RecoveryRequestState.FAILED).forEach { state ->
++            val id = "saved-${state.name}"
++            val request = requests.request(id)
++            val message = "Preserve $state explanation"
++            requests.update(id, request, state, message)
++            requests.reconcileFinalStatus(id, RecordingStatus(incidentId = id, errorMessage = "Later generic pending status"))
++            assertEquals(state, requests.statuses.value[id]!!.state)
++            assertEquals(message, requests.statuses.value[id]!!.message)
++        }
++    }
++
++    @Test fun finalStatusReconciliationWaitsForMatchingIdleIncidentAndThenPublishesFailure() {
++        val request = requests.request("saved-record")
++        requests.update("saved-record", request, RecoveryRequestState.RUNNING, "Reprocessing saved speech…")
++        requests.reconcileFinalStatus("saved-record", RecordingStatus(incidentId = "different-record", isSealed = true))
++        requests.reconcileFinalStatus("saved-record", RecordingStatus(incidentId = "saved-record", isFinalizing = true,
++            errorMessage = "Storage unresolved"))
++        assertEquals(RecoveryRequestState.RUNNING, requests.statuses.value["saved-record"]!!.state)
++        requests.reconcileFinalStatus("saved-record", RecordingStatus(incidentId = "saved-record",
++            errorMessage = "Saved media changed; recovery blocked."))
++        assertEquals(RecoveryRequestState.FAILED, requests.statuses.value["saved-record"]!!.state)
++        assertEquals("Saved media changed; recovery blocked.", requests.statuses.value["saved-record"]!!.message)
++    }
++
++    @Test fun oldLateFinalizationCannotFailOrSealANewerRequestForTheSameRecord() {
++        val previous = requests.request("saved-record")
++        requests.update("saved-record", previous, RecoveryRequestState.INTERRUPTED,
++            "Final sealing is already finishing safely; wait for its result before retrying.")
++        val current = requests.request("saved-record")
++        requests.update("saved-record", current, RecoveryRequestState.RUNNING, "Reprocessing saved speech…")
++        requests.completeRequest("saved-record", previous,
++            RecordingStatus(incidentId = "saved-record", errorMessage = "Previous seal commit failed"))
++        requests.completeRequest("saved-record", previous,
++            RecordingStatus(incidentId = "saved-record", isSealed = true))
++        assertEquals(current, requests.statuses.value["saved-record"]!!.requestId)
++        assertEquals(RecoveryRequestState.RUNNING, requests.statuses.value["saved-record"]!!.state)
++        requests.completeRequest("saved-record", current,
++            RecordingStatus(incidentId = "saved-record", errorMessage = "Current retry failed"))
++        assertEquals(RecoveryRequestState.FAILED, requests.statuses.value["saved-record"]!!.state)
++        assertEquals("Current retry failed", requests.statuses.value["saved-record"]!!.message)
++    }
++
++    @Test fun timeoutForOtherForegroundTypeDoesNotStopCapture() {
++        operations.status.value = RecordingStatus(isRecording = true, incidentId = "active-record", mediaType = "VIDEO")
++        service.onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
++        assertEquals(0, operations.timeouts)
++        assertFalse(shadowOf(service).isStoppedBySelf)
++    }
++
++    @Test fun staleNotificationCannotStopADifferentCurrentRecording() {
++        operations.status.value = RecordingStatus(isRecording = true, incidentId = "new-record")
++        service.onStartCommand(Intent().apply {
++            action = ForensicRecorderService.ACTION_STOP
++            putExtra("incidentId", "old-record")
++        }, 0, 2)
++        assertEquals(0, operations.stopCalls)
++    }
++
++    @Test fun unexpectedServiceDestructionPausesRecoveryAndKeepsInterruptedReceipt() {
++        recover()
++        service.onDestroy()
++        assertEquals(1, operations.pauseCalls)
++        assertEquals(RecoveryRequestState.INTERRUPTED, requests.statuses.value["saved-record"]!!.state)
++        operations.fail!!("Background transcription service ended. Saved media is retained; retry from the Vault.")
++        assertEquals(RecoveryRequestState.INTERRUPTED, requests.statuses.value["saved-record"]!!.state)
++    }
++
++    @Test fun previousProcessActiveRequestBecomesInterruptedAndNewRequestIgnoresOldCallback() {
++        val old = requests.request("saved-record")
++        requests.update("saved-record", old, RecoveryRequestState.RUNNING, "Reprocessing saved speech…")
++        val restored = RecoveryRequests.reopenForTests(context)
++        assertEquals(RecoveryRequestState.INTERRUPTED, restored.statuses.value["saved-record"]!!.state)
++        val next = restored.request("saved-record")
++        restored.update("saved-record", old, RecoveryRequestState.FAILED, "Old failure")
++        assertEquals(next, restored.statuses.value["saved-record"]!!.requestId)
++        assertEquals(RecoveryRequestState.REQUESTED, restored.statuses.value["saved-record"]!!.state)
++    }
++}
++
++internal class TestRecorderService : ForensicRecorderService() {
++    lateinit var fakeOperations: FakeServiceOperations
++    lateinit var fakeRequests: RecoveryRequests
++    val foregroundTypes = mutableListOf<Int>()
++    var foregroundError: Exception? = null
++    override val recorderOperations get() = fakeOperations
++    override val recoveryRequests get() = fakeRequests
++    override fun enterForeground(notification: Notification, types: Int) {
++        foregroundError?.let { throw it }
++        foregroundTypes += types
++        super.enterForeground(notification, types)
++    }
++}
++
++internal class FakeServiceOperations : RecorderServiceOperations {
++    override val status = MutableStateFlow(RecordingStatus())
++    var recoveryCalls = 0
++    var stopCalls = 0
++    var pauseCalls = 0
++    var timeouts = 0
++    var recoveryError: Exception? = null
++    var timeoutAccepted = true
++    var timeoutError: Exception? = null
++    var complete: ((String) -> Unit)? = null
++    var fail: ((String) -> Unit)? = null
++    override fun startRecording(mediaType: String, title: String) {
++        status.value = RecordingStatus(isRecording = true, incidentId = "capture-record", mediaType = mediaType)
++    }
++    override fun recoverAndSeal(incidentId: String, onCompleted: (String) -> Unit, onFailure: (String) -> Unit, requestId: String) {
++        recoveryError?.let { throw it }
++        recoveryCalls++
++        complete = onCompleted
++        fail = onFailure
++        status.value = RecordingStatus(isRecording = true, isFinalizing = true, isRecovering = true, incidentId = incidentId)
++    }
++    override fun stopAndSeal(onCompleted: (String) -> Unit, onFailure: (String) -> Unit) { stopCalls++ }
++    override fun pauseRecovery(reason: String): Boolean { pauseCalls++; return true }
++    override fun stopRecoveryForServiceTimeout(): Boolean {
++        timeouts++
++        timeoutError?.let { throw it }
++        if (timeoutAccepted) status.value = status.value.copy(transcriptionState = "PENDING", shutdownUnresolved = true)
++        return timeoutAccepted
++    }
++    override fun markBookmark(tag: String) {}
++}
+diff --git a/app/src/test/java/com/example/SpeechLeaseRecoveryTest.kt b/app/src/test/java/com/example/SpeechLeaseRecoveryTest.kt
+new file mode 100644
+index 0000000..50756c4
+--- /dev/null
++++ b/app/src/test/java/com/example/SpeechLeaseRecoveryTest.kt
+@@ -0,0 +1,35 @@
++package com.example
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import com.example.recorder.ForensicVoiceTranscriber
++import kotlinx.coroutines.*
++import kotlinx.coroutines.sync.Mutex
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35], application = android.app.Application::class)
++class SpeechLeaseRecoveryTest {
++    @Test fun immediateRetryWaitsCancellablyWithoutRejectingOrReleasingPreviousNativeOwner() = runBlocking {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val lease = ForensicVoiceTranscriber::class.java.getDeclaredField("modelLease").apply { isAccessible = true }.get(null) as Mutex
++        val previousOwner = Any()
++        lease.lock(previousOwner)
++        val voice = ForensicVoiceTranscriber(context)
++        try {
++            voice.startTranscribing(0)
++            withTimeout(5000) { while (!voice.interimCaption.value.startsWith("Waiting for previous")) delay(5) }
++            val worker = ForensicVoiceTranscriber::class.java.getDeclaredField("worker").apply { isAccessible = true }.get(voice) as Deferred<*>
++            delay(50)
++            assertFalse("Retry must remain queued until the existing native lease is released", worker.isCompleted)
++            assertTrue(voice.isTranscribing.value)
++            voice.cancelTranscribing(); withTimeout(5000) { worker.join() }
++            assertTrue("Cancelling the waiter must not release someone else's native lease", lease.holdsLock(previousOwner))
++            assertFalse(voice.isTranscribing.value)
++        } finally { voice.cancelTranscribing(); if (lease.holdsLock(previousOwner)) lease.unlock(previousOwner) }
++    }
++}
+diff --git a/app/src/test/java/com/example/VideoShutdownTest.kt b/app/src/test/java/com/example/VideoShutdownTest.kt
+index ab5fa54..265e321 100644
+--- a/app/src/test/java/com/example/VideoShutdownTest.kt
++++ b/app/src/test/java/com/example/VideoShutdownTest.kt
+@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
+ import org.robolectric.annotation.Config
+ 
+ @RunWith(RobolectricTestRunner::class)
+-@Config(sdk = [35])
++@Config(sdk = [35], application = android.app.Application::class)
+ class VideoShutdownTest {
+     @OptIn(ExperimentalCoroutinesApi::class)
+     @Test fun timeoutRetainsOwnershipUntilNonCooperativeCaptureActuallyFinishes() = runTest {

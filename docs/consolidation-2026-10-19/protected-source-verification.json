@@ -1,0 +1,90 @@
+{
+  "app/src/main/java/com/example/crypto/EvidenceSeal.kt": {
+    "unchanged": true,
+    "sha256": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb"
+  },
+  "app/src/main/java/com/example/security/DeviceCipher.kt": {
+    "unchanged": true,
+    "sha256": "32bb09777ff5e4eb32574ea24b27d3e02c01ed4910308372feffec57aa508cf8"
+  },
+  "app/src/main/java/com/example/security/EvidenceFiles.kt": {
+    "unchanged": true,
+    "sha256": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9"
+  },
+  "app/src/main/java/com/example/data/local/EvidenceDatabase.kt": {
+    "unchanged": true,
+    "sha256": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9"
+  },
+  "app/src/main/java/com/example/security/VaultAccess.kt": {
+    "unchanged": true,
+    "sha256": "a1eda8353a800d8260de7a86ee8f2a2684963478079e1090a8e5ce2aadef4f8b"
+  },
+  "firebase-applet-config.json": {
+    "unchanged": true,
+    "sha256": "aa4f314c0162ae54b2e924b8ca21ca2ce7f1473149ae2d876c127f774bc73d98"
+  },
+  "firebase.json": {
+    "unchanged": true,
+    "sha256": "32941e3c70edf94c77377ba4dcee3aff3bfe7c6d3a78267123edf301d7b64126"
+  },
+  "firestore.rules": {
+    "unchanged": true,
+    "sha256": "13024ee145d3e0ea5b5a9175bc21a16c9b8bec668973cc270e4daea88405b323"
+  },
+  "app/src/main/assets/speech2/model.int8.onnx": {
+    "unchanged": true,
+    "sha256": "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d"
+  },
+  "app/src/main/assets/speech2/base-encoder.int8.onnx": {
+    "unchanged": true,
+    "sha256": "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11"
+  },
+  "app/src/main/assets/speech2/base-decoder.int8.onnx": {
+    "unchanged": true,
+    "sha256": "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d"
+  },
+  "app/src/main/assets/speech2/embedding.onnx": {
+    "unchanged": true,
+    "sha256": "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94"
+  },
+  "app/src/main/assets/speech2/LICENSE": {
+    "unchanged": true,
+    "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+  },
+  "app/src/main/assets/speech2/base-tokens.txt": {
+    "unchanged": true,
+    "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+  },
+  "app/src/main/assets/cloud/firebase-config.json": {
+    "unchanged": true,
+    "sha256": "6b589815c8eae083a05542b2e0e6624553744e349ea0c93311fdf583deeb12ee"
+  },
+  "app/src/main/assets/licenses/JetBrainsMono-OFL.txt": {
+    "unchanged": true,
+    "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+  },
+  "app/src/main/assets/licenses/Vosk-APACHE-2.0.txt": {
+    "unchanged": true,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "app/src/main/assets/licenses/whisper-LICENSE.txt": {
+    "unchanged": true,
+    "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+  },
+  "app/src/main/assets/licenses/sherpa-onnx-LICENSE.txt": {
+    "unchanged": true,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "app/src/main/assets/licenses/pyannote-LICENSE.txt": {
+    "unchanged": true,
+    "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+  },
+  "app/src/main/assets/licenses/wespeaker-LICENSE.txt": {
+    "unchanged": true,
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "app/src/main/assets/licenses/PlusJakartaSans-OFL.txt": {
+    "unchanged": true,
+    "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+  }
+}

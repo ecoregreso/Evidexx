@@ -1,0 +1,27 @@
+{
+  "all28ChangedSourcePatchPostimagesMatch": true,
+  "frozenFiles": 124,
+  "allFrozenHashesMatch": true,
+  "unitTests": {
+    "tests": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "buildSuccessful": true,
+  "gradleTasksExecuted": 1,
+  "gradleTasksUpToDate": 93,
+  "unitTaskReusedMatchingPriorResults": true,
+  "artifacts": {
+    "outputs/apk/debug/app-debug.apk": {
+      "sha256": "31ef156dc1edca27c0f5a8634e895617f9a67500c2941c10323b386c7892bf47",
+      "matchesDeviceTestedApk": true,
+      "bytes": 281686738
+    },
+    "outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+      "sha256": "9a0bdd7961cec3452e7f2e97a0e9e6429ba081893feb35c36c816a82f87adf61",
+      "matchesDeviceTestedApk": true,
+      "bytes": 11973449
+    }
+  }
+}

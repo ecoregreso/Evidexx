@@ -1,0 +1,50 @@
+ M .idea/gradle.xml
+ M app/src/androidTest/java/com/example/PendingRetryUiTest.kt
+ M app/src/main/java/com/example/EviddexApplication.kt
+ M app/src/main/java/com/example/MainActivity.kt
+ M app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt
+ M app/src/main/java/com/example/service/ForensicRecorderService.kt
+ M app/src/main/java/com/example/service/RecorderServiceOperations.kt
+ M app/src/main/java/com/example/service/RecoveryRequests.kt
+ M app/src/main/java/com/example/ui/components/AppChrome.kt
+ M app/src/main/java/com/example/ui/home/HomeScreen.kt
+ M app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt
+ M app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt
+ M app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt
+ M docs/wiring-fixes-2026-10-12/CHECKS.md
+ M docs/wiring-fixes-2026-10-12/REPORT.md
+ M docs/wiring-fixes-2026-10-12/frozen-source-hashes.json
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.AudioTimelinePlayerTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.CameraOwnershipTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.EvidenceIntegrityTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.EvidenceMigrationTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.EvidenceReportTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.ExampleRobolectricTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.ExampleUnitTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.PcmUpsamplerTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.RecordingFinalizationTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.RecordingOwnershipRegressionTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.RecoveryServiceLifecycleTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.SpeakerClustererTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.SpeechLeaseRecoveryTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.SpeechResamplerTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.TranscriptEntryTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.VaultAccessTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.VideoShutdownTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/binary/results-generic.bin
+?? .idea/vcs.xml
+?? app/src/androidTest/java/com/example/CallCaptureCloudTest.kt
+?? app/src/androidTest/java/com/example/CallCaptureUiTest.kt
+?? app/src/androidTest/java/com/example/CallLiveSpeechTest.kt
+?? app/src/androidTest/java/com/example/CallSpeechDiagnosticsTest.kt
+?? app/src/main/java/com/example/data/model/CallCaptureMetadata.kt
+?? app/src/main/java/com/example/service/CallNoticePlayer.kt
+?? app/src/main/java/com/example/service/CaptureRequests.kt
+?? app/src/main/java/com/example/ui/call/
+?? app/src/test/java/com/example/CallCaptureEvidenceTest.kt
+?? app/src/test/java/com/example/CallCaptureServiceTest.kt
+?? docs/call-integration-2026-10-13/
+?? docs/wiring-fixes-2026-10-12/development-imported-114-junit/
+?? docs/wiring-fixes-2026-10-12/source-restoration-postimages.json
+?? docs/wiring-fixes-2026-10-12/source-restoration-verification.json
+?? docs/wiring-fixes-2026-10-12/verification-summary.json

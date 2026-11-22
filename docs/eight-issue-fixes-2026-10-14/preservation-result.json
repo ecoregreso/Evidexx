@@ -1,0 +1,9 @@
+{
+  "installedApkSha256": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66",
+  "syntheticRecords": 3,
+  "originalMediaFiles": 3,
+  "sealedRecords": 2,
+  "unsealedRecords": 1,
+  "inPlaceUpgradePassed": true,
+  "sourceSnapshot": "frozen-source-hashes.json"
+}

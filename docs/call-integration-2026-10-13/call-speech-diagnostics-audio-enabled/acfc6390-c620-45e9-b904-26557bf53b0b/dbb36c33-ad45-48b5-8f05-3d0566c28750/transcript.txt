@@ -1,0 +1,41 @@
+CALL CONTEXT: Manual microphone / speakerphone capture; both-party audio capture is unverified.
+Caller name provided by user: Injected bilingual fixture speakers.
+Caller number provided by user: +1 555 010 0024.
+Call direction provided by user: unknown.
+Consent: user-affirmed; consent and participant identity are unverified. Affirmation time (Unix ms): 1791888088668.
+Audible recording notice requested: false. A request does not verify that another party heard a notice.
+Audio stream initiated at 2026-10-13T10:41:28.668Z.
+Machine transcript: English/Spanish, offline; model=Whisper-base-int8/sherpa-onnx-1.12.14; diarization=pyannote+speaker-embedding; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+SEGMENT 0: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 1: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 2: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 3: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 4: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 5: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 6: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 7: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 8: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 9: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 10: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 11: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 12: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 13: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 14: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 15: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 16: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 17: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 18: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 19: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 20: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 21: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 22: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 23: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 24: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 25: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 26: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 27: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 28: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 29: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 30: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 31: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+SEGMENT 32: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true

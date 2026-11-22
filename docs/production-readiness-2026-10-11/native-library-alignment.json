@@ -1,0 +1,128 @@
+[
+  {
+    "library": "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libimage_processing_util_jni.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libonnxruntime.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+    "load_alignments": [
+      4096
+    ],
+    "aligned_16kb": false
+  },
+  {
+    "library": "lib/arm64-v8a/libsherpa-onnx-c-api.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libsherpa-onnx-cxx-api.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libsherpa-onnx-jni.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/arm64-v8a/libsurface_util_jni.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libandroidx.graphics.path.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libdatastore_shared_counter.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libimage_processing_util_jni.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libonnxruntime.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libonnxruntime4j_jni.so",
+    "load_alignments": [
+      4096
+    ],
+    "aligned_16kb": false
+  },
+  {
+    "library": "lib/x86_64/libsherpa-onnx-c-api.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libsherpa-onnx-cxx-api.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libsherpa-onnx-jni.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  },
+  {
+    "library": "lib/x86_64/libsurface_util_jni.so",
+    "load_alignments": [
+      16384
+    ],
+    "aligned_16kb": true
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "denials": {
+    "invalidPath": 400,
+    "unauthenticated": 401,
+    "wrongOwner": 403
+  },
+  "id": "desktop-backup-027283f6-c5ce-4136-b249-1692517ee959",
+  "originalSealHash": "f89367429f8e2cac86a3beb23899d122eea45f9b84528484a8cca8b5dae151f5",
+  "originalSealPreserved": true,
+  "receipt": {
+    "mediaBytes": 8864,
+    "mediaSha256": "ef1dffac7b08a5203ca30cfe6843446290b2b333bb19b51a353f4ab9a37a7a19",
+    "owner": "qXgcsi6nePTjACxMo4XZSkeMwum1",
+    "packageSha256": "4b28617a012995a12b1aa5ba2c798fad8ecba9e92a89d4daa17482e034a66c5c",
+    "storageKey": "users/qXgcsi6nePTjACxMo4XZSkeMwum1/evidence/desktop-backup-027283f6-c5ce-4136-b249-1692517ee959/package_4b28617a012995a12b1aa5ba2c798fad8ecba9e92a89d4daa17482e034a66c5c.zip",
+    "verifiedAt": 1791977509570
+  },
+  "status": "synced",
+  "expressProductionEntryPointReadback": true,
+  "independentZipCrcVerified": true,
+  "exactMediaBytes": 8864,
+  "expiredCredentialReadDenied": true
+}

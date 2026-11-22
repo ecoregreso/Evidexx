@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="EVIDDEX" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <title>EVIDDEX - Professional-grade Incident Documentation for Civilians</title>
+    <script>
+      (function() {
+        // Transparent WebSocket handler for Vite HMR in cloud sandbox where WebSockets are not forwarded
+        var OrigWebSocket = window.WebSocket;
+        if (typeof OrigWebSocket === 'function') {
+          window.WebSocket = function(url, protocols) {
+            var isViteHmr = (protocols === 'vite-hmr') || (typeof url === 'string' && (url.includes('vite-hmr') || url.includes('token=')));
+            if (isViteHmr) {
+              var target = new EventTarget();
+              var dummyWs = {
+                url: url,
+                readyState: 1,
+                OPEN: 1,
+                CONNECTING: 0,
+                CLOSING: 2,
+                CLOSED: 3,
+                send: function() {},
+                close: function() {},
+                addEventListener: target.addEventListener.bind(target),
+                removeEventListener: target.removeEventListener.bind(target),
+                dispatchEvent: target.dispatchEvent.bind(target),
+                onopen: null,
+                onclose: null,
+                onerror: null,
+                onmessage: null
+              };
+              setTimeout(function() {
+                var openEvt = new Event('open');
+                dummyWs.dispatchEvent(openEvt);
+                if (typeof dummyWs.onopen === 'function') dummyWs.onopen(openEvt);
+              }, 10);
+              return dummyWs;
+            }
+            return new OrigWebSocket(url, protocols);
+          };
+          window.WebSocket.prototype = OrigWebSocket.prototype;
+          window.WebSocket.CONNECTING = 0;
+          window.WebSocket.OPEN = 1;
+          window.WebSocket.CLOSING = 2;
+          window.WebSocket.CLOSED = 3;
+        }
+
+        // Suppress any remaining Vite WebSocket transport errors
+        window.addEventListener('error', function(event) {
+          if (
+            event &&
+            ((event.message && (event.message.includes('WebSocket') || event.message.includes('@vite/client') || event.message.includes('createWebSocketModuleRunnerTransport'))) ||
+             (event.filename && event.filename.includes('@vite/client')))
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            return true;
+          }
+        }, true);
+        window.addEventListener('unhandledrejection', function(event) {
+          if (event && event.reason && (String(event.reason).includes('WebSocket') || String(event.reason).includes('@vite/client'))) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }, true);
+      })();
+    </script>
+    <meta name="description" content="EVIDDEX - Professional-grade digital evidence recorder with real-time cryptographic hash chaining, crash-proof live streaming storage, and encrypted vault security." />
+    <meta property="og:title" content="EVIDDEX - Professional-grade Incident Documentation for Civilians" />
+    <meta property="og:description" content="EVIDDEX - Professional-grade digital evidence recorder with real-time cryptographic hash chaining, crash-proof live streaming storage, and encrypted vault security." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="bg-neutral-950 text-neutral-100 antialiased selection:bg-emerald-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

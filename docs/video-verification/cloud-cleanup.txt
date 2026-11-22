@@ -1,0 +1,2 @@
+Removed 6 disposable cloud objects, 6 evidence indices and the temporary test account. User data and configured bucket/rules preserved.
+Dedicated verification emulator stopped and removed. No original AVDs were modified.

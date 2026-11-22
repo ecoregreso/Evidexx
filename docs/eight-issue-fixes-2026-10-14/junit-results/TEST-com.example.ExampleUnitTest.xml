@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ExampleUnitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-14T10:41:09.237Z" hostname="iPhone" time="0.007">
+  <properties/>
+  <testcase name="rollingChain_advancesDeterministically" classname="com.example.ExampleUnitTest" time="0.004"/>
+  <testcase name="sha256_producesValid64CharHex" classname="com.example.ExampleUnitTest" time="0.001"/>
+  <testcase name="merkleRoot_computesCorrectly" classname="com.example.ExampleUnitTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

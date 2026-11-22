@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-14",
+  "allEightScopedDefectsAddressed": true,
+  "androidUnit": {
+    "tests": 159,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Error": 0,
+    "Fatal": 0,
+    "Warning": 64
+  },
+  "deviceAcceptedRuns": {
+    "initial-device": {
+      "passes": 4,
+      "skips": 0
+    },
+    "eight-defect-device": {
+      "passes": 3,
+      "skips": 0
+    },
+    "integrity-ui-final": {
+      "passes": 1,
+      "skips": 0
+    },
+    "capture-device-final": {
+      "passes": 2,
+      "skips": 0
+    },
+    "speech-cloud-device-final": {
+      "passes": 2,
+      "skips": 0
+    },
+    "preservation-final": {
+      "passes": 1,
+      "skips": 0
+    }
+  },
+  "distinctDeviceAcceptanceCases": 11,
+  "desktopNamedTests": 20,
+  "desktopSyncHandlerScenarios": 3,
+  "sourceFilesFrozen": 244,
+  "originalAssetModelFilesPreserved": 26,
+  "sealCipherDatabaseContractsPreserved": true,
+  "signingKeyPreserved": true,
+  "artifactIdentities": {
+    "apks": {
+      "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66",
+      "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "186fdee597915c908fec4b963b0f233d3d948d22e5cc708915ed700f5c6eedcc"
+    },
+    "installedApkSha256": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66",
+    "signingCertificateSha256": "c9a0efcebdb4e75df23a14affc57d5e811f35a3389f5775cd796d82a5ab9f796"
+  },
+  "preservation": {
+    "installedApkSha256": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66",
+    "syntheticRecords": 3,
+    "originalMediaFiles": 3,
+    "sealedRecords": 2,
+    "unsealedRecords": 1,
+    "inPlaceUpgradePassed": true,
+    "sourceSnapshot": "frozen-source-hashes.json"
+  },
+  "desktopCloud": {
+    "denials": {
+      "invalidPath": 400,
+      "unauthenticated": 401,
+      "wrongOwner": 403
+    },
+    "id": "desktop-backup-027283f6-c5ce-4136-b249-1692517ee959",
+    "originalSealHash": "f89367429f8e2cac86a3beb23899d122eea45f9b84528484a8cca8b5dae151f5",
+    "originalSealPreserved": true,
+    "receipt": {
+      "mediaBytes": 8864,
+      "mediaSha256": "ef1dffac7b08a5203ca30cfe6843446290b2b333bb19b51a353f4ab9a37a7a19",
+      "owner": "qXgcsi6nePTjACxMo4XZSkeMwum1",
+      "packageSha256": "4b28617a012995a12b1aa5ba2c798fad8ecba9e92a89d4daa17482e034a66c5c",
+      "storageKey": "users/qXgcsi6nePTjACxMo4XZSkeMwum1/evidence/desktop-backup-027283f6-c5ce-4136-b249-1692517ee959/package_4b28617a012995a12b1aa5ba2c798fad8ecba9e92a89d4daa17482e034a66c5c.zip",
+      "verifiedAt": 1791977509570
+    },
+    "status": "synced",
+    "expressProductionEntryPointReadback": true,
+    "independentZipCrcVerified": true,
+    "exactMediaBytes": 8864,
+    "expiredCredentialReadDenied": true
+  },
+  "desktopAndroidPlayback": {
+    "dimensions": [
+      320,
+      240
+    ],
+    "duration": 34.6,
+    "english": true,
+    "multipleEstimatedSpeakers": true,
+    "playing": false,
+    "spanish": true,
+    "status": "Integrity verified: media, transcript, bookmarks and seal. Saved on this desktop.",
+    "time": 34.6
+  },
+  "limits": [
+    "No physical Android phone or two-sided telephone-audio acceptance.",
+    "English/Spanish ASR and speaker-label proof uses recorded human speech; accuracy and identity are estimates.",
+    "No production deployment or release-signing claim; desktop cloud reads require the included Node server.",
+    "Main drive remains almost full; normal Android Studio and emulator use need additional space."
+  ]
+}

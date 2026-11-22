@@ -1,0 +1,54 @@
+{
+  "implemented": "Manual microphone/speakerphone call documentation",
+  "unit": {
+    "tests": 140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 19
+  },
+  "lintErrors": 0,
+  "lintWarnings": 60,
+  "existingCoreDeviceTestsPassed": 9,
+  "correctedCallUiTestsPassed": 2,
+  "callCloudTestsPassed": 1,
+  "desktopModuleChecksPassed": 45,
+  "desktopRealPackageTamperCasesRejected": 12,
+  "desktopBrowserCloudAccessVerified": true,
+  "liveMicrophoneSpeechVerified": false,
+  "physicalTelephoneCaptureVerified": false,
+  "liveMicrophoneBlock": "SDK emulator audio driver failed; recorded PCM stayed near-silent. File-based bilingual/speaker recognition tests passed.",
+  "cloudCleanup": {
+    "status": "complete",
+    "projectId": "gen-lang-client-0288644335",
+    "accountUid": "vGWrxxCN47gFGRTjvdCMzZM3jFV2",
+    "deletedStorageVersions": 61,
+    "deletedEvidenceDocuments": 12,
+    "rootDocumentDeleted": false,
+    "authDeletionAcknowledged": true,
+    "credentialsRetained": false,
+    "remainingStorageVersions": 0,
+    "remainingEvidenceDocuments": 0,
+    "rootDocumentAbsent": true,
+    "authLoginRejectedAfterDeletion": true
+  },
+  "productionSourceMatchesTestedBuild": true,
+  "deliveredArtifacts": [
+    {
+      "type": "app",
+      "testedSource": "/tmp/eviddex-call-build/outputs/apk/debug/app-debug.apk",
+      "deliveredPath": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk",
+      "sha256": "bfb99e20e5b31dec4aaabb7a3ee1b7a2fed490816ac8f0872eb8166ec9f8fa87",
+      "byteLength": 281645192,
+      "matched": true
+    },
+    {
+      "type": "instrumentation",
+      "testedSource": "/tmp/eviddex-call-build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "deliveredPath": "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "sha256": "2f8bbff88a15b8d338a4b0a1e5b0bcc040861b4c4fcbfce69707d050578a0c94",
+      "byteLength": 12175991,
+      "matched": true
+    }
+  ]
+}

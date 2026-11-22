@@ -1,0 +1,77 @@
+- heading "Disposable call cloud verification a9c52087" [level=3, ref=e14]
+- generic
+  - heading "Saved call context" [level=4, ref=e54]
+  - paragraph
+    - StaticText "Protected by the verified recording seal."
+  - DescriptionList
+    - term "Source"
+    - definition
+      - StaticText "Microphone / speakerphone sound; capture of both parties is unverified."
+    - term "Caller name"
+    - definition
+      - StaticText "María disposable caller a9c52087 · user provided"
+    - term "Caller number"
+    - definition
+      - StaticText "+1 555 010 a9c52087 · user provided"
+    - term "Direction"
+    - definition
+      - StaticText "Incoming · user provided"
+    - term "Consent"
+    - definition
+      - StaticText "User affirmation recorded; consent and participant identity are unverified."
+    - term "Affirmed"
+    - definition
+      - StaticText "10/13/2026, 3:48:04 AM"
+    - term "Audible notice"
+    - definition
+      - StaticText "Requested. Remote audibility is unverified; any playback events appear in the evidence log."
+- Video
+  - button "play" [ref=e55]
+  - slider "video time scrubber" [ref=e56]: 5.009705066680908
+  - generic
+    - slider "volume" [ref=e60]: 100
+    - button "mute" [ref=e61]
+  - button "show more media controls" [ref=e57]
+- LabelText
+  - StaticText "Segment "
+  - combobox "Evidence segment" [expanded=false, ref=e58]: 5 of 5
+    - MenuListPopup
+      - option "1 of 5" [ref=e62]
+      - option "2 of 5" [ref=e63]
+      - option "3 of 5" [ref=e64]
+      - option "4 of 5" [ref=e65]
+      - option "5 of 5" [selected, ref=e66]
+- generic
+  - heading "Bookmarked events" [level=4, ref=e59]
+  - list
+    - listitem [level=1]
+      - StaticText "+0:13 "
+      - strong
+        - StaticText "LOCAL_NOTICE_REQUESTED"
+      - paragraph
+        - StaticText "Recorder requested a local sound. This does not verify that a remote party heard notice or gave consent."
+    - listitem [level=1]
+      - StaticText "+0:13 "
+      - strong
+        - StaticText "LOCAL_NOTICE_GENERATION_STARTED"
+      - paragraph
+        - StaticText "Android accepted local tone generation. Audible output, recording of the tone and remote receipt are unverified."
+    - listitem [level=1]
+      - StaticText "+0:13 "
+      - strong
+        - StaticText "LOCAL_NOTICE_GENERATION_ENDED"
+      - paragraph
+        - StaticText "Local tone generation interval ended. This is not proof of remote audibility or consent."
+    - listitem [level=1]
+      - StaticText "+0:19 "
+      - strong
+        - StaticText "Call verification note"
+      - paragraph
+        - StaticText "User-provided disposable call cloud note a9c52087"
+- heading "Complete speech and evidence log" [level=4, ref=e15]
+- StaticText "CALL CONTEXT: Manual microphone / speakerphone capture; both-party audio capture is unverified.\nCaller name provided by user: María disposable caller a9c52087.\nCaller number provided by user: +1 555 010 a9c52087.\nCall direction provided by user: incoming.\nConsent: user-affirmed; consent and participant identity are unverified. Affirmation time (Unix ms): 1791888484866.\nAudible recording notice requested: true. A request does not verify that another party heard a notice.\nAudio stream initiated at 2026-10-13T10:48:04.866Z.\nMachine transcript: English/Spanish, offline; model=Whisper-base-int8/sherpa-onnx-1.12.14; diarization=pyannote+speaker-embedding; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.\n[+13s] BOOKMARK: LOCAL_NOTICE_REQUESTED - Recorder requested a local sound. This does not verify that a remote party heard notice or gave consent.\n[+13s] BOOKMARK: LOCAL_NOTICE_GENERATION_STARTED - Android accepted local tone generation. Audible output, recording of the tone and remote receipt are unverified.\n[+13s] BOOKMARK: LOCAL_NOTICE_GENERATION_ENDED - Local tone generation interval ended. This is not proof of remote audibility or consent.\nSEGMENT 0: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true\n[+19s] BOOKMARK: Call verification note - User-provided disposable call cloud note a9c52087\nSEGMENT 1: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true\nSEGMENT 2: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true\nSEGMENT 3: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true\nSEGMENT 4: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true"
+- option "1 of 5" [ref=e62]
+- option "2 of 5" [ref=e63]
+- option "3 of 5" [ref=e64]
+- option "4 of 5" [ref=e65]
+- option "5 of 5" [selected, ref=e66]

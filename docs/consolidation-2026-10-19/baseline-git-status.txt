@@ -1,0 +1,95 @@
+ D .idea/caches/deviceStreaming.xml
+ M .idea/gradle.xml
+ M app/build.gradle.kts
+ M app/src/androidTest/java/com/example/BilingualCloudTest.kt
+ M app/src/androidTest/java/com/example/LiveProgressiveCloudTest.kt
+ M app/src/androidTest/java/com/example/PendingRetryUiTest.kt
+ M app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt
+ M app/src/androidTest/java/com/example/PreservationTest.kt
+ M app/src/androidTest/java/com/example/TestVaultSetup.kt
+ M app/src/androidTest/java/com/example/TranscriptExportTest.kt
+ M app/src/androidTest/java/com/example/VideoEvidenceTest.kt
+ M app/src/main/java/com/example/EviddexApplication.kt
+ M app/src/main/java/com/example/MainActivity.kt
+ M app/src/main/java/com/example/ai/GeminiForensicAnalyst.kt
+ M app/src/main/java/com/example/cloud/CloudBackupUi.kt
+ M app/src/main/java/com/example/cloud/CloudVaultRestore.kt
+ M app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt
+ M app/src/main/java/com/example/crypto/LedgerVerifier.kt
+ M app/src/main/java/com/example/data/local/EvidenceDao.kt
+ M app/src/main/java/com/example/export/EvidencePackageExporter.kt
+ M app/src/main/java/com/example/recorder/AudioChunkRecorder.kt
+ M app/src/main/java/com/example/recorder/CaptureRecovery.kt
+ M app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt
+ M app/src/main/java/com/example/recorder/RecordingSources.kt
+ M app/src/main/java/com/example/recorder/VideoChunkRecorder.kt
+ M app/src/main/java/com/example/service/ForensicRecorderService.kt
+ M app/src/main/java/com/example/service/RecorderServiceOperations.kt
+ M app/src/main/java/com/example/service/RecoveryRequests.kt
+ M app/src/main/java/com/example/ui/analyst/AiAnalystScreen.kt
+ M app/src/main/java/com/example/ui/components/AppChrome.kt
+ M app/src/main/java/com/example/ui/components/TranscriptScriptCard.kt
+ M app/src/main/java/com/example/ui/home/HomeScreen.kt
+ M app/src/main/java/com/example/ui/ledger/LedgerScreen.kt
+ M app/src/main/java/com/example/ui/recorder/RecorderScreen.kt
+ M app/src/main/java/com/example/ui/settings/PrivacyPanel.kt
+ M app/src/main/java/com/example/ui/settings/SettingsScreen.kt
+ M app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt
+ M app/src/main/java/com/example/ui/vault/VaultScreen.kt
+ M app/src/test/java/com/example/RecordingFinalizationTest.kt
+ M app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt
+ M app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt
+ M docs/wiring-fixes-2026-10-12/CHECKS.md
+ M docs/wiring-fixes-2026-10-12/REPORT.md
+ M docs/wiring-fixes-2026-10-12/frozen-source-hashes.json
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.AudioTimelinePlayerTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.CameraOwnershipTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.EvidenceIntegrityTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.EvidenceMigrationTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.EvidenceReportTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.ExampleRobolectricTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.ExampleUnitTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.PcmUpsamplerTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.RecordingFinalizationTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.RecordingOwnershipRegressionTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.RecoveryServiceLifecycleTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.SpeakerClustererTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.SpeechLeaseRecoveryTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.SpeechResamplerTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.TranscriptEntryTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.VaultAccessTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/TEST-com.example.VideoShutdownTest.xml
+ M docs/wiring-fixes-2026-10-12/junit-results/binary/results-generic.bin
+?? .idea/vcs.xml
+?? .verification/
+?? app/src/androidTest/java/com/example/CallCaptureCloudTest.kt
+?? app/src/androidTest/java/com/example/CallCaptureUiTest.kt
+?? app/src/androidTest/java/com/example/CallLiveSpeechTest.kt
+?? app/src/androidTest/java/com/example/CallSpeechDiagnosticsTest.kt
+?? app/src/androidTest/java/com/example/EightDefectDeviceTest.kt
+?? app/src/androidTest/java/com/example/TwelveWiringDeviceTest.kt
+?? app/src/main/java/com/example/cloud/ImportedEvidence.kt
+?? app/src/main/java/com/example/crypto/VerificationReceipts.kt
+?? app/src/main/java/com/example/data/model/CallCaptureMetadata.kt
+?? app/src/main/java/com/example/data/model/EvidenceSnapshot.kt
+?? app/src/main/java/com/example/export/EvidenceReads.kt
+?? app/src/main/java/com/example/export/TranscriptExports.kt
+?? app/src/main/java/com/example/recorder/RecoveryArtifacts.kt
+?? app/src/main/java/com/example/service/CallNoticePlayer.kt
+?? app/src/main/java/com/example/service/CaptureRequests.kt
+?? app/src/main/java/com/example/ui/call/
+?? app/src/main/java/com/example/ui/vault/ImportedEvidenceDetail.kt
+?? app/src/test/java/com/example/CallCaptureEvidenceTest.kt
+?? app/src/test/java/com/example/CallCaptureServiceTest.kt
+?? app/src/test/java/com/example/EightDefectRegressionTest.kt
+?? app/src/test/java/com/example/TwelveIssueRegressionTest.kt
+?? docs/call-integration-2026-10-13/
+?? docs/consolidation-2026-10-19/
+?? docs/eight-issue-fixes-2026-10-14/
+?? docs/other-wiring-audit-2026-10-13/
+?? docs/twelve-issue-fix-review-2026-10-13/
+?? docs/twelve-issue-fixes-2026-10-13/
+?? docs/wiring-fixes-2026-10-12/development-imported-114-junit/
+?? docs/wiring-fixes-2026-10-12/source-restoration-postimages.json
+?? docs/wiring-fixes-2026-10-12/source-restoration-verification.json
+?? docs/wiring-fixes-2026-10-12/verification-summary.json

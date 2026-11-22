@@ -1,0 +1,3 @@
+{"test":"unrelated_capture_call_ui_busy","phase":"initial_stop","incidentId":"8518633c-772b-4c3f-ad4d-b11aede057e3","outcome":"sealed","savedMediaChunks":2,"submittedChunks":null,"processedChunks":2,"transcriptionState":"COMPLETE","stopElapsedMs":769}
+{"test":"call_ui_stop","phase":"initial_stop","incidentId":"f5500229-c448-44e5-bdc0-4ba5998402f7","outcome":"sealed","savedMediaChunks":2,"submittedChunks":null,"processedChunks":2,"transcriptionState":"COMPLETE","stopElapsedMs":1113}
+{"test":"video_mp4_fixture_stop","phase":"initial_stop","incidentId":"5f4c706f-c8ae-4190-b1f3-f4ba0f79b59c","outcome":"sealed","savedMediaChunks":1,"submittedChunks":null,"processedChunks":1,"transcriptionState":"COMPLETE","stopElapsedMs":30640}

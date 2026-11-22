@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Hardened Global Helpers
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      function isValidUser(data) {
+        return (!('id' in data) || data.id == userId) &&
+               (data.get('email', '') is string && data.get('email', '').size() <= 320) &&
+               (data.get('displayName', '') is string && data.get('displayName', '').size() <= 200) &&
+               (data.get('photoURL', '') is string && data.get('photoURL', '').size() <= 2048);
+      }
+
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming()) &&
+                      !incoming().keys().hasAny(['role', 'admin', 'subscription', 'entitlements']);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUser(incoming()) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['id', 'email', 'displayName', 'photoURL', 'updatedAt']) &&
+                      !incoming().keys().hasAny(['role', 'admin', 'subscription', 'entitlements']);
+      
+
+      // Evidence Records
+      match /evidence/{evidenceId} {
+        function isValidEvidence(data) {
+          return data.id == evidenceId &&
+                 data.userId == userId &&
+                 data.title is string && data.title.size() <= 1000 &&
+                 (data.get('isoTimestamp', '') is string && data.get('isoTimestamp', '').size() <= 128) &&
+                 (!('mediaType' in data) || data.mediaType in ['video', 'audio', 'VIDEO', 'AUDIO']) &&
+                 (!('schema' in data) || (data.schema is string && data.schema.size() <= 64)) &&
+                 (!('captureState' in data) || data.captureState in ['recording', 'sealed', 'needs_recovery', 'partial']) &&
+                 (data.get('chunksCount', 0) is int && data.get('chunksCount', 0) >= 0) &&
+                 (data.get('totalBytes', 0) is int && data.get('totalBytes', 0) >= 0) &&
+                 (data.get('transcriptPreview', '') is string && data.get('transcriptPreview', '').size() <= 16000);
+        }
+
+        allow get: if isOwner(userId) && isValidId(evidenceId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        
+        // Android native vs Desktop web support
+        allow create: if isOwner(userId) && isValidId(evidenceId) && isValidEvidence(incoming());
+        allow update: if isOwner(userId) && isValidId(evidenceId) && isValidEvidence(incoming()) &&
+                        incoming().userId == existing().userId &&
+                        incoming().id == existing().id;
+
+        // Cryptographic Ledger Blocks
+        match /blocks/{blockId} {
+          function isValidBlock(data) {
+            return data.evidenceId == evidenceId &&
+                   data.userId == userId &&
+                   data.currentHash is string && data.currentHash.size() > 0 && data.currentHash.size() <= 128 &&
+                   (data.get('blockIndex', 0) is int && data.get('blockIndex', 0) >= 0);
+          }
+          allow get: if isOwner(userId) && isValidId(blockId);
+          allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+          allow create: if isOwner(userId) && isValidId(blockId) && isValidBlock(incoming());
+          allow update: if isOwner(userId) && isValidId(blockId) && isValidBlock(incoming()) &&
+                          incoming().evidenceId == existing().evidenceId &&
+                          incoming().userId == existing().userId;
+        }
+      }
+
+      // Forensic Assistant Conversations
+      match /conversations/{conversationId} {
+        allow get: if isOwner(userId) && isValidId(conversationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(conversationId);
+        
+        match /messages/{messageId} {
+          function isValidMessage(data) {
+            return data.id == messageId &&
+                   data.conversationId == conversationId &&
+                   data.sender in ['user', 'gemini'] &&
+                   data.role in ['user', 'model'] &&
+                   data.content is string && data.content.size() <= 50000;
+          }
+          allow get: if isOwner(userId) && isValidId(messageId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidId(messageId) && isValidMessage(incoming());
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+Cmd line: com.aistudio.eviddex.rkqvwz
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+ABI: 'x86_64'
+Build type: optimized
+Debug Store: 1,0,864007::
+suspend all histogram:	Sum: 28.038ms 99% C.I. 0.003ms-21.260ms Avg: 1.869ms Max: 22.178ms
+DALVIK THREADS (70):
+"main" prio=5 tid=1 Runnable
+  | group="main" sCount=0 ucsCount=0 flags=0 obj=0x724fe9b8 self=0x7bd5c5f20be0
+  | sysTid=10613 nice=-10 cgrp=top-app sched=0/0 handle=0x7bd78cb0dd18
+  | state=R schedstat=( 8241424588 3870119470 2820 ) utm=785 stm=38 core=3 HZ=100
+  | stack=0x7fffa3096000-0x7fffa3098000 stackSize=8188KB
+  | held mutexes= "mutator lock"(shared held)
+  at android.icu.impl.number.RoundingUtils.getMathContextOr34Digits(RoundingUtils.java:202)
+  at android.icu.impl.number.RoundingUtils.scaleFromProperties(RoundingUtils.java:218)
+  at android.icu.number.NumberPropertyMapper.oldToNew(NumberPropertyMapper.java:311)
+  at android.icu.number.NumberPropertyMapper.create(NumberPropertyMapper.java:51)
+  at android.icu.number.NumberFormatter.fromDecimalFormat(NumberFormatter.java:547)
+  at android.icu.text.DecimalFormat.refreshFormatter(DecimalFormat.java:2377)
+  at android.icu.text.DecimalFormat.setMaximumIntegerDigits(DecimalFormat.java:1386)
+  - locked <0x09f9deeb> (a android.icu.text.DecimalFormat)
+  at java.text.DecimalFormat.setMaximumIntegerDigits(DecimalFormat.java:4117)
+  at java.text.SimpleDateFormat.zeroPaddingNumber(SimpleDateFormat.java:1712)
+  at java.text.SimpleDateFormat.subFormat(SimpleDateFormat.java:1574)
+  at java.text.SimpleDateFormat.format(SimpleDateFormat.java:1117)
+  at java.text.SimpleDateFormat.format(SimpleDateFormat.java:1087)
+  at java.text.DateFormat.format(DateFormat.java:372)
+  at com.example.telemetry.TelemetryManager.onSensorChanged(TelemetryManager.kt:141)
+  at android.hardware.SystemSensorManager$SensorEventQueue.dispatchSensorEvent(SystemSensorManager.java:1080)
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.next(MessageQueue.java:346)
+  at android.os.Looper.loopOnce(Looper.java:189)
+  at android.os.Looper.loop(Looper.java:317)
+  at android.app.ActivityThread.main(ActivityThread.java:8705)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+DumpLatencyMs: 4.62277
+
+"DefaultDispatcher-worker-6" daemon prio=5 tid=55 Blocked
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x1434ddf8 self=0x7bd5c5fb47f0
+  | sysTid=10703 nice=0 cgrp=top-app sched=0/0 handle=0x7bd42f8c98c0
+  | state=S schedstat=( 1088635902 4818151256 971 ) utm=100 stm=8 core=2 HZ=100
+  | stack=0x7bd42f7c6000-0x7bd42f7c8000 stackSize=1038KB
+  | held mutexes=
+  at android.icu.text.DecimalFormat.setMinimumIntegerDigits(unavailable:0)
+  - waiting to lock <0x09f9deeb> (a android.icu.text.DecimalFormat)
+  at java.text.DecimalFormat.setMinimumIntegerDigits(DecimalFormat.java:4141)
+  at java.text.SimpleDateFormat.zeroPaddingNumber(SimpleDateFormat.java:1711)
+  at java.text.SimpleDateFormat.subFormat(SimpleDateFormat.java:1574)
+  at java.text.SimpleDateFormat.format(SimpleDateFormat.java:1117)
+  at java.text.SimpleDateFormat.format(SimpleDateFormat.java:1087)
+  at java.text.DateFormat.format(DateFormat.java:372)
+  at com.example.telemetry.TelemetryManager.updateAudioLevel(TelemetryManager.kt:106)
+  at com.example.recorder.ForensicRecorderEngine.levels$lambda$4(ForensicRecorderEngine.kt:121)
+  at com.example.recorder.ForensicRecorderEngine$$ExternalSyntheticLambda8.invoke(D8$$SyntheticClass:0)
+  at com.example.recorder.VideoChunkRecorder$start$4$1$feed$1.invokeSuspend(VideoChunkRecorder.kt:154)
+  at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+  at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+  at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+  at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+  at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+  at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+  at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+DumpLatencyMs: 811
+
+"ReferenceQueueDaemon" daemon prio=5 tid=7 Waiting
+  | group="system" sCount=1 ucsCount=0 flags=1 obj=0x140006b8 self=0x7bd5c5f453f0

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ExampleRobolectricTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-12T09:23:57.148Z" hostname="iPhone" time="1.925">
+  <properties/>
+  <testcase name="read string from context" classname="com.example.ExampleRobolectricTest" time="1.89"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Exception in thread "DefaultDispatcher-worker-2 @coroutine#1" java.lang.UnsatisfiedLinkError: no sqlcipher in java.library.path: /usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib:/home/joe/Downloads/EVIDDEX-App/app/src/testDebug/jniLibs:/home/joe/Downloads/EVIDDEX-App/app/src/test/jniLibs
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2285)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:822)
+	at java.base/java.lang.System.loadLibrary(System.java:1686)
+	at com.example.security.EncryptedDatabase.prepare(EncryptedDatabase.kt:12)
+	at com.example.data.local.EvidenceDatabase$Companion.getInstance(EvidenceDatabase.kt:47)
+	at com.example.EviddexApplication.database_delegate$lambda$1(EviddexApplication.kt:15)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.example.EviddexApplication.getDatabase(EviddexApplication.kt:15)
+	at com.example.EviddexApplication$onCreate$1.invokeSuspend(EviddexApplication.kt:23)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [CoroutineId(1), "coroutine#1":StandaloneCoroutine{Cancelling}@3992de7a, Dispatchers.IO]
+]]></system-err>
+</testsuite>

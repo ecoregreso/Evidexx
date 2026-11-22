@@ -1,0 +1,27 @@
+{
+  "app/src/main/java/com/example/crypto/EvidenceSeal.kt": {
+    "previous_sha256": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb",
+    "current_sha256": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/crypto/LedgerVerifier.kt": {
+    "previous_sha256": "fc1e73250a3b64292ec9b0b4860d71985018524e6c34487dffedf7a3b8776c4f",
+    "current_sha256": "fc1e73250a3b64292ec9b0b4860d71985018524e6c34487dffedf7a3b8776c4f",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/security/EvidenceFiles.kt": {
+    "previous_sha256": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9",
+    "current_sha256": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/export/EvidencePackageExporter.kt": {
+    "previous_sha256": "0a1428467342342efaca85dfc41f321190057c7302f796eca545a7db575f23a0",
+    "current_sha256": "0a1428467342342efaca85dfc41f321190057c7302f796eca545a7db575f23a0",
+    "unchanged": true
+  },
+  "app/src/main/java/com/example/data/local/EvidenceDatabase.kt": {
+    "previous_sha256": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9",
+    "current_sha256": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9",
+    "unchanged": true
+  }
+}

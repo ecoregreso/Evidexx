@@ -1,0 +1,12 @@
+First live saved words: 5601ms after microphone injection readiness
+UI matched Room script before Stop. Export matched stored script. Seal passed; modified script rejected.
+Video with audio stream initiated at 2026-10-11T23:44:47.503Z.
+Machine transcript: English/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+00:02.359–+00:05.000] Speaker 1 (estimated): "He began a confused complaint against the wizard, who would" [language=en; confidence=unavailable]
+[+00:05.000–+00:06.713] Speaker 1 (estimated): "advantage behind the curtain on the left." [language=en; confidence=unavailable]
+[+00:09.717–+00:09.953] Speaker unknown: "e da" [language=pt; confidence=unavailable]
+[+00:10.000–+00:13.969] Speaker 2 (estimated): "la Vada por Rafael Ernesto Morán, El Salvador." [language=es; confidence=unavailable]
+[+00:15.353–+00:19.977] Speaker 2 (estimated): "Segunda parte del ingenioso caballero Tonquijote de la Mancha" [language=es; confidence=unavailable]
+[+00:20.000–+00:24.977] Speaker 2 (estimated): "por Miguel de Servantes Sáverra, capítulo 3." [language=es; confidence=unavailable]
+[+00:25.000–+00:26.872] Speaker 2 (estimated): "33 e 34" [language=pt; confidence=unavailable]
+[+00:30.150–+00:34.977] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]

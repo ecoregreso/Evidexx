@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0a0a" />
+      <stop offset="100%" stop-color="#171717" />
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="16" flood-color="#10b981" flood-opacity="0.35" />
+    </filter>
+  </defs>
+  
+  <!-- Rounded Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="#262626" stroke-width="4" />
+  
+  <!-- Outer Shield Ring -->
+  <path d="M256 72 C340 72 400 96 400 96 C400 240 336 360 256 424 C176 360 112 240 112 96 C112 96 172 72 256 72 Z"
+        fill="none" stroke="#10b981" stroke-width="12" stroke-opacity="0.3" />
+
+  <!-- Inner Glowing Shield -->
+  <path d="M256 96 C324 96 376 116 376 116 C376 236 324 336 256 392 C188 336 136 236 136 116 C136 116 188 96 256 96 Z"
+        fill="url(#shieldGrad)" filter="url(#glow)" />
+
+  <!-- Cryptographic Checkmark / Node Insignia -->
+  <path d="M212 244 L244 276 L308 204"
+        fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Cryptographic Hash Nodes -->
+  <circle cx="256" cy="156" r="10" fill="#ffffff" opacity="0.9" />
+  <circle cx="196" cy="316" r="8" fill="#ffffff" opacity="0.9" />
+  <circle cx="316" cy="316" r="8" fill="#ffffff" opacity="0.9" />
+
+  <!-- Interconnecting Link Lines -->
+  <line x1="256" y1="156" x2="244" y2="276" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 4" opacity="0.6" />
+</svg>

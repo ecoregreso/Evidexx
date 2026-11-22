@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.CameraOwnershipTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-13T10:31:24.618Z" hostname="iPhone" time="0.794">
+  <properties/>
+  <testcase name="rejectedOpenRequestReleasesOwnershipWithoutWaitingForAnImpossibleCallback" classname="com.example.CameraOwnershipTest" time="0.124"/>
+  <testcase name="cancellationAfterOnOpenedClosesUndeliveredCameraAndWaitsForAcknowledgment" classname="com.example.CameraOwnershipTest" time="0.087"/>
+  <testcase name="configurationFailureIsAlreadyClosedAndDoesNotRequireAnotherCallback" classname="com.example.CameraOwnershipTest" time="0.089"/>
+  <testcase name="cancellationAfterOnConfiguredClosesUndeliveredSession" classname="com.example.CameraOwnershipTest" time="0.063"/>
+  <testcase name="cancellationBeforeOpenCallbackRetainsPendingRequestAndClosesLateDevice" classname="com.example.CameraOwnershipTest" time="0.046"/>
+  <testcase name="disconnectAfterOpenClosesDeviceAndReportsFailure" classname="com.example.CameraOwnershipTest" time="0.075"/>
+  <testcase name="closeFailureRetainsOwnershipUntilActualClosedCallback" classname="com.example.CameraOwnershipTest" time="0.064"/>
+  <testcase name="cancellationBeforeConfigurationCallbackClosesLateSession" classname="com.example.CameraOwnershipTest" time="0.066"/>
+  <testcase name="openErrorOwnsAndClosesDeviceUntilClosedCallback" classname="com.example.CameraOwnershipTest" time="0.062"/>
+  <testcase name="closeAcknowledgmentGatesDependencyCleanupAndRecorderTermination" classname="com.example.CameraOwnershipTest" time="0.104"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

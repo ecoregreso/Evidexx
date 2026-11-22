@@ -1,0 +1,28 @@
+{
+  "schema": "eviddex-native-v2",
+  "blockHash": "3e85394108e82ce836fbf0e13b46b3c138683db11fabaee8e9797fea8be4c4b3",
+  "chunksCount": 16,
+  "captureState": "sealed",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "cloudStorageKey": "users\/27WPdzNXUHYT10gJ2kdPIIG7Nru1\/evidence\/6380d57e-2bcc-4551-a5cb-7cd4d89cf944\/package_1b35029f81de5e2d53e26961dd047456897805543e277924b60b1b4dffd1806f.zip",
+  "packageSha256": "1b35029f81de5e2d53e26961dd047456897805543e277924b60b1b4dffd1806f",
+  "backedUpAt": null,
+  "mediaType": "video",
+  "manifestSha256": "7ae8d1db5dbf653592f4e3e7015d13a3b0a92583e1d2a9341ae59c806e33c899",
+  "manifestStorageKey": "users\/27WPdzNXUHYT10gJ2kdPIIG7Nru1\/evidence\/6380d57e-2bcc-4551-a5cb-7cd4d89cf944\/manifest_7ae8d1db5dbf653592f4e3e7015d13a3b0a92583e1d2a9341ae59c806e33c899.json",
+  "title": "Incident #EVD-20261011-135038",
+  "userId": "27WPdzNXUHYT10gJ2kdPIIG7Nru1",
+  "transcriptPreview": "Video with audio stream initiated at 2026-10-11T20:50:38.098Z.\nMachine transcript: English\/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.\n[+00:05.481–+00:09.734] Speaker 1 (estimated): \"He began a confused complaint against the wizard who had vanished behind the curtain on the left.\" [language=en; confidence=unavailable]\n[+87s] BOOKMARK: Live cloud checkpoint - \n[+00:12.788–+00:16.585] Speaker 2 (estimated): \"Grabada por Rafael Ernesto Morán, el Salvador\" [language=es; confidence=unavailable]\n[+00:18.407–+00:19.977] Speaker 2 (estimated): \"segunda parte\" [language=es; confidence=unavailable]\n[+00:20.030–+00:29.987] Speaker 2 (estimated): \"El ingenioso caballero Donkey Hote de la Mancha, por Miguel de Servantes Sáberra, capítulos 33 y 34.\" [language=es; confidence=unavailable]\n[+00:33.227–+00:34.745] Speaker 1 (estimated): \"He began a confused complaint against him.\" [language=en; confidence=unavailable]",
+  "speakerLabels": "acoustic estimates",
+  "transcriptIncluded": true,
+  "caseNumber": "EVD-20261011-135038",
+  "bookmarkCount": 1,
+  "totalBytes": 3559063,
+  "id": "6380d57e-2bcc-4551-a5cb-7cd4d89cf944",
+  "durationMs": 87932,
+  "cloudSynced": true,
+  "timestamp": 1791751838098
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.CallCaptureEvidenceTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-14T10:40:52.551Z" hostname="iPhone" time="1.942">
+  <properties/>
+  <testcase name="v2SealRejectsEditedCallerConsentBookmarkAndTranscript" classname="com.example.CallCaptureEvidenceTest" time="0.321"/>
+  <testcase name="metadataAndScriptAreCommittedBeforeMicrophoneStarts" classname="com.example.CallCaptureEvidenceTest" time="0.155"/>
+  <testcase name="microphoneFailureNeverPublishesCaptureReady" classname="com.example.CallCaptureEvidenceTest" time="0.119"/>
+  <testcase name="failedCaptureEventKeepsExactErrorAndCallContextWhenCallbackStartsNewSession" classname="com.example.CallCaptureEvidenceTest" time="0.178"/>
+  <testcase name="ordinaryAudioAndVideoRemainFreeOfCallMetadataAndLateNoticeCannotBookmarkAnotherSession" classname="com.example.CallCaptureEvidenceTest" time="0.292"/>
+  <testcase name="pausedReplayRetainsCallContextAndLaterRetrySealsTheSameMetadata" classname="com.example.CallCaptureEvidenceTest" time="0.225"/>
+  <testcase name="decodeLeavesLegacyAndMalformedMetadataUninterpreted" classname="com.example.CallCaptureEvidenceTest" time="0.056"/>
+  <testcase name="finalCaptureEventKeepsExactRequestAndImmutableOutcomeWhenCallbackStartsNewSession" classname="com.example.CallCaptureEvidenceTest" time="0.193"/>
+  <testcase name="validationRejectsUnconfirmedConsentFutureTimeAndScriptInjection" classname="com.example.CallCaptureEvidenceTest" time="0.089"/>
+  <testcase name="metadataRoundTripsProvidedDetailsAndTruthfulCaptureClaims" classname="com.example.CallCaptureEvidenceTest" time="0.05"/>
+  <testcase name="legacySubjectDetailsSurviveRecoveryWithoutBeingConvertedToCallMetadata" classname="com.example.CallCaptureEvidenceTest" time="0.164"/>
+  <testcase name="invalidCallModeOrConsentCreatesNoSessionCaptureOrIncident" classname="com.example.CallCaptureEvidenceTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

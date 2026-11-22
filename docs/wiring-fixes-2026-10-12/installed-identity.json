@@ -1,0 +1,10 @@
+{
+  "serial": "emulator-5586",
+  "package": "com.aistudio.eviddex.rkqvwz",
+  "androidApi": "35",
+  "abi": "x86_64",
+  "avd": "eviddex-wiring-20261012",
+  "installedBaseApk": "/data/app/~~t1sICnubr4utVVpM8iKgOg==/com.aistudio.eviddex.rkqvwz-E5J5LGkFAmMULu6IJZzmxQ==/base.apk",
+  "installedApkSha256": "31ef156dc1edca27c0f5a8634e895617f9a67500c2941c10323b386c7892bf47",
+  "matchesTestedProductionApk": true
+}

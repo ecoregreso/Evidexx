@@ -1,0 +1,1022 @@
+{
+  "firebase-blueprint.json": {
+    "bytes": 4900,
+    "sha256": "dfaa1d23eff95a1a16aa79b0820f69ac7ba823712aeccacc0ca2e90b41ba11b4"
+  },
+  "firestore.rules": {
+    "bytes": 2478,
+    "sha256": "13024ee145d3e0ea5b5a9175bc21a16c9b8bec668973cc270e4daea88405b323"
+  },
+  "public/favicon.ico": {
+    "bytes": 16958,
+    "sha256": "bd2a7fbd5fbe408e34e26b1f3312105f3f5d0f967bec2e40d1adb10f2be60354"
+  },
+  "public/pwa-512x512.png": {
+    "bytes": 48657,
+    "sha256": "7a4ebea723f35300850345986ff02ac5bf09067fa5232cee801c91452974fd1e"
+  },
+  "public/pwa-192x192.png": {
+    "bytes": 11303,
+    "sha256": "178d82e57bc3f54f7f8deba1a1b3a824a00c4776b3e0078670619fe65ec8157c"
+  },
+  "public/Assets/eviddex_logo.png": {
+    "bytes": 227555,
+    "sha256": "c539c02a8f16665a054ef4bf23cc2695862ebeadc5ec870e32d68dec73386a10"
+  },
+  "public/Assets/background.png": {
+    "bytes": 1218267,
+    "sha256": "1127374ecee316f30eba23398efd4bf5baba3c8a33bff3c5dc3ab88728669049"
+  },
+  "public/apple-touch-icon.png": {
+    "bytes": 10326,
+    "sha256": "73023aa63a880ca386aa01fa5b4efc91b215af00daa2cd1842604a0a510f7e58"
+  },
+  "public/icon.svg": {
+    "bytes": 1899,
+    "sha256": "0435fa6994ac1ab6169f83bdb1fe0d350919e9514a82717342809c1206ca7b8c"
+  },
+  "public/pwa-maskable-512x512.png": {
+    "bytes": 36283,
+    "sha256": "18b1cc375d647413ae152e57ee8fd7d1b9066de15a94f3998adc91779041e478"
+  },
+  "index.html": {
+    "bytes": 1931,
+    "sha256": "25e336b5d2db9fd9cabc7b78f53dfb877593c3fbba712bf4719d3f002c10a281"
+  },
+  "gradle/libs.versions.toml": {
+    "bytes": 7206,
+    "sha256": "d87b3bc49cbf46667304f40ec59afb0038bab22dbcfde6a22d8c74d23d922ed5"
+  },
+  "gradle/wrapper/gradle-wrapper.properties": {
+    "bytes": 252,
+    "sha256": "10af740d6d50f4c4294ae3e3c2e593dbf9b5a03bf25ed0a955155ade7a1bc387"
+  },
+  "gradle/wrapper/gradle-wrapper.jar": {
+    "bytes": 43764,
+    "sha256": "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172"
+  },
+  "gradle/gradle-daemon-jvm.properties": {
+    "bytes": 1138,
+    "sha256": "6c13aa5ba36690ccfbbb25a8807d01d98c15833e446d7ae82ddc726472cb8ef7"
+  },
+  "README.md": {
+    "bytes": 4680,
+    "sha256": "c85978ed993eb065f60d534d0c67e98f4b1d2297c406b3ecdb52d89f403e6b43"
+  },
+  ".env.example": {
+    "bytes": 445,
+    "sha256": "b6d12c728de0aac8b0bc6239e53aa8088c1431bcb4f9a3d61e5e8a2df1c7c400"
+  },
+  "src/types/evidence.ts": {
+    "bytes": 3967,
+    "sha256": "821d73092eb06f28ef0c4421049a4309dd641df8442a0e1018766e919bccccf2"
+  },
+  "build.gradle.kts": {
+    "bytes": 361,
+    "sha256": "aae50bb56871bbe6495e5fad0c011ae00ba6da06678ed4b5f7299bbf296a7f54"
+  },
+  "tsconfig.json": {
+    "bytes": 564,
+    "sha256": "80a40b629ded69c08d02450526be12d229323c90f543c2be25c59e00bb16622f"
+  },
+  "src/lib/firebase.ts": {
+    "bytes": 4744,
+    "sha256": "cc44629f8a27fd129d0ea30d302bc21bf975e43682593dc8a6b0a70cc00dfee3"
+  },
+  "gradlew": {
+    "bytes": 267,
+    "sha256": "a4890bcf7b628aec44b38963f24d6200b4e0ef23412bc464fa602b2bc787054f"
+  },
+  "metadata.json": {
+    "bytes": 381,
+    "sha256": "8dc8407090426d57aa0a11d803ba3de27479004900a37c59733e27d3552f6f7a"
+  },
+  "server.ts": {
+    "bytes": 48527,
+    "sha256": "5fb6eee03d06c8db74fb3a1d0b095a6812c27ac01788af45ef3089c3182f6bc7"
+  },
+  ".gitattributes": {
+    "bytes": 122,
+    "sha256": "6b809e2351768dca22d6ffb5bb3891dd735e0ba4ca0e04ff84ca67d41d6d3a36"
+  },
+  "package.json": {
+    "bytes": 1046,
+    "sha256": "c1b016bb09280b98d059434bde0011de8a570611d3af766ffca8062d699ae9a3"
+  },
+  "src/components/VaultView.tsx": {
+    "bytes": 32888,
+    "sha256": "1fae7597fdcae16850d6cd207bcd2d92e0bc05d53f2ed441d17e1f903e6a47e6"
+  },
+  "src/components/IncidentReportModal.tsx": {
+    "bytes": 9315,
+    "sha256": "28383d9f4fa9d31cd2ffa0ef8b59641766de56069cd236223daf9f52cd347d06"
+  },
+  "src/components/RecorderView.tsx": {
+    "bytes": 52200,
+    "sha256": "762bd1e36c0ff8692971f52f5a49f8f60178aecc69b94f17b8420db1b6801e3c"
+  },
+  "src/components/ForensicChatbot.tsx": {
+    "bytes": 74394,
+    "sha256": "ba1491c016206103b41e1ab39a8451f42f3efe5c8c56051774497eceb576f41b"
+  },
+  "src/components/PinLockModal.tsx": {
+    "bytes": 7192,
+    "sha256": "363d8024424854b5a2822afd39ed03b460516d12be521426e4c5f8af5586c8d7"
+  },
+  "src/components/Header.tsx": {
+    "bytes": 14786,
+    "sha256": "b7d2493e8bb9d2cc23fc3e129c6aad83031f2aa659fc7545c9b8fd43ccf41e06"
+  },
+  "src/components/ReportModal.tsx": {
+    "bytes": 25790,
+    "sha256": "19eb4603e0703f8fc652751199f78160b11173afbbc614ebd1ba511e3209fbea"
+  },
+  "src/components/SettingsView.tsx": {
+    "bytes": 25240,
+    "sha256": "17018cc2e05316daa126696ebbfd49c9288bfde82e663bc58adbc9a3c83c59a1"
+  },
+  "src/components/LedgerView.tsx": {
+    "bytes": 10072,
+    "sha256": "537ef542c2e2de7d698992fabe97a4aeea5d459f2327294986840be737040bef"
+  },
+  "src/components/CalculatorOverlay.tsx": {
+    "bytes": 16933,
+    "sha256": "56857e09ebfa9f9de201c3f603c2cfbe6360f92be758c79ecc37759435ff2667"
+  },
+  "src/components/TranscriberStudio.tsx": {
+    "bytes": 36923,
+    "sha256": "a8700195ce5186302c529b81600240f47c29e6f64aa5685e6a4dabd742abd116"
+  },
+  "src/components/VisualTimelineView.tsx": {
+    "bytes": 18696,
+    "sha256": "f678a84c337febdc37ffd48125143946ed4d9392b6043ecc1fb05e2945e33c86"
+  },
+  "src/components/DownloadModal.tsx": {
+    "bytes": 12625,
+    "sha256": "3397aec7b6b0482526509c85f2cdb4540d29a63823598de00870087f05d19f51"
+  },
+  "src/components/SubscriptionPaywall.tsx": {
+    "bytes": 17786,
+    "sha256": "2014693bf0c669d6be9593d771ef54764f36b37ab272d27b7bad51837b796357"
+  },
+  "src/components/AuthModal.tsx": {
+    "bytes": 11108,
+    "sha256": "6120143999470017b86d5efc80f32b47e612baddfd37cd7c3c2d1c9cf7c3154e"
+  },
+  "scripts/build-apk.js": {
+    "bytes": 6615,
+    "sha256": "17e8184652ef29aa3334b9e9d2919368677c85b14b556f3785501aff3b5051fa"
+  },
+  "src/hooks/usePWAInstall.ts": {
+    "bytes": 1935,
+    "sha256": "00ceef1697ec2348e52a6a7658d6074a7b6360d66ee13c5d6013690860566666"
+  },
+  "src/index.css": {
+    "bytes": 4549,
+    "sha256": "efbf0cf1ce384523e87c838749b772e1a89d3203d3d0372d3d423c50215ead68"
+  },
+  "Assets/eviddex_logo.png": {
+    "bytes": 227555,
+    "sha256": "c539c02a8f16665a054ef4bf23cc2695862ebeadc5ec870e32d68dec73386a10"
+  },
+  "Assets/background.png": {
+    "bytes": 1218267,
+    "sha256": "1127374ecee316f30eba23398efd4bf5baba3c8a33bff3c5dc3ab88728669049"
+  },
+  "src/services/db.ts": {
+    "bytes": 12832,
+    "sha256": "978da076f1461d8e00ca7e70cc768567aea86ca5affc12ba861f97ff1cf497c0"
+  },
+  "src/services/legalPdfGenerator.ts": {
+    "bytes": 27408,
+    "sha256": "9045cc46021c24a201f0d7a30104b0de5e779b57ed73f8e2e0fe2835889e5a64"
+  },
+  "src/services/firebaseDb.ts": {
+    "bytes": 12955,
+    "sha256": "c2f69793bc31f112a2a231df662c116b43414eea0bda2c171d70d21767966725"
+  },
+  "src/services/cryptoLedger.ts": {
+    "bytes": 11967,
+    "sha256": "1d7f4ea8b76fd0bfa49300246b1d70ef8e97f270e0cc8ac8e13cd503ee0f0a35"
+  },
+  "src/services/speechTranscription.ts": {
+    "bytes": 26321,
+    "sha256": "5d766bb6605511dce9b81f0b5d6a113aa3c5adadcad60a364e2c8e8c2647b07e"
+  },
+  "src/services/backgroundService.ts": {
+    "bytes": 9694,
+    "sha256": "02b7e4938c87295666d0fb0e524c6c27688601da345f985befd1e5567c11a53c"
+  },
+  "src/main.tsx": {
+    "bytes": 231,
+    "sha256": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b"
+  },
+  "src/App.tsx": {
+    "bytes": 35128,
+    "sha256": "397017c9f255d504126d2a447b0ed30886eeb169b507ac2088fc5fb8be551352"
+  },
+  "firebase-applet-config.json": {
+    "bytes": 564,
+    "sha256": "aa4f314c0162ae54b2e924b8ca21ca2ce7f1473149ae2d876c127f774bc73d98"
+  },
+  "untitled.tsx": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "settings.gradle.kts": {
+    "bytes": 547,
+    "sha256": "7ef02bf719b089187d5a25d28a57241a38f8c3dc3964708b6612177cd1a20dcf"
+  },
+  "gradle.properties": {
+    "bytes": 1620,
+    "sha256": "3bea65a20748078bcedd7e157f77b97842564261e06e2a69b1a7ba76b3077afe"
+  },
+  "vite.config.ts": {
+    "bytes": 3070,
+    "sha256": "d6e6d072536565d632879da64dcad72001a6fa4f5159b3b35a78351233e17bdb"
+  },
+  "firebase.json": {
+    "bytes": 302,
+    "sha256": "32941e3c70edf94c77377ba4dcee3aff3bfe7c6d3a78267123edf301d7b64126"
+  },
+  "cloud/storage.rules": {
+    "bytes": 1049,
+    "sha256": "9305d173ded646d7dcf97e85e52f5b7821e84b3387064df79597c46a4da75563"
+  },
+  ".github/workflows/android-verification.yml": {
+    "bytes": 1731,
+    "sha256": "8f559a71c4201147480c5a854effe0aef47d27065557d1794dad79fa5c61de54"
+  },
+  ".gitignore": {
+    "bytes": 126,
+    "sha256": "b48061d950b5a35f00856a9e8299a9d26584435e6a2c11386c4e13d3b71aae38"
+  },
+  "bun.lock": {
+    "bytes": 188761,
+    "sha256": "e76a9792d8da2c217d7d75d6e487693b9f9eab8cab02ab27c5508219e4e3e98d"
+  },
+  "cloud/tests/rules.test.mjs": {
+    "bytes": 2873,
+    "sha256": "06d08e3add8abf3af758e60693dbbbe79e3c5b6df1fb3a89cd64494daa41fbee"
+  },
+  "cloud/tests/package.json": {
+    "bytes": 155,
+    "sha256": "8d89616b4bafdd03e7563df525ca44235190127cf033199a8daad54a9739aaf6"
+  },
+  "cloud/tests/package-lock.json": {
+    "bytes": 41680,
+    "sha256": "72734c0076bf2621c6f2a6275195bc6b8b2674daa0c18ccaa7178f56bcc9b2d3"
+  },
+  "app/proguard-rules.pro": {
+    "bytes": 751,
+    "sha256": "1cf8c57e8f79c250b0af9c1a5a4edad71a5c348a79ab70243b6bae086c150ad2"
+  },
+  "app/build.gradle.kts": {
+    "bytes": 6232,
+    "sha256": "7791965055876fec493b51400095cd3b8839d425f54202f7f04be3d4631ff40b"
+  },
+  "app/.gitignore": {
+    "bytes": 7,
+    "sha256": "5b46eb48d96e8571e8c93e4ef4f6ffbe6807b6d7350664a36a064e1167a32718"
+  },
+  "app/libs/sherpa-onnx-1.12.14.aar": {
+    "bytes": 39988286,
+    "sha256": "5a629a899888cb2760e245d9d5340858b15591aee7fa13644cf57199ff2829b9"
+  },
+  "tools/verify-evidence.mjs": {
+    "bytes": 1369,
+    "sha256": "c9c9eb6025f626a61263f02a152bad83f647785ae0c5941ee10d7a9b175f389c"
+  },
+  "tools/inject_emulator_microphone.py": {
+    "bytes": 3135,
+    "sha256": "5ed9521b9c2f2cdf1a129bfd6cf65acfce745e4ed7698ded51463eaeded33ef9"
+  },
+  "tools/verification/nativeEvidenceIntegrity.mjs": {
+    "bytes": 5113,
+    "sha256": "9a6ea87a0f5d47725ae76704d4306f5b2982f2baa67335de87ed9c8e5f605f2f"
+  },
+  "tools/verification/nativeEvidenceIntegrity.ts": {
+    "bytes": 5524,
+    "sha256": "2d94554c66704a56bb8f4cff60ac2a88513b92fa7104d4cb1dfc6c59702d918c"
+  },
+  "app/src/androidTest/assets/two-speakers.wav": {
+    "bytes": 928524,
+    "sha256": "4ef3b78ec1a50caa7eedea0ed0e2aeb5998303ed13a0dc6d0607eb6ce9714571"
+  },
+  "app/src/androidTest/assets/two-speakers.mp4": {
+    "bytes": 2159053,
+    "sha256": "fc77b1457f6bbcdcd35f99714ac01b8df42e254011172e745fa0f3826ffc4fe7"
+  },
+  "app/src/main/java/com/example/EviddexApplication.kt": {
+    "bytes": 3650,
+    "sha256": "6ffc5ee6764795ef73ea976d9dbe8ed7fd3ee69f6ad9c1991c9f5b0bdd9e0f46"
+  },
+  "app/src/androidTest/assets/english-chunks/audio_0.wav": {
+    "bytes": 445930,
+    "sha256": "6985dc44d84eb9d0409429ef958b02e6016070fc3738adb5ae2beeae42d5bbbc"
+  },
+  "app/src/androidTest/assets/english-chunks/audio_5.wav": {
+    "bytes": 352172,
+    "sha256": "f38046c550d2e891ee333e1e8f4af50c7beda4f9b96c24df69091cd56c3bddbd"
+  },
+  "app/src/androidTest/assets/english-chunks/audio_2.wav": {
+    "bytes": 440372,
+    "sha256": "7ce7c7aded80f6ce904b67db25c42149427718411707440a6ba9321620f8230a"
+  },
+  "app/src/androidTest/assets/english-chunks/audio_3.wav": {
+    "bytes": 440374,
+    "sha256": "93649eb3ed6f88d4fff3576f7326925c1ea0458aa9fa326849c4311dde479b3f"
+  },
+  "app/src/androidTest/assets/english-chunks/audio_4.wav": {
+    "bytes": 440372,
+    "sha256": "082901e5cf0842a281b84531e6907f85f690020be808b1f8d8945dbffc08ebe3"
+  },
+  "app/src/main/java/com/example/pdf/LegalPdfGenerator.kt": {
+    "bytes": 3039,
+    "sha256": "d9e45b27c0633a66c66ba7b1afdc1336d3233615b89dfddbc6854596af3df143"
+  },
+  "app/src/androidTest/assets/english-chunks/audio_1.wav": {
+    "bytes": 440372,
+    "sha256": "c39393d815e39f9ea080f3c8f33c9597e189c386b46eb6b42f1a6514d9e4649c"
+  },
+  "app/src/main/java/com/example/pdf/EvidenceReport.kt": {
+    "bytes": 3294,
+    "sha256": "0e8cea8e773251c10815a84d284c1e0b58e9e9ddf3eaf635b8d27c259711f810"
+  },
+  "app/src/androidTest/assets/language-switch-overlap.wav": {
+    "bytes": 544044,
+    "sha256": "6b6f11e62a74a70f87ac094fb3c9e013d450666b66c3d30c24791ebe2b54d9ba"
+  },
+  "app/src/androidTest/assets/spanish.wav": {
+    "bytes": 603128,
+    "sha256": "116506c448321e62791dd97706534106063ba9e16435d4546427d9d80f621b83"
+  },
+  "app/src/androidTest/assets/mixed-languages.mp4": {
+    "bytes": 2677051,
+    "sha256": "458b939f43008e36862d331b6ad911050484397fa721d76253df7b71e3fc2283"
+  },
+  "app/src/androidTest/assets/mixed-languages.wav": {
+    "bytes": 1108844,
+    "sha256": "e540f4cf32f6ca7b9690ca7aa7c76f62956fc1ac1f606214667fb036d385db08"
+  },
+  "app/src/androidTest/java/com/example/EncryptedStorageTest.kt": {
+    "bytes": 3214,
+    "sha256": "5748fcb613e1938121f341b3da099adbeff7f00857af803d8f346f74d61e4d1a"
+  },
+  "app/src/androidTest/java/com/example/EightDefectDeviceTest.kt": {
+    "bytes": 7992,
+    "sha256": "9614bddb1069e966926bb09a262cc8cf933fa2b71f1abcfab6b396d85bff20e3"
+  },
+  "app/src/androidTest/java/com/example/CallSpeechDiagnosticsTest.kt": {
+    "bytes": 12209,
+    "sha256": "9f684a36e3bee793f83e514801933367632992dd07ea94f77d5a22da902e44d1"
+  },
+  "app/src/androidTest/java/com/example/LiveCloudCaptureTest.kt": {
+    "bytes": 7654,
+    "sha256": "98badb2735db27bdadf5031b75677ab271e7ea1be066116aa258290bc73a3cfe"
+  },
+  "app/src/androidTest/java/com/example/TranscriptExportTest.kt": {
+    "bytes": 2896,
+    "sha256": "f0fca23a8cc8d393393129b2972e2650d40af96f78e9d1d7f2467b8ed7f6643e"
+  },
+  "app/src/androidTest/java/com/example/TwelveWiringDeviceTest.kt": {
+    "bytes": 18894,
+    "sha256": "73e8e0c5bf9665d46098a0848b04461b5300a6296d8e5703c015ccd1640df528"
+  },
+  "app/src/androidTest/java/com/example/PendingSpeechCloudTest.kt": {
+    "bytes": 8065,
+    "sha256": "9bb449d2ef15bfca85944b297eb5457aa2c78371d12785f8be41fcdab41ec069"
+  },
+  "app/src/androidTest/java/com/example/BilingualCloudTest.kt": {
+    "bytes": 12005,
+    "sha256": "8c64c3ac66e4554dbc324b68e8c20cdaeac921dbb8dee5a9b45cd7562b1eb523"
+  },
+  "app/src/androidTest/java/com/example/PendingRetryUiTest.kt": {
+    "bytes": 11411,
+    "sha256": "219bfda731272a3b42757aaf4c9711d8a7664c5136ce87b46211904a971049b8"
+  },
+  "app/src/androidTest/java/com/example/DesktopParityTest.kt": {
+    "bytes": 11282,
+    "sha256": "38967e1ee331d3e085ef13d7eba44724f14e29712a3cc3cd97497b8147a96e67"
+  },
+  "app/src/androidTest/java/com/example/LiveUiActions.kt": {
+    "bytes": 1127,
+    "sha256": "5f62e047fcbf1af9a1ccb616436290cd2e3731398eed1f477a7e9cb7ea45f65e"
+  },
+  "app/src/androidTest/java/com/example/PreservationTest.kt": {
+    "bytes": 2705,
+    "sha256": "1205f9a878f8b0b86a02ed8e0eb7db3fe486e2df2eda64436a8eff882f154d83"
+  },
+  "app/src/androidTest/java/com/example/CaptureRecoveryTest.kt": {
+    "bytes": 3031,
+    "sha256": "22f2d678350b75f1c381c91aaf26f79198cb283152c48224fe36a74c89e6e353"
+  },
+  "app/src/androidTest/java/com/example/TestVaultSetup.kt": {
+    "bytes": 10647,
+    "sha256": "f00b3399726267ac8aa780a95eb641c47827ad6a39f03b0963d7c9620f319d89"
+  },
+  "app/src/androidTest/java/com/example/EvidenceLogRefreshTest.kt": {
+    "bytes": 2724,
+    "sha256": "1cff1f1d1877ca48de143d471f43c72cd58978be5c54be8efbe1f9fae611a87e"
+  },
+  "app/src/androidTest/java/com/example/CloudRestoreTest.kt": {
+    "bytes": 1696,
+    "sha256": "dce4c3cf99f73b6f73c3416d7eed8cc272ebe8428e5e0b2323704c7491000b79"
+  },
+  "app/src/androidTest/java/com/example/RecorderServiceTest.kt": {
+    "bytes": 6626,
+    "sha256": "2d863027bd3b4862c9f864814fa56acc84e342e4f5e1f89c670d24075161a17e"
+  },
+  "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt": {
+    "bytes": 643,
+    "sha256": "c6ef958cafb00dbec798a71f5be604e9cf56189676312bea40f63dd07ca0d674"
+  },
+  "app/src/androidTest/java/com/example/LiveProgressiveCloudTest.kt": {
+    "bytes": 12989,
+    "sha256": "3076355046c5295cd83767da55fbc21816706a343427966952dd24179949e9bd"
+  },
+  "app/src/androidTest/java/com/example/RecoveryPlatformTimeoutTest.kt": {
+    "bytes": 6738,
+    "sha256": "49bdecdefd30d14a9ec3d6405508941ff2f1e3a9acee16facf2f4a0f344243c5"
+  },
+  "app/src/androidTest/java/com/example/VideoEvidenceTest.kt": {
+    "bytes": 16295,
+    "sha256": "be1579435149666625098fd79619cdecb003ad16ddf928e00af724b72b9e5b97"
+  },
+  "app/src/androidTest/java/com/example/LiveTranscriptScriptTest.kt": {
+    "bytes": 8889,
+    "sha256": "f2f284a561f45f0f7b2b327664ebc46f1325d3d046ab9cd0921d419873419938"
+  },
+  "app/src/androidTest/java/com/example/CallLiveSpeechTest.kt": {
+    "bytes": 12539,
+    "sha256": "0a26fd0676b2a0d91e87e086467ef78f0cc1fe25463c95d193e2b4d824113c85"
+  },
+  "app/src/androidTest/java/com/example/CallCaptureCloudTest.kt": {
+    "bytes": 17241,
+    "sha256": "db66b0e65055307e0f968f93f31f7d8fb4dacf6acb5bc154bfcb41f85ab6f2d1"
+  },
+  "app/src/androidTest/java/com/example/SpeechLanguagesTest.kt": {
+    "bytes": 1961,
+    "sha256": "347183a925a0b063c48663e67823a3f63e14fadc7a11326bc7311c6b067aee4f"
+  },
+  "app/src/androidTest/java/com/example/ProductionSecurityTest.kt": {
+    "bytes": 4714,
+    "sha256": "3a8bf649a5cbfab05dfe20ec0cc09f6fe31ab519a8c6a75de7d18b25fd6a6532"
+  },
+  "app/src/androidTest/java/com/example/CloudResumeTest.kt": {
+    "bytes": 3504,
+    "sha256": "e845d274a64f8d1ccde67ed3c7b601035859aec861c0f0017290adb8ea4c9e85"
+  },
+  "app/src/main/java/com/example/security/DeviceCipher.kt": {
+    "bytes": 2104,
+    "sha256": "32bb09777ff5e4eb32574ea24b27d3e02c01ed4910308372feffec57aa508cf8"
+  },
+  "app/src/main/java/com/example/security/VaultAccess.kt": {
+    "bytes": 6172,
+    "sha256": "a1eda8353a800d8260de7a86ee8f2a2684963478079e1090a8e5ce2aadef4f8b"
+  },
+  "app/src/main/java/com/example/security/VaultUnlockPanel.kt": {
+    "bytes": 5265,
+    "sha256": "5abd849bec541c79af7c42ee8ccff595000d0b38e40ee8a31b0cc6b6152d30f6"
+  },
+  "app/src/main/java/com/example/security/EncryptedDatabase.kt": {
+    "bytes": 5215,
+    "sha256": "b34490b4b71f382c6e816c9fe1fedf82d71cf2fa6ddb625311beb3e32127bac2"
+  },
+  "app/src/main/java/com/example/security/EvidenceFiles.kt": {
+    "bytes": 3585,
+    "sha256": "8b05630413353d2295038eb772a55c4ebe42d9594d0e38519e3fe767d6b99bd9"
+  },
+  "app/src/androidTest/java/com/example/data/local/DatabaseSeeder.kt": {
+    "bytes": 9930,
+    "sha256": "9e4bbe71aa0582db006670a04ae7d3b4e85b144a35e26c256c1ee9127f83b293"
+  },
+  "app/src/main/java/com/example/recorder/RecoveryArtifacts.kt": {
+    "bytes": 4203,
+    "sha256": "c1980e39b2e41db8c723defa8d67acda145f1d3226a270cef8c8cefaa09b317e"
+  },
+  "app/src/main/java/com/example/recorder/RecordingSources.kt": {
+    "bytes": 1311,
+    "sha256": "753c66b5f354c709de842e07bd03682dfa2b09bd8ac9eff009567ec736dafb89"
+  },
+  "app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt": {
+    "bytes": 38427,
+    "sha256": "76d03998234619d051264d6a5b51daabab7715c33969f8eb6e547770b07d7fe4"
+  },
+  "app/src/main/java/com/example/recorder/EncodedSegmentWriter.kt": {
+    "bytes": 3952,
+    "sha256": "b6c475c3d2e1996fe619bf875f9115fc2b115edc6e5bc2f60c5ef1e7e0366d62"
+  },
+  "app/src/main/java/com/example/recorder/RecordedAudioDecoder.kt": {
+    "bytes": 6054,
+    "sha256": "2c736f6d4d416b464c84ac90ef2de2d3b419111f9a33e1ab16b336436d1303b3"
+  },
+  "app/src/main/java/com/example/crypto/LedgerVerifier.kt": {
+    "bytes": 6506,
+    "sha256": "78887fee6b5513b5ff2d5e867498dcb67f9fe9bd6fd81ff6dad7bb3c573d455b"
+  },
+  "app/src/main/java/com/example/recorder/SpeakerClusterer.kt": {
+    "bytes": 1603,
+    "sha256": "c8802099b64d8a72be519e45d78a0e112970806bececd0e5aaebcd1921b3e2fa"
+  },
+  "app/src/main/java/com/example/crypto/Sha256Util.kt": {
+    "bytes": 1400,
+    "sha256": "7df81078b0ab20596267a85a40b1c65ee9e55f748e93eb5b44f9753dea37a5b2"
+  },
+  "app/src/main/java/com/example/recorder/AudioChunkRecorder.kt": {
+    "bytes": 9415,
+    "sha256": "6a3634c1740779223bb2ae26cf864c7289bcad85ef777d0168c074fca6620f68"
+  },
+  "app/src/main/java/com/example/crypto/VerificationReceipts.kt": {
+    "bytes": 4862,
+    "sha256": "27c430eb84574b87cbb858553ea0f05b9a66fd40c492a14ba08f617817cf0ce7"
+  },
+  "app/src/main/java/com/example/recorder/PcmUpsampler.kt": {
+    "bytes": 1504,
+    "sha256": "c50af7965f2eb1b4d48226611ae02fc16b8d6fe6f1bb9ffa02bfc1ff1743d31c"
+  },
+  "app/src/main/java/com/example/crypto/EvidenceSeal.kt": {
+    "bytes": 2631,
+    "sha256": "9c267dd2049c4babf086c24232efa6cb7194462cf65961bdbf363900141277bb"
+  },
+  "app/src/main/java/com/example/recorder/VideoChunkRecorder.kt": {
+    "bytes": 26388,
+    "sha256": "54ec193b19da4cd85797d1cf39fa3f65f6a178a274733d0f3b0243a5cd6d827a"
+  },
+  "app/src/main/java/com/example/crypto/MerkleTreeUtil.kt": {
+    "bytes": 865,
+    "sha256": "db69caf7ef0e372ed4471e9a48ee4be2382b032ba667eb586b4ef351aaeb6118"
+  },
+  "app/src/main/java/com/example/recorder/ForensicVoiceTranscriber.kt": {
+    "bytes": 14221,
+    "sha256": "4ee4f09672735d4d067b93eae0b9cc892ca5a33a9621b0e5ae80db7e3e7a2db3"
+  },
+  "app/src/main/java/com/example/recorder/CaptureRecovery.kt": {
+    "bytes": 4685,
+    "sha256": "cf59fe7ac94435cb3924db628336713ff773f00410c7aa869083d19fe81156fe"
+  },
+  "app/src/main/java/com/example/MainActivity.kt": {
+    "bytes": 15162,
+    "sha256": "de332e2a17e2ad6516f60cfee75d26c7289d63f3f4c67a48b6fb93486343af43"
+  },
+  "app/src/androidTest/java/com/example/CallCaptureUiTest.kt": {
+    "bytes": 17877,
+    "sha256": "7d0eea8068bbe4f9db16513b18a1b8de62839058f2acdf5060002a709271ad9f"
+  },
+  "app/src/main/assets/speech2/model.int8.onnx": {
+    "bytes": 1540506,
+    "sha256": "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d"
+  },
+  "app/src/main/assets/speech2/base-encoder.int8.onnx": {
+    "bytes": 29120534,
+    "sha256": "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11"
+  },
+  "app/src/main/assets/speech2/base-decoder.int8.onnx": {
+    "bytes": 130672026,
+    "sha256": "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d"
+  },
+  "app/src/main/assets/speech2/embedding.onnx": {
+    "bytes": 26534365,
+    "sha256": "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94"
+  },
+  "app/src/main/assets/speech2/LICENSE": {
+    "bytes": 1061,
+    "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+  },
+  "app/src/main/assets/speech2/base-tokens.txt": {
+    "bytes": 816730,
+    "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+  },
+  "app/src/main/assets/cloud/firebase-config.json": {
+    "bytes": 569,
+    "sha256": "6b589815c8eae083a05542b2e0e6624553744e349ea0c93311fdf583deeb12ee"
+  },
+  "app/src/main/AndroidManifest.xml": {
+    "bytes": 3395,
+    "sha256": "18bf02aac4ccbb041d712be65b483ad4c0e7086567d0b7b71e90f40b147faaa9"
+  },
+  "app/src/main/java/com/example/export/EvidencePackageExporter.kt": {
+    "bytes": 8135,
+    "sha256": "80992935c93352ac95329573d61534341f69a76bca30bff4e8d549eb20a5e15a"
+  },
+  "app/src/main/java/com/example/telemetry/TelemetryManager.kt": {
+    "bytes": 7736,
+    "sha256": "a7b5e44c8bfd7163dca46b1f72f10e0a25b59a555701de8c62322088bbcfbc2f"
+  },
+  "app/src/main/java/com/example/export/TranscriptExports.kt": {
+    "bytes": 6264,
+    "sha256": "9db3d159fdda8cbc8f492103bd42a7dc1325075607d15177b8f001876466c12f"
+  },
+  "app/src/main/java/com/example/export/EvidenceReads.kt": {
+    "bytes": 863,
+    "sha256": "ed2d5410b2d64356aaa58c69cd2d7c58efde21aeb76134ebe1ca506b691018af"
+  },
+  "app/src/main/res/mipmap-mdpi/ic_launcher.webp": {
+    "bytes": 982,
+    "sha256": "846219e6f72fe9a6c104ca8919cbee36a101e7d2ff8da9da67b689a5888f060d"
+  },
+  "app/src/main/res/mipmap-mdpi/ic_launcher_round.webp": {
+    "bytes": 1772,
+    "sha256": "4e2c58b91de01130e6479e00cbbaaf6e77cd961dd2c8e303cf13cd077fa92632"
+  },
+  "app/src/main/java/com/example/service/RecoveryRequests.kt": {
+    "bytes": 6058,
+    "sha256": "214c930528787f6ab101a8cb336aee3e6f0345c14d3a875044bf8b1cee87afde"
+  },
+  "app/src/main/java/com/example/service/ForensicRecorderService.kt": {
+    "bytes": 22798,
+    "sha256": "e9aadbe1b6c5c218633e5cd4e1f9f948bda325248af19c7ad9a8448e993b2225"
+  },
+  "app/src/main/java/com/example/service/CallNoticePlayer.kt": {
+    "bytes": 792,
+    "sha256": "17f0caceacd0122b264858c4e572e03581211c31c97198adb25b80f5e2566b47"
+  },
+  "app/src/main/java/com/example/service/CaptureRequests.kt": {
+    "bytes": 6187,
+    "sha256": "dfeab131ab3998fe3da7a62dfcb623dc28c9e0594cc1ef7f9aa35c555330c6d9"
+  },
+  "app/src/main/java/com/example/service/RecorderServiceOperations.kt": {
+    "bytes": 2486,
+    "sha256": "ee5f9adb6abffad2f17838ab90609a240b4fb5aef13d836330190eadd09ad260"
+  },
+  "app/src/main/java/com/example/stealth/StealthPreferences.kt": {
+    "bytes": 972,
+    "sha256": "9262d0ca8416ec3beb3cea248cfa93d7f6df7d7fcc4d2b71d3c13bd77754b652"
+  },
+  "app/src/test/java/com/example/EightDefectRegressionTest.kt": {
+    "bytes": 10125,
+    "sha256": "b1d5aca6dc4d8f3f70da3781e49b281d61080e12936c6a8822f58a103602fbd5"
+  },
+  "app/src/test/java/com/example/EvidenceReportTest.kt": {
+    "bytes": 1261,
+    "sha256": "4e76b06a7211822984f2b1deb2ffc3c79b6a2eb18676dec00cca6395c12472ca"
+  },
+  "app/src/test/java/com/example/CallCaptureEvidenceTest.kt": {
+    "bytes": 19872,
+    "sha256": "c04be15b14359b7a1c7731fa64e3db96d07ce5762a67fda2c1d7bc2ddd07e8ee"
+  },
+  "app/src/test/java/com/example/PcmUpsamplerTest.kt": {
+    "bytes": 1018,
+    "sha256": "dd168668ef72ee99b1a43e81070c3b3b7a204ff1265c3f32ded1932f5295740c"
+  },
+  "app/src/test/java/com/example/SpeakerClustererTest.kt": {
+    "bytes": 1680,
+    "sha256": "1cbfaf58ee562b9b36d250c6534d18489ba4cfe34fde22f33241b0e167cd3efa"
+  },
+  "app/src/test/java/com/example/TwelveIssueRegressionTest.kt": {
+    "bytes": 22613,
+    "sha256": "0188ddb39e538275f34e1db1264ab89968a961367dc2b1c668a04d9cdeeda59c"
+  },
+  "app/src/test/java/com/example/ExampleRobolectricTest.kt": {
+    "bytes": 631,
+    "sha256": "ff95e2327b1b957f084e4dc515893cf9a33cca83e8970283c2e3ad9619ae2e8a"
+  },
+  "app/src/test/java/com/example/SpeechLeaseRecoveryTest.kt": {
+    "bytes": 1843,
+    "sha256": "a73291adeb8042f37dd09649e7aaefbf19e0c505bdd708902b3968e11de9a4c9"
+  },
+  "app/src/test/java/com/example/CallCaptureServiceTest.kt": {
+    "bytes": 10996,
+    "sha256": "c87cfef2a84df7d3c6eb91300f2de4d3d20bb9f9ef889a71efff8c972765bb7f"
+  },
+  "app/src/test/java/com/example/EvidenceIntegrityTest.kt": {
+    "bytes": 6971,
+    "sha256": "0bf69b545999c8fcd59c9d2a7527f073b76f008a706d51a917de6ae7fcc5663c"
+  },
+  "app/src/test/java/com/example/ExampleUnitTest.kt": {
+    "bytes": 1814,
+    "sha256": "922bcfdf0b7a3971c1cecf635a2ad4610aa4fa790c1a46d38a501f756b3cabe8"
+  },
+  "app/src/test/java/com/example/TranscriptEntryTest.kt": {
+    "bytes": 1362,
+    "sha256": "3a18dfec809371d913ffacdf81e11f2f34b31db7a4965e2a81e6a8fc4e639886"
+  },
+  "app/src/test/java/com/example/RecordingFinalizationTest.kt": {
+    "bytes": 23752,
+    "sha256": "44bfe7c9b033a2bb246f8cbeb3fdda1bccee2b588ff856de9047dce0be80d3df"
+  },
+  "app/src/test/java/com/example/AudioTimelinePlayerTest.kt": {
+    "bytes": 3958,
+    "sha256": "62b419757a3293275dabc21dd17eaeb356ad531251ee992680fc566bfe86c069"
+  },
+  "app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt": {
+    "bytes": 18712,
+    "sha256": "0f35aa92199020019afb6f5e3525082351bc0948ca61aef8c0005c6ea7b5fc6a"
+  },
+  "app/src/test/java/com/example/SpeechResamplerTest.kt": {
+    "bytes": 1348,
+    "sha256": "ae3311d5c9422ec53783b283b2fcc19ead6e3cfbfc9a277d016a17d79576f517"
+  },
+  "app/src/test/java/com/example/VaultAccessTest.kt": {
+    "bytes": 3486,
+    "sha256": "bd0a4a04a57c6e24e3a3e04d6a87e5345bff8ba5a2ab476e79c6c3c5cdc09643"
+  },
+  "app/src/test/java/com/example/EvidenceMigrationTest.kt": {
+    "bytes": 3942,
+    "sha256": "31c0086b852291a97d392fddb140408f24f2fc2f5740724c2dca295f2dfd2b22"
+  },
+  "app/src/main/java/com/example/cloud/ImportedEvidence.kt": {
+    "bytes": 12632,
+    "sha256": "40fed8e8d8394244f2b656b6c701c17be63cadb6bc4e0b0c7e839f66eda47841"
+  },
+  "app/src/main/java/com/example/cloud/CloudVaultRestore.kt": {
+    "bytes": 9062,
+    "sha256": "82d6f9aacbf1465b431b22ce9a373538376d22d2ce3a409b07e7c2d28c694e8f"
+  },
+  "app/src/main/java/com/example/cloud/CloudBackupUi.kt": {
+    "bytes": 9663,
+    "sha256": "27eb528edc2fe7915275778ea69622f8de126fb8a839e61cf256dd5fca3c4f91"
+  },
+  "app/src/main/java/com/example/cloud/EvidenceCloudBackup.kt": {
+    "bytes": 19319,
+    "sha256": "1f524100c32e768839e0cca0c24ef871da7184e973584499669f702c307dc440"
+  },
+  "app/src/main/java/com/example/ai/GeminiForensicAnalyst.kt": {
+    "bytes": 4474,
+    "sha256": "61fc372e64225a7dc95a40648c960c2cb0fdd274f7379d63162151375fc43b6d"
+  },
+  "app/src/main/assets/licenses/JetBrainsMono-OFL.txt": {
+    "bytes": 4399,
+    "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+  },
+  "app/src/main/assets/licenses/Vosk-APACHE-2.0.txt": {
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "app/src/main/assets/licenses/whisper-LICENSE.txt": {
+    "bytes": 1063,
+    "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+  },
+  "app/src/main/assets/licenses/sherpa-onnx-LICENSE.txt": {
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "app/src/main/assets/licenses/pyannote-LICENSE.txt": {
+    "bytes": 1061,
+    "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+  },
+  "app/src/main/assets/licenses/wespeaker-LICENSE.txt": {
+    "bytes": 11357,
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "app/src/main/assets/licenses/PlusJakartaSans-OFL.txt": {
+    "bytes": 4402,
+    "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+  },
+  "app/src/test/java/com/example/VideoShutdownTest.kt": {
+    "bytes": 2045,
+    "sha256": "b59248028c3c524369925349c308db9d04bbf48f2f70a278069eab2d2802bb0f"
+  },
+  "app/src/test/java/com/example/CameraOwnershipTest.kt": {
+    "bytes": 9346,
+    "sha256": "a555cf1ab50b4f2f56150510c9557382f57e5242ad39560a682c2d8eae7b9604"
+  },
+  "app/src/test/java/com/example/RecordingOwnershipRegressionTest.kt": {
+    "bytes": 19107,
+    "sha256": "eb96e9dc317664935b0c7b840742b8b5ffcd8e9eb15dd62f52ce6a53c7674543"
+  },
+  "app/src/main/res/font/jetbrains_mono.ttf": {
+    "bytes": 187208,
+    "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda"
+  },
+  "app/src/main/res/font/plus_jakarta_sans.ttf": {
+    "bytes": 176288,
+    "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8"
+  },
+  "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": {
+    "bytes": 344,
+    "sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25"
+  },
+  "app/src/main/res/mipmap-anydpi-v26/brand_launcher.xml": {
+    "bytes": 311,
+    "sha256": "1c5f6cf022405c123aaef525d4db331ceff3e97abbdc7f564bd8997c56102e21"
+  },
+  "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml": {
+    "bytes": 344,
+    "sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25"
+  },
+  "app/src/main/res/drawable-nodpi/eviddex_logo.png": {
+    "bytes": 227555,
+    "sha256": "c539c02a8f16665a054ef4bf23cc2695862ebeadc5ec870e32d68dec73386a10"
+  },
+  "app/src/main/res/drawable-nodpi/eviddex_brand_icon.png": {
+    "bytes": 48657,
+    "sha256": "7a4ebea723f35300850345986ff02ac5bf09067fa5232cee801c91452974fd1e"
+  },
+  "app/src/main/res/drawable-nodpi/eviddex_background.png": {
+    "bytes": 1218267,
+    "sha256": "1127374ecee316f30eba23398efd4bf5baba3c8a33bff3c5dc3ab88728669049"
+  },
+  "app/src/main/res/mipmap-anydpi/brand_launcher.xml": {
+    "bytes": 186,
+    "sha256": "00b911a9b64ef3ed26b489a2433c54927d154a0d04eca3e8d6457aad9ca695c6"
+  },
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp": {
+    "bytes": 5914,
+    "sha256": "3009fad079f5772f30ecd767f98924367fbe0f81c30048d672d4fda2d5ca7d12"
+  },
+  "app/src/main/res/values/colors.xml": {
+    "bytes": 379,
+    "sha256": "57681038afd005dcd260eabdd6d16619709c4a3fe20324362ea00e093e85b5fd"
+  },
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher.webp": {
+    "bytes": 2884,
+    "sha256": "58ae87fa0c5b5d1562d27fd648d2c061553fe20e3ed570bde588162d01ea7a27"
+  },
+  "app/src/main/res/values/strings.xml": {
+    "bytes": 70,
+    "sha256": "702e97decfe4ee3d996e46c706463d399ce87156340d0e19d27959fb7fdfb81a"
+  },
+  "app/src/main/res/mipmap-xhdpi/ic_launcher.webp": {
+    "bytes": 1900,
+    "sha256": "398340dad816fc9a6338cb151a8cf1e45b926f9bfb70628b24c4bd2523cc94d4"
+  },
+  "app/src/main/res/values/themes.xml": {
+    "bytes": 155,
+    "sha256": "e8288b65767f4f28854d168c7b19c308579d3703bdf3fc26c2b266e19148f465"
+  },
+  "app/src/main/res/mipmap-hdpi/ic_launcher.webp": {
+    "bytes": 1404,
+    "sha256": "dd00996198640ed28fbc09cdcd7a3807cf8707f3eb255b659634da3ca6a6ff01"
+  },
+  "app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp": {
+    "bytes": 3918,
+    "sha256": "91b490aef86574901137f0a252272e1f1add99c1ad709e0696ed68929b88d261"
+  },
+  "app/src/main/res/mipmap-hdpi/ic_launcher_round.webp": {
+    "bytes": 2898,
+    "sha256": "1ed73f5341a69d3b41c7e02e126803f50cc8c3284adf4bbb737f0c93577aef07"
+  },
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp": {
+    "bytes": 3844,
+    "sha256": "f98fef5bc3bfe5b65692c40ad1cbae2bec4faf9f1b249c397626740db71b62d8"
+  },
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp": {
+    "bytes": 7778,
+    "sha256": "5faf033745c8c882c43bb1b372d4e4a5890caec63d9892a2e756c954108b85dc"
+  },
+  "app/src/main/res/drawable/ic_launcher_foreground.xml": {
+    "bytes": 289,
+    "sha256": "c0869ab974ce2c12c72a4848c1363b37e4db5809454263968f7b9bf6395da241"
+  },
+  "app/src/main/java/com/example/data/local/EvidenceDao.kt": {
+    "bytes": 4284,
+    "sha256": "7524314cf6bfab320cf32da56316f451521c297b4a44d8d37109eb358b26b818"
+  },
+  "app/src/main/java/com/example/data/local/EvidenceDatabase.kt": {
+    "bytes": 2691,
+    "sha256": "0da84745df41f62efa704e1f619965c179a1616b3f458ea30423dcb2df17fcd9"
+  },
+  "app/src/main/res/xml/file_paths.xml": {
+    "bytes": 172,
+    "sha256": "8272478e2c5def2b0084993783ed06fefb439e5986c1319d0a47a89e6f83ea2a"
+  },
+  "app/src/main/res/xml/backup_rules.xml": {
+    "bytes": 293,
+    "sha256": "2c5c697984f4c52b526337ab61113f5843e0bfc6af4722374916ffe6da38dd9a"
+  },
+  "app/src/main/res/xml/data_extraction_rules.xml": {
+    "bytes": 617,
+    "sha256": "bf4e658b7f1455b68680cfbe7bba8b1c93ed91e5c0aead63b8d44b775dc5f6cb"
+  },
+  "app/src/test/java/android/hardware/camera2/OwnershipCameraFakes.java": {
+    "bytes": 3470,
+    "sha256": "8431090410a4811449335e5b7f9a6e469ab9e175910548814157261e3b82bf74"
+  },
+  "app/src/main/res/drawable/eviddex_launcher_icon.jpg": {
+    "bytes": 394719,
+    "sha256": "f1435636f106aea73f7b6e0006772e64cf2f3ea5f6221bd6d289c4f884e0d335"
+  },
+  "app/src/main/res/drawable/ic_launcher_background.xml": {
+    "bytes": 330,
+    "sha256": "c7a01a382bedf6860b9257f560ea3e6353960d3e476668db2eb91de327689dd2"
+  },
+  "app/src/main/java/com/example/data/model/CallCaptureMetadata.kt": {
+    "bytes": 4807,
+    "sha256": "c82239de20c1cd1eee349ad2f940f65f110dabf22e624f7dec46c0fefdfeb4eb"
+  },
+  "app/src/main/java/com/example/data/model/LedgerBlock.kt": {
+    "bytes": 709,
+    "sha256": "9c977e2d438904fda05b0bc6dc11d5f39820d4a357172a252ddf900a2bda8828"
+  },
+  "app/src/main/java/com/example/ui/home/HomeScreen.kt": {
+    "bytes": 8034,
+    "sha256": "46020984b3662baea04851201dcabb8229575604850c55d4d5b31d5bea46b5e8"
+  },
+  "app/src/main/java/com/example/ui/stealth/DecoyCalculatorScreen.kt": {
+    "bytes": 8373,
+    "sha256": "3c64387b03b643e2e5fa4086e3a5a96f9f831998e8017666e8cdf9a19d8be845"
+  },
+  "app/src/main/java/com/example/ui/ledger/LedgerScreen.kt": {
+    "bytes": 19562,
+    "sha256": "12b7f2e79dd31017d5d342cccb2ae3f4d1e7b01ad03b057624b6175dd79cb677"
+  },
+  "app/src/main/java/com/example/ui/components/TranscriptScriptCard.kt": {
+    "bytes": 3366,
+    "sha256": "fefc2dda1f0c64d5d639e8af586b9ef7d526103775f8379aca30b37ab2e72865"
+  },
+  "app/src/main/java/com/example/data/model/IncidentBookmark.kt": {
+    "bytes": 854,
+    "sha256": "eb7454374784b873e87adf7b5a350925fb8e450b01bd51c8ab754665aa60f1b4"
+  },
+  "app/src/main/java/com/example/data/model/EvidenceSnapshot.kt": {
+    "bytes": 461,
+    "sha256": "c4471fc1960937a8605aa4ff13a079f8c766de5a8a508ce78639c44a6a39c5f4"
+  },
+  "app/src/main/java/com/example/ui/recorder/RecorderScreen.kt": {
+    "bytes": 30954,
+    "sha256": "ced2021a9bb54cef2a23523b05593b7ffb5bdde02e4e5474f7501f944cf5de4a"
+  },
+  "app/src/main/java/com/example/data/model/TelemetryData.kt": {
+    "bytes": 1521,
+    "sha256": "ea1fba7b5b81757589f0e61e6f4e02e15b20db340f3b441787acb4c6174d384f"
+  },
+  "app/src/main/java/com/example/data/model/Incident.kt": {
+    "bytes": 946,
+    "sha256": "27676191bcc7a5bf1a6abc2a42c001fb2243531754bc63279efd3b96309cc741"
+  },
+  "app/src/main/java/com/example/ui/recorder/CameraRecordingPreview.kt": {
+    "bytes": 876,
+    "sha256": "f7142b3a6b53bfb3bd946bef2e0a311e2f8085780a73106df0121caf50e49313"
+  },
+  "app/src/main/java/com/example/ui/components/CommonComponents.kt": {
+    "bytes": 8261,
+    "sha256": "d9f0f3b48c5720d79909ecd5079cd50629a3749c9c3a1036f7936d4e7179dea4"
+  },
+  "app/src/main/java/com/example/ui/call/CallRecorderScreen.kt": {
+    "bytes": 24850,
+    "sha256": "f3310047876a09da46674354bd3fd12503c4fb2b2136dbf39ad77d69ba0179fd"
+  },
+  "app/src/main/java/com/example/ui/components/TelemetryHud.kt": {
+    "bytes": 9298,
+    "sha256": "2e6f6d8c671580ed2e25d7d1bf67b5410c21d78306d9408a573d45d44f6335e2"
+  },
+  "app/src/main/java/com/example/data/model/EvidenceChunk.kt": {
+    "bytes": 894,
+    "sha256": "544697c017bf50d6354175ea3949eef46f5edc61c7e0910790369614131fd347"
+  },
+  "app/src/main/java/com/example/data/model/TranscriptionAttempt.kt": {
+    "bytes": 801,
+    "sha256": "e27b1c32b56c06416e9005e85512fe0a0577805bfb4fdfc229aa615a38f1499b"
+  },
+  "app/src/main/java/com/example/data/model/TranscriptEntry.kt": {
+    "bytes": 1552,
+    "sha256": "5fb4031921f6d48e895c6963039a3169c779bf389216be1ab82f9ce8607ef310"
+  },
+  "app/src/main/java/com/example/ui/analyst/AiAnalystScreen.kt": {
+    "bytes": 22512,
+    "sha256": "faf103b11ec519f6b33e1c5d4a974ec2bd3a4bae382d421d94a09d9a629300de"
+  },
+  "app/src/main/java/com/example/ui/theme/Color.kt": {
+    "bytes": 731,
+    "sha256": "bb0e89323e0f5fb6bc973702c04814f490a9f1161a0c2a07b9249de9e5235922"
+  },
+  "app/src/main/java/com/example/ui/theme/Type.kt": {
+    "bytes": 2187,
+    "sha256": "04c888dcc51839a8a5cd1a9f976811cb8c5af484e4f5966c7029ebb646d93531"
+  },
+  "app/src/main/java/com/example/ui/theme/Theme.kt": {
+    "bytes": 1142,
+    "sha256": "48c5ffb14256925a1e59967e41f1826db9f676258e067ac34059ae8b06e75162"
+  },
+  "app/src/main/java/com/example/ui/components/AppChrome.kt": {
+    "bytes": 6845,
+    "sha256": "e63a9270c6ee50e2745cdd818dc0783c107c97ca98141b50ab3bacf283fa0909"
+  },
+  "app/src/main/java/com/example/ui/call/CallCaptureDetails.kt": {
+    "bytes": 2352,
+    "sha256": "6666852f1e223e79d4d720e1857f4ac6cfc2c04f753356e0ab70cb5e1032b20b"
+  },
+  "app/src/main/java/com/example/ui/settings/PrivacyPanel.kt": {
+    "bytes": 3398,
+    "sha256": "353453a12001e198a075fb37c111d5a57b2c118cb5f9a94c2433541097d65f85"
+  },
+  "app/src/main/java/com/example/ui/settings/SettingsScreen.kt": {
+    "bytes": 12682,
+    "sha256": "bb52843ea9af0b6963d399c4781ef4f7573a0c741a072f559f8daa9ee79cfb57"
+  },
+  "app/src/main/java/com/example/ui/vault/VaultScreen.kt": {
+    "bytes": 14850,
+    "sha256": "fa404ca5e78305574e95fd1942a3bb10bfd35b755dd82b3d38c82e27b9ceca7b"
+  },
+  "app/src/main/java/com/example/ui/vault/AudioTimelinePlayer.kt": {
+    "bytes": 5177,
+    "sha256": "34eb5dee35e162c1c42db6cf0d674abba6dd89f37d6f260885f290dcd0ade274"
+  },
+  "app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt": {
+    "bytes": 40878,
+    "sha256": "651bbcaa4da5da3eec7d89b6958f36d3217a8f25757320185a2ddbd8b644996b"
+  },
+  "app/src/main/java/com/example/ui/vault/ImportedEvidenceDetail.kt": {
+    "bytes": 5391,
+    "sha256": "996a212d6f51b9fb9aa7a52602f34540d42e89794f761728539e452fa09dfacf"
+  },
+  "app/src/main/java/com/example/ui/vault/VideoPlaybackSurface.kt": {
+    "bytes": 1137,
+    "sha256": "fc2a33ba03acfa3d615820302291f1ea2d5056aa9a2e0375f564b88f719a396d"
+  },
+  "app/src/main/java/com/example/ui/vault/EvidenceActivityLog.kt": {
+    "bytes": 4899,
+    "sha256": "f45c5b81856ae9d1303f19fd5a8a951c1fe27c5d9526e9df745918f4e98fb227"
+  }
+}

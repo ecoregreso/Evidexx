@@ -1,0 +1,179 @@
+{
+  "generatedAt": "2026-10-12T14:09:57.565448+00:00",
+  "scope": "A1-A5 from the latest R1/R2 wiring audit and defects discovered while verifying those repairs",
+  "findings": {
+    "A1": "implemented and scoped verification passed",
+    "A2": "implemented and scoped verification passed",
+    "A3": "implemented and scoped verification passed",
+    "A4": "implemented and scoped verification passed",
+    "A5": "implemented and scoped verification passed"
+  },
+  "debugBuildPassed": true,
+  "unitTests": {
+    "suites": 17,
+    "tests": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 90
+  },
+  "coreDeviceTests": {
+    "tests": 11,
+    "passed": 11,
+    "failures": 0,
+    "skips": 0,
+    "elapsedSeconds": 225.379
+  },
+  "actualPlatformTimeoutTest": {
+    "tests": 1,
+    "passed": true,
+    "failures": 0,
+    "skips": 0,
+    "elapsedSeconds": 18.275,
+    "emulator": "emulator-5586",
+    "original": "null",
+    "testValueMs": 1000,
+    "restored": true
+  },
+  "progressiveCloud": {
+    "incidentId": "5ebd53ef-037d-4ecc-b283-dc4d36c49d5e",
+    "proofDirectory": "/storage/emulated/0/Android/data/com.aistudio.eviddex.rkqvwz/files/verification/progressive-cloud-c4a80a39-e81d-4780-ae99-58d7713b6eaa",
+    "actualAppEngine": true,
+    "actualCameraWithAudio": true,
+    "progressiveCloudBeforeStop": true,
+    "recordingActiveAtProgressiveReceipt": true,
+    "pendingManifestVerified": true,
+    "firstMediaVerified": true,
+    "initialStopOutcome": "sealed",
+    "explicitRecoveryRequired": false,
+    "finalSealVerified": true,
+    "sealedCloudPackageVerified": true,
+    "packageSha256": "9795492ba08f793c09e8f8cefe2bda79bd93553e5d33bf92328bde38a4ab3137",
+    "finalMediaChunks": 4,
+    "speechAccuracyProof": "Separate prerecorded native English/Spanish and speaker fixtures; no live microphone injection in this test"
+  },
+  "pendingCloudFixture": {
+    "incidentId": "d1a5adb4-2f2d-4cb3-8c27-af63d6d453be",
+    "pendingMediaBackedUp": true,
+    "sealedPackageDownloaded": true,
+    "sha256": "bf8cdd8f6dfb23b19feda46370f57136ed3fc91c5e2b6aa7ddcf9bf8893d9638"
+  },
+  "desktopFixtureVerifier": {
+    "generatedAt": "2026-10-12T13:44:18.503Z",
+    "verificationBoundary": "Actual desktop verifier module against fresh Android cloud downloads; browser sign-in and playback require separate proof.",
+    "pendingDesktopVerifier": {
+      "sealed": false,
+      "verifiedChunks": 1
+    },
+    "desktopVerifier": {
+      "sealed": true,
+      "verifiedChunks": 1
+    },
+    "changedTranscriptRejected": true,
+    "changedMediaRejected": true,
+    "changedPendingMediaRejected": true,
+    "sealVersion": 2,
+    "manifestSha256": "0a094959ae8d5c1c67d3ebe6741fa9ac7cc860b39e4388ab3ba28ce9e4d78bcd",
+    "pendingManifestSha256": "eeae1b57bbf05d58082b599d05ddaf8d0517f7e23dcbaf6039400ec883c4d6c2",
+    "desktopVerifierSourceSha256": "2d94554c66704a56bb8f4cff60ac2a88513b92fa7104d4cb1dfc6c59702d918c"
+  },
+  "desktopProgressiveVerifier": {
+    "generatedAt": "2026-10-12T13:44:18.570Z",
+    "verificationBoundary": "Actual desktop verifier module against fresh Android cloud downloads; browser sign-in and playback require separate proof.",
+    "pendingDesktopVerifier": {
+      "sealed": false,
+      "verifiedChunks": 1
+    },
+    "desktopVerifier": {
+      "sealed": true,
+      "verifiedChunks": 4
+    },
+    "changedTranscriptRejected": true,
+    "changedMediaRejected": true,
+    "changedPendingMediaRejected": true,
+    "sealVersion": 2,
+    "manifestSha256": "95a7f7515e7e2d84e8bf2d966432638a11a2e8f197dd2303071ea414f3b9c346",
+    "pendingManifestSha256": "ee1b31dc25829856d64f34022c746f588004a333d907d22063a850d0085eea3e",
+    "desktopVerifierSourceSha256": "2d94554c66704a56bb8f4cff60ac2a88513b92fa7104d4cb1dfc6c59702d918c"
+  },
+  "installedIdentity": {
+    "serial": "emulator-5586",
+    "package": "com.aistudio.eviddex.rkqvwz",
+    "androidApi": "35",
+    "abi": "x86_64",
+    "avd": "eviddex-wiring-20261012",
+    "installedBaseApk": "/data/app/~~t1sICnubr4utVVpM8iKgOg==/com.aistudio.eviddex.rkqvwz-E5J5LGkFAmMULu6IJZzmxQ==/base.apk",
+    "installedApkSha256": "31ef156dc1edca27c0f5a8634e895617f9a67500c2941c10323b386c7892bf47",
+    "matchesTestedProductionApk": true
+  },
+  "deliveredApks": {
+    "app/build/outputs/apk/debug/app-debug.apk": {
+      "sha256": "31ef156dc1edca27c0f5a8634e895617f9a67500c2941c10323b386c7892bf47",
+      "bytes": 281686738,
+      "matchesTestedBuild": true
+    },
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+      "sha256": "9a0bdd7961cec3452e7f2e97a0e9e6429ba081893feb35c36c816a82f87adf61",
+      "bytes": 11973449,
+      "matchesTestedBuild": true
+    }
+  },
+  "sourceRestoration": {
+    "all28ChangedSourcePatchPostimagesMatch": true,
+    "frozenFiles": 124,
+    "allFrozenHashesMatch": true,
+    "unitTests": {
+      "tests": 117,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "buildSuccessful": true,
+    "gradleTasksExecuted": 1,
+    "gradleTasksUpToDate": 93,
+    "unitTaskReusedMatchingPriorResults": true,
+    "artifacts": {
+      "outputs/apk/debug/app-debug.apk": {
+        "sha256": "31ef156dc1edca27c0f5a8634e895617f9a67500c2941c10323b386c7892bf47",
+        "matchesDeviceTestedApk": true,
+        "bytes": 281686738
+      },
+      "outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+        "sha256": "9a0bdd7961cec3452e7f2e97a0e9e6429ba081893feb35c36c816a82f87adf61",
+        "matchesDeviceTestedApk": true,
+        "bytes": 11973449
+      }
+    }
+  },
+  "frozenSourceAndConfigurationCount": 124,
+  "frozenSourceStillMatches": true,
+  "compatibilityContractsUnchanged": true,
+  "originalDeviceRecordingsAndPrivateBackupsModified": false,
+  "temporaryEmulatorStopped": true,
+  "deviceCredentialRemoved": true,
+  "cloudCleanup": {
+    "createdAccountConfirmed": true,
+    "objectsInCreatedUidEvidencePrefix": 158,
+    "evidenceDocumentsInCreatedUid": 37,
+    "deleted": true
+  },
+  "cloudCleanupReadBack": {
+    "createdAccountAbsent": true,
+    "createdUidEvidenceObjectsRemaining": 0,
+    "createdUidEvidenceDocumentsRemaining": 0,
+    "privateCredentialFileRemoved": true
+  },
+  "currentGitHead": "12923a4fd0b7785f7124bddd38fb26ccad233a0d",
+  "patchBaselineFromPreRefreshHistory": "9ada132",
+  "limits": [
+    "Live microphone bilingual speech and physical OEM/device qualification were not run.",
+    "Recognition and speaker/language labels remain estimates; a short English fixture fragment was misrecognized.",
+    "Fresh desktop browser sign-in/list/playback was not exercised; actual verifier module accepted fresh cloud artifacts.",
+    "Other wider production-readiness findings remain outside this scoped repair.",
+    "Only debug packaging was built; no release/deployment was performed.",
+    "FLAG_SECURE masks app screenshots; they are not visual-render proof."
+  ]
+}

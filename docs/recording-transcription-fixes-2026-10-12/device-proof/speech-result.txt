@@ -1,0 +1,11 @@
+Video with audio stream initiated at 2026-10-12T07:56:20.886Z.
+Machine transcript: English/Spanish, offline; model=Whisper-base-int8/sherpa-onnx-1.12.14; diarization=pyannote+speaker-embedding; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+SEGMENT 0: Location unavailable or stale; accelerometerAvailable=true; compassAvailable=true
+[+00:00.267–+00:04.620] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]
+[+00:07.135–+00:09.953] Speaker 2 (estimated): "The English voted to the French baskets of flowers." [language=en; confidence=unavailable]
+[+00:10.000–+00:14.965] Speaker 2 (estimated): "of which they had made a plentiful provision to greet the arrival of the young princess." [language=en; confidence=unavailable]
+[+00:15.000–+00:19.977] Speaker 2 (estimated): "The French in return invited the English to a supper, which was to be given" [language=en; confidence=unavailable]
+[+00:20.000–+00:20.927] Speaker 2 (estimated): "the next day." [language=en; confidence=unavailable]
+[+00:23.559–+00:23.964] Speaker unknown: "オーソ" [language=ja; confidence=unavailable]
+[+00:23.964–+00:24.977] Speaker unknown: "So there was a stripling" [language=en; confidence=unavailable]
+[+00:25.000–+00:26.787] Speaker 1 (estimated): "page who turned it to a maid." [language=en; confidence=unavailable]

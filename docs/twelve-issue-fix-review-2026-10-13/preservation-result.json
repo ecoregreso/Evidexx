@@ -1,0 +1,9 @@
+{
+  "syntheticRecords": 3,
+  "originalMediaFiles": 3,
+  "sealedRecords": 2,
+  "unsealedRecords": 1,
+  "baselineSha256": "2c220f6eec5e9ab5e57b3f47bcd5ae898ac91e6a7827f4cfb522757786e3def0",
+  "installedApkSha256": "eb5e79d15a62973df2eb3ed5d6d35c264535872e81dc1fe7e95765178dcfd57c",
+  "freshInPlaceUpgradePass": true
+}

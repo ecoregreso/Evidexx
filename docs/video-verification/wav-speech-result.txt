@@ -1,0 +1,5 @@
+Audio stream initiated at .
+Machine transcript: English/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+00:00.240–+00:04.710] Speaker 1 (estimated): "he began a confused complaint against the wizard who had vanished behind the curtain on the left" [language=en; confidence=0.97]
+[+00:07.146–+00:20.976] Speaker 2 (estimated): "the english voted to the french baskets of flowers of which they had made a point above provision to greet the arrival of the young princess the french in return invited the english to a supper which was to be given the next day" [language=en; confidence=0.97]
+[+00:23.570–+00:26.810] Speaker 1 (estimated): "also there was a stripling page who turned into a maid" [language=en; confidence=0.96]

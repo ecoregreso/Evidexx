@@ -1,0 +1,34 @@
+{
+  "primaryProject": "/home/joe/Downloads/EVIDDEX-App",
+  "nativeTests": {
+    "tests": 163,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "webTests": {
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0
+  },
+  "nativeBuild": "passed",
+  "nativeLint": {
+    "errors": 0,
+    "fatal": 0,
+    "warnings": 95
+  },
+  "webTypecheck": "passed",
+  "webBuilds": [
+    "desktop passed",
+    "encrypted workspace passed"
+  ],
+  "installedDistinctAcceptanceCases": 4,
+  "legacyV1V2AndUnsealedPreservation": "passed after update and after acceptance",
+  "speechCacheRepair": "passed on disposable emulator",
+  "initialHumanSpeechStopMs": 30640,
+  "initialHumanSpeechOutcome": "sealed",
+  "sameUpdateIdentity": true,
+  "donorFoldersModified": false,
+  "userEvidenceMigratedOrResealed": false,
+  "productionReadiness": "not established"
+}

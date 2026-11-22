@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.EvidenceMigrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-13T10:31:27.502Z" hostname="iPhone" time="0.346">
+  <properties/>
+  <testcase name="versionTwoUpgradeOnlyAddsJournalAndPreservesSealedMetadata" classname="com.example.EvidenceMigrationTest" time="0.178"/>
+  <testcase name="upgradePreservesExistingIncidentAndLedger" classname="com.example.EvidenceMigrationTest" time="0.164"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

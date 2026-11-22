@@ -1,0 +1,12 @@
+First live saved words: 7113ms after microphone injection readiness
+UI matched Room script before Stop. Export matched stored script. Seal passed; modified script rejected.
+Audio stream initiated at 2026-10-11T23:43:24.885Z.
+Machine transcript: English/Spanish, offline; language selection is estimated; speaker labels are acoustic estimates. Speech may be missed or misrecognized.
+[+00:05.549–+00:09.869] Speaker 1 (estimated): "He began a confused complaint against the wizard who had vanished behind the curtain on the left." [language=en; confidence=unavailable]
+[+00:12.872–+00:14.965] Speaker 2 (estimated): "Gravala por Rafael Ernest" [language=es; confidence=unavailable]
+[+00:15.000–+00:16.669] Speaker 2 (estimated): "esto moran el Salvador." [language=es; confidence=unavailable]
+[+00:18.492–+00:19.977] Speaker 2 (estimated): "segunda parte" [language=es; confidence=unavailable]
+[+00:20.000–+00:24.977] Speaker 2 (estimated): "Tel ingenioso caballero Tonquijote de la Mancha por Miguel de Serbante" [language=es; confidence=unavailable]
+[+00:25.000–+00:29.977] Speaker 2 (estimated): "Capítulos 33 y 34" [language=es; confidence=unavailable]
+[+00:33.289–+00:34.977] Speaker 1 (estimated): "He began a confused complaint against." [language=en; confidence=unavailable]
+[+00:35.000–+00:37.732] Speaker 1 (estimated): "the wizard who would vanish behind the curtain on the left." [language=en; confidence=unavailable]

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.RecordingOwnershipRegressionTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-13T13:31:14.692Z" hostname="iPhone" time="1.177">
+  <properties/>
+  <testcase name="platformTimeoutPreservesSavedMediaAndReportsItsReason" classname="com.example.RecordingOwnershipRegressionTest" time="0.056"/>
+  <testcase name="delayedPendingJournalReportsOwnershipAndEventuallyFinishesWithoutSealing" classname="com.example.RecordingOwnershipRegressionTest" time="0.242"/>
+  <testcase name="cancelledAudioLaunchReleasesTheMicrophoneWithoutEnteringTheCaptureBody" classname="com.example.RecordingOwnershipRegressionTest" time="0.054"/>
+  <testcase name="sealIndependentlyRejectsAnAttemptWithMissingProcessedCoverage" classname="com.example.RecordingOwnershipRegressionTest" time="0.036"/>
+  <testcase name="pauseWhileCompletionWriteIsSuspendedKeepsThePreviousScript" classname="com.example.RecordingOwnershipRegressionTest" time="0.046"/>
+  <testcase name="timedOutInitializationCannotStartCaptureLater" classname="com.example.RecordingOwnershipRegressionTest" time="0.136"/>
+  <testcase name="admittedSealCannotBeFalselyPausedAndDelayedCommitKeepsOwnership" classname="com.example.RecordingOwnershipRegressionTest" time="0.151"/>
+  <testcase name="videoFinalSegmentIsProcessedAcrossEmptyQueryAndInputCloseRace" classname="com.example.RecordingOwnershipRegressionTest" time="0.08"/>
+  <testcase name="captureDeadlineReportsUnresolvedAndRetainsLateFinalFileBeforeAllowingRestart" classname="com.example.RecordingOwnershipRegressionTest" time="0.148"/>
+  <testcase name="audioFinalSegmentIsProcessedAcrossEmptyQueryAndInputCloseRace" classname="com.example.RecordingOwnershipRegressionTest" time="0.046"/>
+  <testcase name="finalFailureReceiptRetainsItsSessionUntilTheAppReadsTheResult" classname="com.example.RecordingOwnershipRegressionTest" time="0.096"/>
+  <testcase name="audioStopReturnsDeadlineFailureAndRetainsItsUnfinishedWriter" classname="com.example.RecordingOwnershipRegressionTest" time="0.028"/>
+  <testcase name="recoveryFinalEventRetainsRequestAndResultWhenItsCallbackStartsNewCapture" classname="com.example.RecordingOwnershipRegressionTest" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

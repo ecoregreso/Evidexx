@@ -1,0 +1,6 @@
+WINDOW 0.0 [(0.03, 4.57, 0), (7.62, 11.37, 1), (13.24, 19.98, 1)]
+SPEAKER 0.0 0 cos distances []
+SPEAKER 0.0 1 cos distances [0.383]
+WINDOW 20.0 [(0.03, 4.74, 0), (8.0, 12.33, 1)]
+SPEAKER 20.0 0 cos distances [0.371, 0.084]
+SPEAKER 20.0 1 cos distances [0.013, 0.432, 0.415]

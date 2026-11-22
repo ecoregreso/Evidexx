@@ -1,0 +1,12 @@
+{
+  "okay": false,
+  "expectedTests": 1,
+  "passedTests": null,
+  "commandExit": 0,
+  "durationSeconds": 208.698,
+  "selection": "com.example.CallLiveSpeechTest",
+  "extras": [
+    "callMicrophoneInjection=true"
+  ],
+  "log": "/tmp/eviddex-call-proof/call-live-speech.log"
+}

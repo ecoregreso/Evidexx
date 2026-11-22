@@ -1,0 +1,88 @@
+
+com.example.DesktopParityTest:
+Error in homeQuickCaptureSealsAndPlaysTheWholeProgressiveRecording(com.example.DesktopParityTest):
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'Play recording' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+	at com.example.DesktopParityTest$homeQuickCaptureSealsAndPlaysTheWholeProgressiveRecording$1.invokeSuspend(DesktopParityTest.kt:170)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.example.DesktopParityTest.homeQuickCaptureSealsAndPlaysTheWholeProgressiveRecording(DesktopParityTest.kt:113)
+
+Error in desktopNavigationSearchFiltersLockAndAssistantWorkOnPhoneAndTablet(com.example.DesktopParityTest):
+java.lang.AssertionError: Failed to perform IME action.
+Failed to assert the following: (NOT (ImeAction = 'Default'))
+Semantics of the node:
+Node #647 at (l=42.0, t=733.0, r=1038.0, b=880.0)px, Tag: 'vault_search_field'
+EditableText = ''
+TextSelectionRange = 'TextRange(0, 0)'
+IsEditable = 'true'
+ImeAction = 'Default'
+Focused = 'true'
+Text = '[Search recordings, tags, text…]'
+Actions = [GetTextLayoutResult, SetText, InsertTextAtCursor, SetSelection, PerformImeAction, OnClick, OnLongClick, PasteText, RequestFocus, MagnifierPositionInRoot, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution]
+MergeDescendants = 'true'
+Has 8 siblings
+Selector used: (TestTag = 'vault_search_field')
+
+	at androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:265)
+	at androidx.compose.ui.test.TextActionsKt.performImeAction(TextActions.kt:91)
+	at com.example.DesktopParityTest.desktopNavigationSearchFiltersLockAndAssistantWorkOnPhoneAndTablet(DesktopParityTest.kt:74)
+
+com.example.ExampleInstrumentedTest:.
+com.example.RecorderServiceTest:..
+
+Time: 101.399
+There were 2 failures:
+1) homeQuickCaptureSealsAndPlaysTheWholeProgressiveRecording(com.example.DesktopParityTest)
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'Play recording' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+	at com.example.DesktopParityTest$homeQuickCaptureSealsAndPlaysTheWholeProgressiveRecording$1.invokeSuspend(DesktopParityTest.kt:170)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.example.DesktopParityTest.homeQuickCaptureSealsAndPlaysTheWholeProgressiveRecording(DesktopParityTest.kt:113)
+2) desktopNavigationSearchFiltersLockAndAssistantWorkOnPhoneAndTablet(com.example.DesktopParityTest)
+java.lang.AssertionError: Failed to perform IME action.
+Failed to assert the following: (NOT (ImeAction = 'Default'))
+Semantics of the node:
+Node #647 at (l=42.0, t=733.0, r=1038.0, b=880.0)px, Tag: 'vault_search_field'
+EditableText = ''
+TextSelectionRange = 'TextRange(0, 0)'
+IsEditable = 'true'
+ImeAction = 'Default'
+Focused = 'true'
+Text = '[Search recordings, tags, text…]'
+Actions = [GetTextLayoutResult, SetText, InsertTextAtCursor, SetSelection, PerformImeAction, OnClick, OnLongClick, PasteText, RequestFocus, MagnifierPositionInRoot, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution]
+MergeDescendants = 'true'
+Has 8 siblings
+Selector used: (TestTag = 'vault_search_field')
+
+	at androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:265)
+	at androidx.compose.ui.test.TextActionsKt.performImeAction(TextActions.kt:91)
+	at com.example.DesktopParityTest.desktopNavigationSearchFiltersLockAndAssistantWorkOnPhoneAndTablet(DesktopParityTest.kt:74)
+
+FAILURES!!!
+Tests run: 5,  Failures: 2
+
+

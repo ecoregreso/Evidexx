@@ -1,0 +1,8 @@
+{
+  "apks": {
+    "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66",
+    "/home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "186fdee597915c908fec4b963b0f233d3d948d22e5cc708915ed700f5c6eedcc"
+  },
+  "installedApkSha256": "2db34d75a9f21219fd8bb3bae94e372d7a3f618426f4c98d8cdb7727fade5a66",
+  "signingCertificateSha256": "c9a0efcebdb4e75df23a14affc57d5e811f35a3389f5775cd796d82a5ab9f796"
+}

@@ -1,0 +1,9 @@
+{
+  "attemptedOrigin": "http://127.0.0.1:5188",
+  "recordId": "10919426-ee47-44e9-9aec-4492a84d1380",
+  "visibleRecordState": "Sealed \u00b7 5 segments",
+  "openAndVerifyClicked": true,
+  "visibleError": "Firebase Storage: Max retry time for operation exceeded, please try again. (storage/retry-limit-exceeded)",
+  "causeConfirmedByRoot": "Test server origin was outside existing bucket CORS allowlist; localhost:4173 is already allowed.",
+  "classification": "Verification harness configuration error; no production code or cloud configuration change."
+}

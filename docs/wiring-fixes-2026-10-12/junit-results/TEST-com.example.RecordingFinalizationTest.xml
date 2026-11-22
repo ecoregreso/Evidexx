@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.RecordingFinalizationTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-10-12T13:31:49.299Z" hostname="iPhone" time="5.864">
+  <properties/>
+  <testcase name="consecutiveModesKeepBilingualSpeakersAndRejectTampering" classname="com.example.RecordingFinalizationTest" time="0.416"/>
+  <testcase name="captureFailureLeavesIncidentUnsealed" classname="com.example.RecordingFinalizationTest" time="0.062"/>
+  <testcase name="completedSegmentRegistrationSurvivesCaptureCoroutineCancellation" classname="com.example.RecordingFinalizationTest" time="0.077"/>
+  <testcase name="failedLedgerCommitRollsBackIncidentSeal" classname="com.example.RecordingFinalizationTest" time="0.083"/>
+  <testcase name="immediateStopStillWaitsForInitialization" classname="com.example.RecordingFinalizationTest" time="0.053"/>
+  <testcase name="replayAfterRestartPreservesFailedAttemptAndReplacesSpeechWithoutDuplicates" classname="com.example.RecordingFinalizationTest" time="0.286"/>
+  <testcase name="consecutiveRecordingsKeepIndependentChunksAndLinkedSeals" classname="com.example.RecordingFinalizationTest" time="0.155"/>
+  <testcase name="recoveryRejectsModifiedMedia" classname="com.example.RecordingFinalizationTest" time="0.09"/>
+  <testcase name="simultaneousStopsCreateOneSealAndStopCaptureOnce" classname="com.example.RecordingFinalizationTest" time="0.089"/>
+  <testcase name="speechInitializationAndProcessingFailuresDoNotStopCapture" classname="com.example.RecordingFinalizationTest" time="0.407"/>
+  <testcase name="recoveryCannotRewriteAnExistingSeal" classname="com.example.RecordingFinalizationTest" time="0.103"/>
+  <testcase name="stalledSpeechBeyondOldQueueLimitKeepsCaptureAndCloudAliveThenStopsBoundedly" classname="com.example.RecordingFinalizationTest" time="1.076"/>
+  <testcase name="noAudioNeverProducesVerifiedSeal" classname="com.example.RecordingFinalizationTest" time="0.106"/>
+  <testcase name="explicitDeletionOfDisposableIncidentAlsoDeletesItsSpeechJournal" classname="com.example.RecordingFinalizationTest" time="0.113"/>
+  <testcase name="stopWaitsForFinalPartialChunkAndPersistsTranscriptAndBookmark" classname="com.example.RecordingFinalizationTest" time="0.088"/>
+  <testcase name="recoveryCanFinishAProgressingBacklogLongerThanOneSegmentDeadline" classname="com.example.RecordingFinalizationTest" time="2.165"/>
+  <testcase name="savedSpeechReplayCanBePausedAndRetriedWithoutChangingOriginalEvidence" classname="com.example.RecordingFinalizationTest" time="0.065"/>
+  <testcase name="failedTranscriptCanBeRecoveredFromUnchangedSavedMedia" classname="com.example.RecordingFinalizationTest" time="0.048"/>
+  <testcase name="microphoneStartFailureDoesNotClaimRecordingOrSeal" classname="com.example.RecordingFinalizationTest" time="0.035"/>
+  <testcase name="unresolvedCaptureBlocksRestartAndLateCallbacksStayInOriginalSession" classname="com.example.RecordingFinalizationTest" time="0.165"/>
+  <testcase name="transcriptionFailureDoesNotClaimVerifiedEvidence" classname="com.example.RecordingFinalizationTest" time="0.038"/>
+  <testcase name="failedRetryKeepsExistingScriptAndJournaledWords" classname="com.example.RecordingFinalizationTest" time="0.08"/>
+  <testcase name="videoWaitsForTrailingSpeechAndSealsTranscriptAndMedia" classname="com.example.RecordingFinalizationTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+{
+  "incidentId": "acfc6390-c620-45e9-b904-26557bf53b0b",
+  "segmentCount": 33,
+  "exactlySilentSegments": 32,
+  "maximumPeak": 8,
+  "journalComplete": true,
+  "processedChunks": 33,
+  "recognizedEntries": 0,
+  "originalEvidenceModified": false,
+  "cause": "The first run disabled emulator audio; later audio-enabled runs still had an uninitialized Pulse driver. Saved samples establish microphone silence, not a recognition-code failure. The private Pulse server alone did not resolve driver initialization.",
+  "source": "https://developer.android.com/studio/run/emulator-commandline"
+}

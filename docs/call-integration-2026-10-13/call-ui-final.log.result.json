@@ -1,0 +1,10 @@
+{
+  "okay": true,
+  "expectedTests": 2,
+  "passedTests": 2,
+  "commandExit": 0,
+  "durationSeconds": 42.615,
+  "selection": "com.example.CallCaptureUiTest",
+  "extras": [],
+  "log": "/tmp/eviddex-call-proof/call-ui-final.log"
+}

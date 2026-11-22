@@ -1,0 +1,10 @@
+
+com.example.DesktopParityTest:..
+com.example.ExampleInstrumentedTest:.
+com.example.RecorderServiceTest:..
+
+Time: 112.935
+
+OK (5 tests)
+
+

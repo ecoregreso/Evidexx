@@ -1,0 +1,97 @@
+INSTRUMENTATION_STATUS: class=com.example.BilingualCloudTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+com.example.BilingualCloudTest:
+INSTRUMENTATION_STATUS: test=progressiveWavSpeechAtPhoneSampleRateKeepsWordsSpeakersAndTimestamps
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.BilingualCloudTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=progressiveWavSpeechAtPhoneSampleRateKeepsWordsSpeakersAndTimestamps
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.example.BilingualCloudTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.BilingualCloudTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Spanish narrator must get a different acoustic label
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.example.BilingualCloudTest$mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript$1.invokeSuspend(BilingualCloudTest.kt:69)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.example.BilingualCloudTest.mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript(BilingualCloudTest.kt:34)
+
+INSTRUMENTATION_STATUS: stream=
+Error in mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript(com.example.BilingualCloudTest):
+java.lang.AssertionError: Spanish narrator must get a different acoustic label
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.example.BilingualCloudTest$mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript$1.invokeSuspend(BilingualCloudTest.kt:69)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.example.BilingualCloudTest.mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript(BilingualCloudTest.kt:34)
+
+INSTRUMENTATION_STATUS: test=mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.example.SpeechLanguagesTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+com.example.SpeechLanguagesTest:
+INSTRUMENTATION_STATUS: test=immediateLanguageSwitchAndOverlappingHumanVoicesAreLogged
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.SpeechLanguagesTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=immediateLanguageSwitchAndOverlappingHumanVoicesAreLogged
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 74.738
+There was 1 failure:
+1) mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript(com.example.BilingualCloudTest)
+java.lang.AssertionError: Spanish narrator must get a different acoustic label
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.example.BilingualCloudTest$mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript$1.invokeSuspend(BilingualCloudTest.kt:69)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.example.BilingualCloudTest.mixedEnglishSpanishVideoIsSealedAndAutomaticallyBackedUpWithFullTranscript(BilingualCloudTest.kt:34)
+
+FAILURES!!!
+Tests run: 3,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,38 @@
+{
+  "app/src/main/java/com/example/EviddexApplication.kt": {
+    "before": "ac565b3a56c61eb04997750cc9c18608cde6ee379f8b77fa80fd0dad70fda75c",
+    "after": "971eef68700e3b926bb0a937e64d2742a9987bc52eb5f8ca751f15997bb9a056"
+  },
+  "app/src/main/java/com/example/MainActivity.kt": {
+    "before": "739f22f40eaa6705d18bc2ad655f7e874ce700e33f545ba88e1e55bbfda7cd7f",
+    "after": "7932d2134d9f11c4e67d55bc4f6e67be85247e9ad56d9cc074c5914aaeb0f056"
+  },
+  "app/src/main/java/com/example/recorder/ForensicRecorderEngine.kt": {
+    "before": "20377006fd037abdf8b7fb38a0ce27c62ac682543340b19ed1b36737df6df1fb",
+    "after": "dd9a40cb1ca12fcff5823e1e2981ad346934311f66b550645a69545e391c7bec"
+  },
+  "app/src/main/java/com/example/service/RecorderServiceOperations.kt": {
+    "before": "b9c33c7b3a7f64ad267562b86a19441f168167fa30cf8970e1b42f58873ab1a4",
+    "after": "c366b718a84af6e3f6ebb06b7cf5895c26370934e6067ddd41339571a8d71373"
+  },
+  "app/src/main/java/com/example/service/ForensicRecorderService.kt": {
+    "before": "73eb0d17a9f43c2cca5e44d792e3151c1f6c37e0aae2e2bfa5d94cbac162058e",
+    "after": "793f080e6a42136b623c3ec9820552de18be9f1488dc31e0e4a18ab2da06267e"
+  },
+  "app/src/main/java/com/example/ui/vault/EvidenceDetailScreen.kt": {
+    "before": "8bbdfddb51497c626916da0ececaa4317b4c6cb4d5b2e6911872e7ab4fa1ea25",
+    "after": "f1c8b7242db2f5d922f00ed0421830ff5e25fd7158e15b9c840103204bd9a857"
+  },
+  "app/src/main/java/com/example/ui/home/HomeScreen.kt": {
+    "before": "73d8313e53b8ac0c24d1fb565b2a6114f264c32e243f3b00af5ea9840e7f22e8",
+    "after": "46020984b3662baea04851201dcabb8229575604850c55d4d5b31d5bea46b5e8"
+  },
+  "app/src/main/java/com/example/ui/components/AppChrome.kt": {
+    "before": "f642305d59d988d4dc029037bfe1dc56433f4c7798ef47dbe3aa53ff1966a891",
+    "after": "e63a9270c6ee50e2745cdd818dc0783c107c97ca98141b50ab3bacf283fa0909"
+  },
+  "app/src/test/java/com/example/RecoveryServiceLifecycleTest.kt": {
+    "before": "3f6fb4398da12582d3f1eae5b47e32ab41b89a6ade5a467143f412781778f00e",
+    "after": "0f35aa92199020019afb6f5e3525082351bc0948ca61aef8c0005c6ea7b5fc6a"
+  }
+}

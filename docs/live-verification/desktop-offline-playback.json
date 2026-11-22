@@ -1,0 +1,10 @@
+{
+  "network": "offline",
+  "video": {
+    "ended": true,
+    "lastSegmentTime": 3.802811,
+    "lastSegmentFrames": 109,
+    "width": 720,
+    "height": 1280
+  }
+}

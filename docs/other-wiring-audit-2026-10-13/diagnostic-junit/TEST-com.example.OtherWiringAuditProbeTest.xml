@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.OtherWiringAuditProbeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-13T13:35:26.744Z" hostname="iPhone" time="6.758">
+  <properties/>
+  <testcase name="microphoneReturningNoSamplesStillShowsReadyWithoutAnyWarningState" classname="com.example.OtherWiringAuditProbeTest" time="5.584"/>
+  <testcase name="independentDeviceLedgersCannotBeRestoredAsOneAccountLedger" classname="com.example.OtherWiringAuditProbeTest" time="0.239"/>
+  <testcase name="stoppingDuringNoticeDropsTheInterruptedEventFromSealedEvidence" classname="com.example.OtherWiringAuditProbeTest" time="0.169"/>
+  <testcase name="firstPartialWavRetainsPcmButCannotBecomeReachableMedia" classname="com.example.OtherWiringAuditProbeTest" time="0.083"/>
+  <testcase name="ordinaryCaptureForegroundRefusalHasNoVisibleErrorOrRequestReceipt" classname="com.example.OtherWiringAuditProbeTest" time="0.267"/>
+  <testcase name="queuedAudioBookmarkUsesCommitTimeInsteadOfTapTime" classname="com.example.OtherWiringAuditProbeTest" time="0.126"/>
+  <system-out><![CDATA[AUDIT_NO_MIC_SAMPLES elapsedClockMs=60000 reads=8 captureReady=true chunks=0 error=null rmsDb=-60 lowInputWarningCondition=false
+AUDIT_MULTI_DEVICE_RESTORE sealsIndividuallyValid=true accountRestore=Tampered(blockNumber=0, incidentId=b1cf264f-083d-4a1e-82fd-c9da5e50c8bf, reason=Sealed incident has no ledger block.) transactionRolledBack=true
+AUDIT_NOTICE_STOP sealed=true events=[LOCAL_NOTICE_REQUESTED, LOCAL_NOTICE_GENERATION_STARTED] terminalEvent=false
+AUDIT_PARTIAL_WAV originalBytes=88244 retained=true indexedChunks=0 retryError=No completed media segments are available for recovery.
+AUDIT_ORDINARY_START_REFUSED captureCalls=0 error=null receipts=0
+AUDIT_BOOKMARK_TIME tapOffsetMs=19 savedOffsetMs=10000 driftMs=9981 sealed=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

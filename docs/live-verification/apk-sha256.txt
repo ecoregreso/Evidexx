@@ -1,0 +1,1 @@
+efde2c4be798fe54e9baa746ca1d4c9b947a154992bf7d04786c65620ac6c02d  /home/joe/Downloads/EVIDDEX-App/app/build/outputs/apk/debug/app-debug.apk
