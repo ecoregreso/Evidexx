@@ -45,6 +45,10 @@ The gesture and card use the same capture entry point on each platform. Speech l
 
 ## Device verification
 
+Local checks passed for the web type check, both web production builds, all 43 web tests, and 32 Firestore authorization checks. A mobile Chromium test used test camera, microphone, and speech input to exercise the card, logo gesture, current location and 911 action without opening the dialer. It confirmed committed media and captions and stopping on a simulated background transition.
+
+The original Android CI setup requested the discontinued SDK `tools` package, and the Firestore job had no lockfile. The branch updates those build inputs and uses the pinned JDK. The Android build also keeps web and CI environment variables out of generated APK code and supplies the model verifier’s inputs as Gradle properties.
+
 Use a test cloud account and facilities you control. On physical Android devices, verify every start gesture and the card, then lock the phone for several minutes and check that the microphone, video timeline and cloud segment/caption counters continue. Repeat with a network drop, permission revocation, a different cloud account, notification permission off, and a competing microphone/camera app. Check that already saved bytes can still be exported and that only the original account can retrieve backups.
 
 On physical iPhone Safari and an installed web app, verify both logo gestures, permission onboarding, live video and audio, caption availability, a network drop, hiding the app and immediately locking, the local draft recovery, and cloud snapshot readback. Keep test numbers and dialer mocks separate from dispatch. The National 911 Program advises arranging any necessary live test with the local 911 center through its non-emergency number. [911.gov calling FAQ](https://www.911.gov/calling-911/frequently-asked-questions/).
