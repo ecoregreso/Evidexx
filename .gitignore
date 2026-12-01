@@ -38,3 +38,6 @@ docs/call-integration-2026-10-13/app-signing.txt
 *.keystore
 *.jks
 *.pem
+.wrangler/
+.dev.vars
+.dev.vars.*
