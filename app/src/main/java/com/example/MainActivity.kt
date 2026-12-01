@@ -75,8 +75,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     private var lastGesture = EmergencyGesture.OFF
     private val windowFocused = MutableStateFlow(false)
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && hasWindowFocus()) {
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (hasWindowFocus()) {
             val app = application as EviddexApplication
             val selected = app.emergencySettings.gesture.value
             if (selected != lastGesture) { volumeGesture.reset(); lastGesture = selected }
@@ -85,14 +85,14 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 EmergencyGesture.VOLUME_UP -> KeyEvent.KEYCODE_VOLUME_UP
                 else -> KeyEvent.KEYCODE_UNKNOWN
             }
-            if (key != KeyEvent.KEYCODE_UNKNOWN && event.keyCode == key && event.repeatCount == 0 &&
+            if (key != KeyEvent.KEYCODE_UNKNOWN && keyCode == key && event.repeatCount == 0 &&
                 app.vaultAccess.session.value == com.example.security.VaultSession.REAL && volumeGesture.press(event.eventTime)) {
                 shortcutRequest.value = EmergencyActivation.VOLUME
                 return true
             }
-            if (event.keyCode != key) volumeGesture.reset()
+            if (keyCode != key) volumeGesture.reset()
         }
-        return super.dispatchKeyEvent(event)
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -45,7 +45,9 @@ The gesture and card use the same capture entry point on each platform. Speech l
 
 ## Device verification
 
-Local checks passed for the web type check, both web production builds, all 43 web tests, and 32 Firestore authorization checks. A mobile Chromium test used test camera, microphone, and speech input to exercise the card, logo gesture, current location and 911 action without opening the dialer. It confirmed committed media and captions and stopping on a simulated background transition.
+Local checks covered both web production builds, web type checks, 43 web tests, 32 Firestore authorization checks, and Storage emulator readback for immutable owner-only media and manifest bytes. A mobile Chromium test used test camera, microphone, and speech input to exercise the card, logo gesture, current location and 911 action without opening the dialer. It confirmed committed media and captions, stopping on a simulated background transition, and an explicit error when the media stream had no camera or microphone tracks.
+
+The Android debug APK assembled and its signature and emergency component declarations were checked. Android unit checks used locally restored, checksum-verified Robolectric SDK fixtures. These checks cover the application logic and build, with device-specific behavior tested separately.
 
 The original Android CI setup requested the discontinued SDK `tools` package, and the Firestore job had no lockfile. The branch updates those build inputs and uses the pinned JDK. The Android build also keeps web and CI environment variables out of generated APK code and supplies the model verifier’s inputs as Gradle properties.
 

@@ -32,9 +32,14 @@ class EmergencyTileService : TileService() {
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE))
         } else {
-            startActivityAndCollapse(launch)
+            launchOnOlderAndroid(launch)
         }
     }
+
+    // The PendingIntent overload was added in Android 14. Only earlier systems use the Intent.
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
+    @Suppress("DEPRECATION")
+    private fun launchOnOlderAndroid(launch: Intent) = startActivityAndCollapse(launch)
 
     internal companion object {
         const val ACTION_CAPTURE = "com.example.eviddex.START_EMERGENCY_FROM_TILE"
