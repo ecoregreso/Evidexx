@@ -1,6 +1,7 @@
 import { vaultMediaUrl, vaultSession } from '../services/vaultSession';
 import { NativeCloudVault } from './NativeCloudVault';
 import { DesktopCloudVault } from './DesktopCloudVault';
+import { EmergencyDrafts } from './EmergencyDrafts';
 import React, { useState, useRef } from 'react';
 import {
   FolderLock,
@@ -257,6 +258,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
     <div className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 ${fontSize === 'large' ? 'text-lg' : fontSize === 'xlarge' ? 'text-xl' : 'text-base'}`}>
       <NativeCloudVault />
       <DesktopCloudVault />
+      <EmergencyDrafts sealedIds={evidenceList.map(record => record.id)} />
       {/* Top Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
         <div>

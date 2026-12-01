@@ -1,5 +1,5 @@
 import { vaultSession } from './vaultSession';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { readCloudObject } from './cloudObjectRead';
 import { app, db, auth } from '../lib/firebase';
 import { NativeManifest, sha256Bytes, verifyNativeEvidence, recoveryArtifacts } from './nativeEvidenceIntegrity';
@@ -7,7 +7,7 @@ export interface NativeCloudRecord { id: string; title: string; timestamp: numbe
 export interface DownloadedNativeRecord { key: string; uid: string; index: NativeCloudRecord; manifest: NativeManifest; media: Blob[]; originals?: Blob[]; sealed: boolean; savedLocally?: boolean; }
 export function watchNativeCloud(uid: string, next: (records: NativeCloudRecord[]) => void, failed: (error: Error) => void) {
   const lease = vaultSession.lease(); checkOwner(uid);
-  return onSnapshot(collection(db, 'users', uid, 'evidence'), snap => { if (!vaultSession.current(lease) || auth.currentUser?.uid !== uid) return; next(snap.docs.filter(d => d.data().schema === 'eviddex-native-v2').map(d => ({ ...d.data(), id: d.id }) as NativeCloudRecord).sort((a, b) => b.timestamp - a.timestamp)); }, failed);
+  return onSnapshot(query(collection(db, 'users', uid, 'evidence'), where('userId', '==', uid)), snap => { if (!vaultSession.current(lease) || auth.currentUser?.uid !== uid) return; next(snap.docs.filter(d => d.data().schema === 'eviddex-native-v2').map(d => ({ ...d.data(), id: d.id }) as NativeCloudRecord).sort((a, b) => b.timestamp - a.timestamp)); }, failed);
 }
 function checkOwner(uid: string, lease = vaultSession.lease()) { vaultSession.require(lease); if (auth.currentUser?.uid !== uid || auth.currentUser.isAnonymous) throw new Error('Sign in to the original evidence account.'); }
 function checkPath(uid: string, id: string, path: string) {

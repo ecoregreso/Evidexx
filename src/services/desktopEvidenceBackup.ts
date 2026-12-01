@@ -32,7 +32,10 @@ export async function evidencePackage(record: EvidenceRecord): Promise<{ blob: B
   const { blobData, videoBlobUrl, audioBlobUrl, ...metadata } = record;
   // Backup flags are observations, not part of the original desktop seal.
   const manifest = new TextEncoder().encode(JSON.stringify({ format: 'eviddex-desktop-backup-v1', record: metadata, media: { file: 'media/recording', mimeType: record.mimeType, byteLength: media.length, sha256: mediaHash } }));
-  const files = [['manifest.json', manifest], ['media/recording', media]] as const;
+  return { blob: storedEvidenceZip([['manifest.json', manifest], ['media/recording', media]]), mediaHash };
+}
+
+export function storedEvidenceZip(files: readonly (readonly [string, Uint8Array])[]): Blob {
   const locals: Uint8Array<ArrayBuffer>[] = [], central: Uint8Array<ArrayBuffer>[] = [];
   let offset = 0;
   for (const [name, data] of files) {
@@ -46,7 +49,7 @@ export async function evidencePackage(record: EvidenceRecord): Promise<{ blob: B
   }
   const size = central.reduce((n, row) => n + row.length, 0), end = new Uint8Array(22), v = new DataView(end.buffer);
   v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, offset, true);
-  return { blob: new Blob([...locals, ...central, end], { type: 'application/zip' }), mediaHash };
+  return new Blob([...locals, ...central, end], { type: 'application/zip' });
 }
 export async function confirmDesktopBackup(record: EvidenceRecord, transport: BackupTransport, requireCurrent: () => void): Promise<DesktopBackupReceipt> {
   requireCurrent(); const owner = transport.owner();

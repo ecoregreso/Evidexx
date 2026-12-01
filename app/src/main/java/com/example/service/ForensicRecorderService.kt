@@ -24,6 +24,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.example.R
 import com.example.data.model.CallCaptureMetadata
+import com.example.emergency.emergencyDialIntent
 import com.example.recorder.RecordingStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -41,6 +42,7 @@ open class ForensicRecorderService : Service() {
         const val EXTRA_RECOVERY_REQUEST_ID = "recoveryRequestId"
         const val EXTRA_CALL_METADATA = "callCaptureMetadata"
         const val EXTRA_CAPTURE_REQUEST_ID = "captureRequestId"
+        const val EXTRA_EMERGENCY = "emergencyCapture"
 
         @Volatile var isServiceRunning = false
     }
@@ -80,8 +82,15 @@ open class ForensicRecorderService : Service() {
                     if (!status.isRecording && !status.isFinalizing) {
                         finishService()
                     } else {
-                        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID,
-                            buildNotification(if (status.shutdownUnresolved) "SHUTDOWN UNRESOLVED — CAPTURE BLOCKED" else if (status.isRecovering) "REPROCESSING SAVED SPEECH" else if (status.isFinalizing) "FINALIZING EVIDENCE" else "RECORDING ACTIVE // NOT YET SEALED"))
+                        val message = when {
+                            status.shutdownUnresolved -> "SHUTDOWN UNRESOLVED — CAPTURE BLOCKED"
+                            status.isRecovering -> "REPROCESSING SAVED SPEECH"
+                            status.isFinalizing -> "FINALIZING EVIDENCE"
+                            status.emergencyPhraseElapsedMs != null -> "Emergency phrase detected. Open Phone and press Call to connect."
+                            status.isEmergency -> "Emergency Mode • camera and microphone capture"
+                            else -> "RECORDING ACTIVE // NOT YET SEALED"
+                        }
+                        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(message))
                     }
                 }
             }
@@ -117,11 +126,15 @@ open class ForensicRecorderService : Service() {
                     val callMetadata = encodedCall?.let { requireNotNull(CallCaptureMetadata.decode(it)) {
                         "Call context is invalid. Review caller details and consent before recording."
                     } }
-                    require(callMetadata == null || intent.getStringExtra("mediaType") == "AUDIO") { "Call documentation requires microphone audio mode." }
-                    startForegroundWithTypes(intent.getStringExtra("mediaType") ?: "AUDIO")
+                    val emergency = intent.getBooleanExtra(EXTRA_EMERGENCY, false)
+                    val mediaType = intent.getStringExtra("mediaType") ?: "AUDIO"
+                    require(callMetadata == null || mediaType == "AUDIO") { "Call documentation requires microphone audio mode." }
+                    require(!emergency || mediaType == "VIDEO") { "Emergency Mode requires camera and microphone capture." }
+                    startForegroundWithTypes(mediaType)
                     platformTimedOut = false
-                    recorderOperations.startRecording(intent.getStringExtra("mediaType") ?: "AUDIO",
-                        intent.getStringExtra("title") ?: "", callMetadata, requestId)
+                    val phrase = if (emergency) runCatching { (application as EviddexApplication).emergencySettings.profile().phrase }.getOrDefault("") else null
+                    recorderOperations.startRecording(mediaType, if (emergency) "Emergency Mode" else intent.getStringExtra("title") ?: "",
+                        callMetadata, requestId, emergencyPhrase = phrase)
                     ownedIncidentId = recorderOperations.status.value.incidentId.takeIf { it.isNotEmpty() }
                     syncCaptureReceipt(recorderOperations.status.value)
                     if (!recorderOperations.status.value.isRecording) finishService()
@@ -219,7 +232,8 @@ open class ForensicRecorderService : Service() {
         } else {
             captureRequests.update(requestId,
                 if (status.captureReady) CaptureRequestState.RECORDING else CaptureRequestState.REQUESTED,
-                if (status.captureReady) "Microphone recording active. Telephone audio and both-party audibility are unverified."
+                if (status.captureReady && status.isEmergency) "Emergency recording active."
+                else if (status.captureReady) "Microphone recording active. Telephone audio and both-party audibility are unverified."
                 else "Preparing protected recording storage and microphone…", status.incidentId)
         }
     }
@@ -312,6 +326,7 @@ open class ForensicRecorderService : Service() {
     }
 
     private fun buildNotification(statusText: String): Notification {
+        val status = recorderOperations.status.value
         val appIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -331,16 +346,22 @@ open class ForensicRecorderService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("EVIDDEX Forensic Recorder Active")
             .setContentText(statusText)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(pendingAppIntent)
-            .addAction(android.R.drawable.ic_media_pause, if (recorderOperations.status.value.isRecovering) "Pause transcription" else "Stop & Seal", pendingStop)
+            .addAction(android.R.drawable.ic_media_pause, if (status.isRecovering) "Pause transcription" else "Stop & Seal", pendingStop)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .build()
+        if (status.isEmergency && status.emergencyPhraseElapsedMs != null && !status.isFinalizing) {
+            val dialer = PendingIntent.getActivity(this, 2, emergencyDialIntent(), PendingIntent.FLAG_IMMUTABLE)
+            notification.addAction(android.R.drawable.ic_menu_call, "Open 911 dialer", dialer)
+        }
+        return notification.build()
     }
 
     private fun createNotificationChannel() {

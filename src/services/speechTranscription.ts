@@ -61,6 +61,7 @@ export class AudioTranscriptionEngine {
   private onAmbientCallback: ((item: AmbientEventItem) => void) | null = null;
   private onInterimCallback: ((text: string) => void) | null = null;
   private onVolumeChangeCallback: ((volume: number) => void) | null = null;
+  private onSpeechError: ((message: string) => void) | undefined;
   private onVoiceTriggerFired: (() => void) | null = null;
 
   // Dedicated subscriber: The Chatbot listens for data emitted by the Transcriber
@@ -100,6 +101,7 @@ export class AudioTranscriptionEngine {
     const SpeechClass = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechClass) {
       this.speechRecognitionAvailable = false;
+      this.onSpeechError?.('Speech recognition is unavailable.');
       return;
     }
 
@@ -120,9 +122,11 @@ export class AudioTranscriptionEngine {
       recog.onstart = () => {
         this.speechRecognitionAvailable = true;
         this.speechRecognitionError = null;
+        this.onSpeechError?.('');
       };
 
       recog.onresult = async (event: SpeechRecognitionEvent) => {
+        if (this.recognition !== recog) return;
         let interimText = '';
         const emergencyPhrases = [
           'help',
@@ -166,6 +170,7 @@ export class AudioTranscriptionEngine {
               const minutes = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
               const seconds = (elapsedSec % 60).toString().padStart(2, '0');
               const verificationHash = await sha256(`TRANSCRIPT:${now}:${transcript}`);
+              if (this.recognition !== recog || !this.isRunning || !this.onTranscriptCallback) return;
 
               // Intelligent turn-taking speaker diarization
               const pauseDuration = this.lastTranscriptTime > 0 ? (now - this.lastTranscriptTime) : 0;
@@ -219,20 +224,23 @@ export class AudioTranscriptionEngine {
       };
 
       recog.onerror = (e: SpeechRecognitionErrorEvent) => {
+        if (this.recognition !== recog || this.isStoppingManually) return;
         if (e.error === 'no-speech') {
           // Normal when silent, onend will safely restart if still running
           return;
         }
         this.speechRecognitionError = e.error;
+        this.onSpeechError?.(e.error);
         if (e.error === 'not-allowed') {
           console.warn('Microphone permission not granted for SpeechRecognition.');
         }
       };
 
       recog.onend = () => {
-        if (this.isRunning && !this.isStoppingManually && this.speechRecognitionError !== 'not-allowed') {
+        if (this.recognition === recog && this.isRunning && !this.isStoppingManually &&
+            !['not-allowed', 'service-not-allowed', 'audio-capture'].includes(this.speechRecognitionError ?? '')) {
           setTimeout(() => {
-            if (this.isRunning && !this.isStoppingManually) {
+            if (this.recognition === recog && this.isRunning && !this.isStoppingManually) {
               try {
                 this.recognition?.start();
               } catch {
@@ -247,6 +255,7 @@ export class AudioTranscriptionEngine {
       this.recognition = recog;
       recog.start();
     } catch (err) {
+      this.onSpeechError?.('Speech recognition could not start.');
       console.warn('Speech recognition setup note:', err);
     }
   }
@@ -540,6 +549,7 @@ export class AudioTranscriptionEngine {
     onAmbient: (item: AmbientEventItem) => void;
     onInterim: (text: string) => void;
     onVolumeChange?: (vol: number) => void;
+    onSpeechError?: (message: string) => void;
   }) {
     this.isRunning = true;
     this.isStoppingManually = false;
@@ -549,6 +559,7 @@ export class AudioTranscriptionEngine {
     this.onAmbientCallback = options.onAmbient;
     this.onInterimCallback = options.onInterim;
     this.onVolumeChangeCallback = options.onVolumeChange || null;
+    this.onSpeechError = options.onSpeechError;
 
     if (options.stream) {
       this.attachStream(options.stream);
@@ -577,6 +588,7 @@ export class AudioTranscriptionEngine {
   public stopRecording() {
     this.isRunning = false;
     this.isStoppingManually = true;
+    this.onSpeechError = undefined;
     this.onInterimCallback?.('');
     if (this.recognition) {
       try {

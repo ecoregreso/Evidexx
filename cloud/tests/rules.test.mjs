@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
+import { collection, doc, setDoc, getDoc, getDocs, query, where, deleteDoc } from 'firebase/firestore';
 const env=await initializeTestEnvironment({projectId:'demo-eviddex-production',firestore:{host:'127.0.0.1',port:8185,rules:readFileSync(new URL('../../firestore.rules',import.meta.url),'utf8')}});
 let checks=0;
 const ok=async p=>{await assertSucceeds(p);checks++}; const denied=async p=>{await assertFails(p);checks++};
@@ -31,5 +31,10 @@ try {
  await denied(setDoc(doc(other,'users/owner/evidence/desktop'),desktop));
  await ok(setDoc(doc(owner,'users/owner/evidence/desktop/blocks/block-1'),{userId:'owner',evidenceId:'desktop',currentHash:'hash'}));
  await denied(setDoc(doc(other,'users/owner/evidence/desktop/blocks/block-1'),{userId:'owner',evidenceId:'desktop',currentHash:'hash'}));
+ const emergency={id:'emergency',userId:'owner',title:'Emergency Mode',mediaType:'video',emergencySnapshot:{manifestSha256:'a'.repeat(64),chunksCount:2,finished:false}};
+ await ok(setDoc(doc(owner,'users/owner/evidence/emergency'),emergency));
+ await denied(setDoc(doc(other,'users/owner/evidence/emergency'),emergency));
+ await ok(getDocs(query(collection(owner,'users/owner/evidence'),where('userId','==','owner'))));
+ await denied(getDocs(query(collection(other,'users/owner/evidence'),where('userId','==','owner'))));
  console.log(`PASS: ${checks} authorization, validation and compatibility checks`);
 } finally { await env.cleanup(); }

@@ -318,7 +318,8 @@ internal class FakeServiceOperations : RecorderServiceOperations {
     var timeoutError: Exception? = null
     var complete: ((String) -> Unit)? = null
     var fail: ((String) -> Unit)? = null
-    override fun startRecording(mediaType: String, title: String, callMetadata: com.example.data.model.CallCaptureMetadata?, captureRequestId: String) {
+    override fun startRecording(mediaType: String, title: String, callMetadata: com.example.data.model.CallCaptureMetadata?,
+        captureRequestId: String, emergencyPhrase: String?) {
         captureCalls++
         status.value = RecordingStatus(isRecording = true, incidentId = "capture-record", mediaType = mediaType,
             callCapture = callMetadata, captureRequestId = captureRequestId)

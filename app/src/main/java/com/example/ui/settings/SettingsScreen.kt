@@ -95,6 +95,8 @@ fun SettingsScreen(
 
         com.example.ui.components.PageHeading("Settings", "Manage capture preferences and calculator disguise.", Icons.Default.Settings)
 
+        EmergencyModeSettings()
+
         // Stealth Mode & Duress PIN Card
         TacticalCard {
             Row(

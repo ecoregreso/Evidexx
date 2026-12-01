@@ -137,6 +137,7 @@ export interface TranscriberDataPackage {
 }
 
 export interface AppSettings {
+  emergencySetup?: import('../services/emergencyCapture').EmergencySetup;
   pinCode: string;
   pinConfigured: boolean;
   mfaEnabled: boolean;

@@ -12,6 +12,7 @@ class EviddexApplication : Application() {
 
     val storageState = kotlinx.coroutines.flow.MutableStateFlow<String?>("Preparing protected evidence storage…")
     val vaultAccess by lazy { com.example.security.VaultAccess(this) }
+    internal val emergencySettings by lazy { com.example.emergency.EmergencySettings(this) }
     val database by lazy { EvidenceDatabase.getInstance(this) }
     val telemetryManager by lazy { TelemetryManager(this) }
     val transcriptExports by lazy { com.example.export.TranscriptExports(this, vaultAccess) }
