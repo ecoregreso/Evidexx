@@ -40,8 +40,8 @@ if (!(await fileExists(keystorePath))) {
       console.error(
         'Error: Java/Android SDK (keytool) is not installed in this environment, and debug.keystore is not present.\n' +
         'To build the Android APK:\n' +
-        '  1. Push to GitHub so the automated GitHub Actions workflow (.github/workflows/android-verification.yml) compiles and publishes eviddex-android.apk, OR\n' +
-        '  2. Run "npm run android:fetch-ci" to pull the latest built APK from GitHub Releases into public/eviddex-android.apk.'
+        '  1. Push to GitHub to build a test APK with the Android verification workflow, OR\n' +
+        '  2. Run "npm run android:fetch-ci" to download the latest published release APK into public/eviddex-android.apk.'
       );
       process.exit(1);
     }

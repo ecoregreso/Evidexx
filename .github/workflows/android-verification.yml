@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'Publish compiled APK to GitHub Releases'
+        description: 'Publish the owner-signed APK to GitHub Releases'
         required: false
-        default: 'true'
-        type: string
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -58,7 +58,7 @@ jobs:
               -keysize 2048 \
               -dname "CN=EVIDDEX Android,O=EVIDDEX" \
               -validity 10000
-            echo "Generated deterministic debug.keystore via keytool."
+            echo "Generated a temporary debug keystore for testing."
           fi
 
       - name: Compile Android APK, run unit tests, and lint
@@ -89,26 +89,43 @@ jobs:
           name: android-check-results
           path: app/build/reports/
 
-      - name: Publish APK to GitHub Releases
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+      - name: Build and publish the signed release APK
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          : "${ANDROID_RELEASE_KEYSTORE_BASE64:?Configure the existing Eviddex release keystore in ANDROID_RELEASE_KEYSTORE_BASE64.}"
+          : "${STORE_PASSWORD:?Configure ANDROID_RELEASE_STORE_PASSWORD.}"
+          : "${KEY_PASSWORD:?Configure ANDROID_RELEASE_KEY_PASSWORD.}"
+
+          umask 077
+          export KEYSTORE_PATH
+          KEYSTORE_PATH=$(mktemp "${RUNNER_TEMP}/eviddex-release.XXXXXX.jks")
+          trap 'rm -f -- "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          unset ANDROID_RELEASE_KEYSTORE_BASE64
+
+          ./gradlew :app:assembleRelease :app:lintRelease --no-daemon --no-configuration-cache
+          mkdir -p signed-apk
+          cp app/build/outputs/apk/release/app-release.apk signed-apk/eviddex-android.apk
+          APK_SIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
+          test -n "$APK_SIGNER"
+          "$APK_SIGNER" verify --print-certs signed-apk/eviddex-android.apk
+          (cd signed-apk && sha256sum eviddex-android.apk > eviddex-android.apk.sha256)
+
           TAG_NAME="${GITHUB_REF_NAME}"
           if [[ ! "$TAG_NAME" =~ ^v ]]; then
-            TAG_NAME="latest-ci"
+            TAG_NAME="android-${GITHUB_SHA::12}"
           fi
-          SHA256_VAL=$(awk '{print $1}' dist-apk/eviddex-android.apk.sha256)
-          NOTES="Automated EVIDDEX Android companion APK build from commit ${GITHUB_SHA::7}.\n\nSHA-256: \`${SHA256_VAL}\`"
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" dist-apk/eviddex-android.apk dist-apk/eviddex-android.apk.sha256 --clobber
-            gh release edit "$TAG_NAME" --notes "$NOTES"
-          else
-            gh release create "$TAG_NAME" dist-apk/eviddex-android.apk dist-apk/eviddex-android.apk.sha256 \
-              --title "EVIDDEX Android Companion ($TAG_NAME)" \
-              --notes "$NOTES" \
-              --latest
-          fi
+          SHA256_VAL=$(awk '{print $1}' signed-apk/eviddex-android.apk.sha256)
+          printf 'Eviddex Android release from commit `%s`.\n\nAPK SHA-256 `%s`\n' "$GITHUB_SHA" "$SHA256_VAL" > "$RUNNER_TEMP/eviddex-release-notes.md"
+          gh release create "$TAG_NAME" signed-apk/eviddex-android.apk signed-apk/eviddex-android.apk.sha256 \
+            --target "$GITHUB_SHA" --title "Eviddex Android ($TAG_NAME)" \
+            --notes-file "$RUNNER_TEMP/eviddex-release-notes.md" --latest
 
       - name: Enable KVM for the Android emulator
         if: github.event_name == 'pull_request'

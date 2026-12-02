@@ -31,7 +31,8 @@ Publish an accessible privacy/deletion-request page and complete the operational
 - Verify a downloaded evidence ZIP independently with `node tools/verify-evidence.mjs /absolute/path/package.zip`. Keep an independently retained trusted copy of its digest when transferring evidence. A digest generated alongside an untrusted replacement is not a trust anchor.
 - Preserve the controlled release signing key outside source control. Configure the release signing environment documented in `app/build.gradle.kts`; do not use a newly generated key to replace an installed build.
 - Build and validate a signed release AAB/APK, inspect all bundled native ELF and ZIP alignment, and test on a real 16 KB page-size Android environment. Aligned libraries alone are not device validation.
-- Promote the exact validated APK and digest using `EVIDDEX_ANDROID_APK_PATH` and `EVIDDEX_ANDROID_APK_SHA256` on the desktop server. The production endpoint fails closed if either is missing or mismatched.
+- For GitHub distribution, configure repository Actions secrets `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_STORE_PASSWORD`, and `ANDROID_RELEASE_KEY_PASSWORD` using the existing release key and its `upload` alias. Publish a version tag or run **Android verification** on `main` with **Publish the owner-signed APK to GitHub Releases** enabled. The release job verifies the signed APK and publishes it with its SHA-256 checksum. The Cloudflare download panel uses that public release.
+- For a self-hosted desktop server, supply the validated APK and checksum through `EVIDDEX_ANDROID_APK_PATH` and `EVIDDEX_ANDROID_APK_SHA256`.
 
 ## Remaining release gates
 
