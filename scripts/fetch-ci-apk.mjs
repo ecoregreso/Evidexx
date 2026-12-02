@@ -7,7 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const repo = process.env.EVIDDEX_GITHUB_REPO || 'ecoregreso/EVIDDEX-Android-APK';
+const repo = process.env.EVIDDEX_GITHUB_REPO || 'ecoregreso/Evidexx';
 const publicDir = path.join(root, 'public');
 const destApk = path.join(publicDir, 'eviddex-android.apk');
 const destSha = path.join(publicDir, 'eviddex-android.apk.sha256');

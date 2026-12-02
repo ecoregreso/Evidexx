@@ -23,14 +23,15 @@ internal class EmergencySettings(context: Context) {
         val encrypted = preferences.getString("profile", null) ?: return EmergencyProfile()
         val bytes = DeviceCipher.decrypt(Base64.decode(encrypted, Base64.NO_WRAP), PROFILE_CONTEXT)
         val json = JSONObject(bytes.toString(Charsets.UTF_8))
-        return EmergencyProfile(json.getString("name"), json.getString("phrase"))
+        return EmergencyProfile(json.getString("name"), json.getString("phrase"), json.optString("messageTemplate"))
     }
 
-    fun saveProfile(name: String, phrase: String) {
+    fun saveProfile(name: String, phrase: String, messageTemplate: String) {
         val cleanPhrase = phrase.trim()
         require(cleanPhrase.isEmpty() || emergencyWords(cleanPhrase).isNotEmpty()) { "Enter a word or phrase to listen for." }
         val cleanName = name.trim().replace(Regex("\\s+"), " ")
-        val bytes = JSONObject().put("name", cleanName.take(120)).put("phrase", cleanPhrase.take(120)).toString().toByteArray()
+        val bytes = JSONObject().put("name", cleanName.take(120)).put("phrase", cleanPhrase.take(120))
+            .put("messageTemplate", messageTemplate.trim().take(MAX_DISPATCHER_MESSAGE_LENGTH)).toString().toByteArray()
         val encrypted = Base64.encodeToString(DeviceCipher.encrypt(bytes, PROFILE_CONTEXT), Base64.NO_WRAP)
         check(preferences.edit().putString("profile", encrypted).commit()) { "Emergency settings could not be saved." }
     }

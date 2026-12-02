@@ -131,6 +131,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         super.onStop()
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as EviddexApplication).locationReminders.refresh()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) acceptEmergencyTile(intent)
@@ -232,6 +237,22 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     } }.distinctUntilChanged()
                 }.collectAsState(initial = null)
                 val focused by windowFocused.collectAsState()
+                val locationAccount by app.locationReminders.account.collectAsState()
+                val locationIssue by app.locationReminders.issue.collectAsState()
+                var locationPromptAccount by rememberSaveable { mutableStateOf<String?>(null) }
+                val locationPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    app.locationReminders.refresh()
+                }
+                val readyForLocationCheck = focused && !calculator && !vaultLocked && !decoy &&
+                    activation == null && !recorderPhase.first && !recorderPhase.second
+                LaunchedEffect(locationAccount, readyForLocationCheck) {
+                    if (locationAccount == null) locationPromptAccount = null
+                    else if (readyForLocationCheck && locationPromptAccount != locationAccount) lifecycle.withResumed<Unit> {
+                        locationPromptAccount = locationAccount
+                        val missing = app.locationReminders.missingPermissions()
+                        if (missing.isNotEmpty()) locationPermissions.launch(missing)
+                    }
+                }
                 LaunchedEffect(dialerRequest, focused) {
                     val id = dialerRequest ?: return@LaunchedEffect
                     if (focused && !decoy) lifecycle.withResumed<Unit> {
@@ -263,8 +284,22 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     Scaffold(
                         containerColor = Slate950,
                         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                        topBar = { AppHeader(currentTab, recorderPhase.first, decoy, ::navigate, { quickCapture() },
-                            { assistantOpen = true }, { assistantOpen = false; detailId = null; access.lock(); calculator = true }) },
+                        topBar = {
+                            Column {
+                                AppHeader(currentTab, recorderPhase.first, decoy, ::navigate, { quickCapture() },
+                                    { assistantOpen = true }, { assistantOpen = false; detailId = null; access.lock(); calculator = true })
+                                val issue = locationIssue
+                                if (issue != null && !recorderPhase.first && !recorderPhase.second) {
+                                    Column(Modifier.fillMaxWidth().background(Slate900).padding(horizontal = 16.dp, vertical = 6.dp)) {
+                                        Text(issue.message, color = AmberAlert, style = MaterialTheme.typography.bodySmall)
+                                        TextButton(onClick = {
+                                            runCatching { startActivity(issue.settingsIntent(this@MainActivity)) }
+                                                .onFailure { android.widget.Toast.makeText(this@MainActivity, "Open your phone’s location settings.", android.widget.Toast.LENGTH_SHORT).show() }
+                                        }) { Text(issue.settingsLabel) }
+                                    }
+                                }
+                            }
+                        },
                         floatingActionButton = {
                             if (!decoy && currentTab != EviddexScreen.ANALYST && currentTab != EviddexScreen.RECORDER && currentTab != EviddexScreen.CALL) {
                                 FloatingActionButton(onClick = { assistantOpen = true }, containerColor = EmeraldVerified,

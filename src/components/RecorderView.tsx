@@ -121,6 +121,8 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   const [emergencyCloudStatus, setEmergencyCloudStatus] = useState('');
   const [emergencySpeechError, setEmergencySpeechError] = useState('');
   const [emergencyLocation, setEmergencyLocation] = useState<EmergencyLocation | null>(null);
+  const [dispatcherCopyStatus, setDispatcherCopyStatus] = useState('');
+  useEffect(() => setDispatcherCopyStatus(''), [emergency]);
 
   useEffect(() => {
     if (activeSubViewProp) {
@@ -1010,7 +1012,17 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
         {emergencySpeechError && <p className="text-amber-300">Live speech recognition is unavailable. Camera and microphone capture can continue.</p>}
         {emergencyDetected && <p role="status" className="font-bold text-amber-300">Trigger heard. Confirm the call in Phone to connect to 911.</p>}
         <a href="tel:911" className="inline-flex rounded-lg bg-amber-400 px-4 py-2 font-bold text-neutral-950">Open 911 dialer</a>
-        <p>{emergencyMessage(emergency.callerName, emergencyLocation)}</p>
+        <p className="font-semibold">Message for the dispatcher</p>
+        <p className="whitespace-pre-wrap break-words">{emergencyMessage(emergency.callerName, emergencyLocation, Date.now(), emergency.messageTemplate)}</p>
+        <button type="button" className="rounded-lg border border-neutral-700 px-3 py-2 font-semibold" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(emergencyMessage(emergency.callerName, emergencyLocation, Date.now(), emergency.messageTemplate));
+            setDispatcherCopyStatus('Message copied.');
+          } catch {
+            setDispatcherCopyStatus('Select the message text to copy it.');
+          }
+        }}>Copy message</button>
+        {dispatcherCopyStatus && <p role="status">{dispatcherCopyStatus}</p>}
       </section>}
 
       {/* Sub-navigation to toggle between Video Recorder & Standalone Transcriber */}

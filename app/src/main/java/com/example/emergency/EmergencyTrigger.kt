@@ -2,6 +2,7 @@ package com.example.emergency
 
 import java.text.Normalizer
 import java.util.Locale
+import kotlin.math.ceil
 
 internal enum class EmergencyGesture(val label: String) {
     OFF("Card only"),
@@ -28,7 +29,10 @@ internal class VolumeGesture {
     }
 }
 
-internal data class EmergencyProfile(val callerName: String = "", val phrase: String = "")
+internal data class EmergencyProfile(val callerName: String = "", val phrase: String = "", val messageTemplate: String = "")
+internal const val DEFAULT_DISPATCHER_MESSAGE = "I need police. I’m in danger and I can’t speak safely."
+internal const val MAX_DISPATCHER_MESSAGE_LENGTH = 600
+private val dispatcherField = Regex("\\{(name|location)\\}")
 
 private val word = Regex("[\\p{L}\\p{M}\\p{N}]+")
 internal fun emergencyWords(text: String): List<String> = word.findAll(
@@ -63,11 +67,22 @@ internal fun emergencyLocation(
     latitude in -90.0..90.0 && longitude in -180.0..180.0 && accuracyMeters.isFinite() && accuracyMeters > 0f
 ) EmergencyLocation(latitude, longitude, accuracyMeters) else null
 
-internal fun dispatchMessage(name: String, location: EmergencyLocation?): String {
-    val identity = if (name.isBlank()) "I need police." else "My name is $name. I need police."
-    val position = location?.let {
-        String.format(Locale.US, "My phone estimates my location at latitude %.6f, longitude %.6f, within %.0f meters.",
-            it.latitude, it.longitude, it.accuracyMeters.coerceAtLeast(1f))
-    } ?: "My current location is unavailable."
-    return "$identity I’m in danger and I can’t speak safely. $position"
+internal fun dispatchMessage(name: String, location: EmergencyLocation?, template: String = ""): String {
+    val caller = name.trim()
+    val coordinates = location?.let {
+        String.format(Locale.US, "latitude %.6f, longitude %.6f, within %.0f meters",
+            it.latitude, it.longitude, ceil(it.accuracyMeters.toDouble()))
+    }
+    val wording = template.trim().take(MAX_DISPATCHER_MESSAGE_LENGTH).ifBlank { DEFAULT_DISPATCHER_MESSAGE }
+    val identity = if (caller.isNotEmpty() && "{name}" !in wording) "My name is $caller. " else ""
+    val position = when {
+        "{location}" in wording -> ""
+        coordinates != null -> " My phone estimates my location at $coordinates."
+        else -> " My current location is unavailable."
+    }
+    val message = dispatcherField.replace(wording) { field ->
+        if (field.groupValues[1] == "name") caller.ifBlank { "caller name unavailable" }
+        else coordinates ?: "current location unavailable"
+    }
+    return "$identity$message$position"
 }

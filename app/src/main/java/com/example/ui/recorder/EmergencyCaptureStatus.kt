@@ -1,7 +1,13 @@
 package com.example.ui.recorder
 
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.SharedPreferences
+import android.os.Build
+import android.os.PersistableBundle
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
@@ -20,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.EviddexApplication
 import com.example.cloud.EvidenceCloudBackup
 import com.example.data.model.TelemetryData
+import com.example.emergency.EmergencyProfile
 import com.example.emergency.dispatchMessage
 import com.example.emergency.emergencyLocation
 import com.example.emergency.openEmergencyDialer
@@ -42,9 +49,12 @@ internal fun EmergencyCaptureStatus(status: RecordingStatus, telemetry: Telemetr
         cloudMessage = prefs.getString(key, null)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    val name = remember(status.incidentId) { runCatching { app.emergencySettings.profile().callerName }.getOrDefault("") }
-    val location = emergencyLocation(SystemClock.elapsedRealtime(), telemetry.locationElapsedMs, telemetry.latitude,
-        telemetry.longitude, telemetry.accuracyMeters, telemetry.locationMock)
+    val profile = remember(status.incidentId) { runCatching { app.emergencySettings.profile() }.getOrDefault(EmergencyProfile()) }
+    fun currentMessage(): String {
+        val location = emergencyLocation(SystemClock.elapsedRealtime(), telemetry.locationElapsedMs, telemetry.latitude,
+            telemetry.longitude, telemetry.accuracyMeters, telemetry.locationMock)
+        return dispatchMessage(profile.callerName, location, profile.messageTemplate)
+    }
 
     TacticalCard(borderColor = AmberAlert) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("emergency_status")) {
@@ -53,7 +63,16 @@ internal fun EmergencyCaptureStatus(status: RecordingStatus, telemetry: Telemetr
             if (status.emergencyPhraseElapsedMs != null) Text("Trigger heard. Press Call in Phone to connect to 911.", color = AmberAlert)
             Button(onClick = { openEmergencyDialer(context) }, modifier = Modifier.testTag("emergency_open_dialer")) { Text("Open 911 dialer") }
             Text("Message for the dispatcher", style = MaterialTheme.typography.labelLarge)
-            Text(dispatchMessage(name, location))
+            Text(currentMessage())
+            Button(onClick = {
+                val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return@Button
+                val clip = ClipData.newPlainText("Dispatcher message", currentMessage())
+                if (Build.VERSION.SDK_INT >= 33) clip.description.extras = PersistableBundle().apply {
+                    putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                }
+                clipboard.setPrimaryClip(clip)
+                Toast.makeText(context, "Message copied", Toast.LENGTH_SHORT).show()
+            }) { Text("Copy message") }
         }
     }
 }

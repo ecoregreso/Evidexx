@@ -48,4 +48,13 @@ class EmergencyTriggerTest {
         assertNull(emergencyLocation(12_000, 11_000, 150.0, -118.3, 17f, false))
         assertTrue(dispatchMessage("", null).contains("location is unavailable"))
     }
+
+    @Test fun customDispatcherMessageFillsOrAppendsCallerDetails() {
+        val fix = emergencyLocation(12_000, 11_000, 34.1, -118.3, 11.6f, false)
+        assertEquals("I’m Javier Ramos.\nPlease send police to latitude 34.100000, longitude -118.300000, within 12 meters.",
+            dispatchMessage("Javier Ramos", fix, "I’m {name}.\nPlease send police to {location}."))
+        assertEquals("My name is Javier Ramos. Please send officers. My current location is unavailable.",
+            dispatchMessage("Javier Ramos", null, "Please send officers."))
+        assertTrue(dispatchMessage("", null, "   ").contains("I need police."))
+    }
 }

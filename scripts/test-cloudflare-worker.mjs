@@ -13,6 +13,49 @@ const assets = { fetch: async (request) => {
   return bundles.has(pathname) ? new Response(bundles.get(pathname)) : new Response('Missing file', { status: 404 });
 } };
 
+const apkSha = '1'.repeat(64);
+const apkUrl = 'https://github.com/ecoregreso/Evidexx/releases/download/v1.1.0/eviddex-android.apk';
+const apkAsset = { state: 'uploaded', name: 'eviddex-android.apk', size: 235_000_000, digest: `sha256:${apkSha}`, browser_download_url: apkUrl };
+const apkRelease = { tag_name: 'v1.1.0', draft: false, prerelease: false, assets: [apkAsset] };
+
+test('Worker advertises and redirects to the same published APK by SHA-256', async () => {
+  const getRelease = async (url, options) => {
+    assert.equal(String(url), 'https://api.github.com/repos/ecoregreso/Evidexx/releases/latest');
+    assert.equal(options.redirect, 'manual');
+    return Response.json(apkRelease);
+  };
+  const env = { ASSETS: assets };
+  const response = await handleEvidexxRequest(incoming('/api/download/apk/metadata'), env, getRelease);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const metadata = await response.json();
+  assert.equal(metadata.sha256, apkSha);
+  assert.equal(metadata.size, apkAsset.size);
+  assert.equal(metadata.downloadUrl, `/api/download/apk?sha256=${apkSha}`);
+  const download = await handleEvidexxRequest(incoming(metadata.downloadUrl), env, getRelease);
+  assert.equal(download.status, 302);
+  assert.equal(download.headers.get('location'), apkUrl);
+  const changed = await handleEvidexxRequest(incoming('/api/download/apk?sha256=' + '2'.repeat(64)), env, getRelease);
+  assert.equal(changed.status, 409);
+  assert.equal(changed.headers.get('location'), null);
+});
+
+test('Worker leaves the APK unavailable when a verified public release is missing', async () => {
+  const invalidReleases = [
+    () => new Response(null, { status: 404 }),
+    () => Response.json({ ...apkRelease, draft: true }),
+    () => Response.json({ ...apkRelease, prerelease: true }),
+    () => Response.json({ ...apkRelease, assets: [] }),
+    () => Response.json({ ...apkRelease, assets: [{ ...apkAsset, digest: 'unverified' }] }),
+    () => Response.json({ ...apkRelease, assets: [{ ...apkAsset, browser_download_url: 'https://other.example/eviddex-android.apk' }] }),
+  ];
+  for (const fetchRelease of invalidReleases) {
+    const response = await handleEvidexxRequest(incoming('/api/download/apk/metadata'), { ASSETS: assets }, fetchRelease);
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).available, false);
+  }
+});
+
 test('Worker serves the two app shells and leaves missing assets and APIs as 404s', async () => {
   const headers = { accept: 'text/html' };
   for (const [url, html] of [['/', 'main app'], ['/restore/record', 'main app'], ['/offline-vault/restore', 'encrypted vault']]) {

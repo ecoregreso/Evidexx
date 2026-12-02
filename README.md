@@ -19,7 +19,7 @@ Use Node **24.12 or newer**, then `npm ci` and `npm run dev` (default port 3000)
 
 The two browser databases retain their existing names and independent evidence/seal schemas: `VeriVaultDB` for the desktop companion and `eviddex_vault_db` for the encrypted recorder. Native Android evidence stays in the existing native stores. Consolidation does **not** automatically copy, reseal, or convert records between them. Browser records remain associated with the original browser profile and origin; moving to a different host or port does not move browser storage.
 
-Cloud reads use the authenticated `/api/evidence/cloud-object` route on the Node server or Cloudflare Worker. The build does not enable unconfigured AI/billing providers or deploy cloud rules. Development APK downloads use this folder's actual native APK. Production APK distribution requires explicit `EVIDDEX_ANDROID_APK_PATH` and `EVIDDEX_ANDROID_APK_SHA256` configuration. The obsolete placeholder APK generator is no longer part of the build.
+Cloud reads use the authenticated `/api/evidence/cloud-object` route on the Node server or Cloudflare Worker. The build does not enable unconfigured AI/billing providers or deploy cloud rules. The home screen offers Android APK downloads and iPhone Home Screen installation. A self-hosted production Node server can serve a local APK through `EVIDDEX_ANDROID_APK_PATH` and `EVIDDEX_ANDROID_APK_SHA256`.
 
 ## Cloudflare Worker
 
@@ -29,7 +29,7 @@ Use Node 24.12 or newer and run `npm ci`. Run `npm run cloudflare:dev` to previe
 
 To publish from a Cloudflare account with Workers access, run `npx wrangler login` and `npm run cloudflare:deploy`. Add the deployed hostname in Firebase Authentication → Settings → Authorized domains for sign-in. Keep the existing web origin if you want browsers to retain access to their local IndexedDB evidence; a new hostname has separate local storage.
 
-For Gemini features, reports, or native APK downloads, set `EVIDDEX_NODE_ORIGIN` to the HTTPS origin of an existing Evidexx Node server you control. In local development, put it in the ignored `.dev.vars` file. In Cloudflare, add it as a Worker variable or secret. The Worker forwards only the existing feature routes to that origin. The Node server supplies the Gemini credentials and APK configuration. The evidence route works independently through Firebase.
+For Gemini features and reports, set `EVIDDEX_NODE_ORIGIN` to the HTTPS origin of an existing Evidexx Node server you control. In local development, put it in the ignored `.dev.vars` file. In Cloudflare, add it as a Worker variable or secret. The Worker forwards the existing feature routes to that origin. Without an origin, APK downloads link to `eviddex-android.apk` from the latest public stable GitHub release of this repository when GitHub provides a SHA-256 digest. The evidence route works independently through Firebase.
 
 ## Verification and rollback material
 

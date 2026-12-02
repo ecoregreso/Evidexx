@@ -25,6 +25,15 @@ test('the dispatch text identifies current location as an estimate and drops sta
   assert.match(emergencyMessage('', { ...position, accuracy: 0 }, 105_000), /current location is unavailable/);
 });
 
+test('editable dispatcher wording fills placeholders and includes omitted caller details', () => {
+  const position = { latitude: 34.1, longitude: -118.3, accuracy: 11.6, timestamp: 100_000 };
+  assert.equal(emergencyMessage('Javier Ramos', position, 105_000, 'I’m {name}.\nPlease send police to {location}.'),
+    'I’m Javier Ramos.\nPlease send police to latitude 34.100000, longitude -118.300000, within 12 meters.');
+  assert.equal(emergencyMessage('Javier Ramos', position, 132_000, 'Please send officers.'),
+    'My name is Javier Ramos. Please send officers. My current location is unavailable.');
+  assert.match(emergencyMessage('', null, 105_000, '   '), /I need police\./);
+});
+
 test('an interrupted browser capture retains committed bytes and full captions in separate draft storage', async () => {
   globalThis.indexedDB = indexedDB;
   const legacy = await new Promise(resolve => {

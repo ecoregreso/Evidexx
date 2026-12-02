@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,6 +36,9 @@ import com.example.EviddexApplication
 import com.example.R
 import com.example.emergency.EmergencyGesture
 import com.example.emergency.EmergencyProfile
+import com.example.emergency.DEFAULT_DISPATCHER_MESSAGE
+import com.example.emergency.MAX_DISPATCHER_MESSAGE_LENGTH
+import com.example.emergency.dispatchMessage
 import com.example.ui.components.TacticalCard
 
 @Composable
@@ -46,7 +50,10 @@ internal fun EmergencyModeSettings() {
     val profile = remember { runCatching { settings.profile() } }
     var name by rememberSaveable { mutableStateOf(profile.getOrDefault(EmergencyProfile()).callerName) }
     var phrase by rememberSaveable { mutableStateOf(profile.getOrDefault(EmergencyProfile()).phrase) }
-    var voiceStatus by remember { mutableStateOf(if (profile.isFailure) "Re-enter your emergency profile to restore voice setup." else "") }
+    var message by rememberSaveable {
+        mutableStateOf(profile.getOrDefault(EmergencyProfile()).messageTemplate.ifBlank { DEFAULT_DISPATCHER_MESSAGE })
+    }
+    var profileStatus by remember { mutableStateOf(if (profile.isFailure) "Re-enter your emergency profile to restore your settings." else "") }
     var systemStatus by remember { mutableStateOf("") }
     var addTileAfterPermissions by rememberSaveable { mutableStateOf(false) }
 
@@ -118,14 +125,22 @@ internal fun EmergencyModeSettings() {
             OutlinedTextField(value = phrase, onValueChange = { phrase = it.take(120) },
                 label = { Text("Spoken trigger word or phrase") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Text("Choose an uncommon word or phrase. Recognition starts with Emergency Mode and can be delayed or missed. When the phrase matches, use the phone’s Call button to connect to 911.")
+            OutlinedTextField(value = message, onValueChange = { message = it.take(MAX_DISPATCHER_MESSAGE_LENGTH) },
+                label = { Text("Dispatcher message") }, modifier = Modifier.fillMaxWidth().testTag("dispatcher_message"),
+                minLines = 3, maxLines = 6)
+            Text("Use {name} and {location} to place these details. Eviddex adds them automatically if you leave the placeholders out.")
+            TextButton(onClick = { message = DEFAULT_DISPATCHER_MESSAGE }) { Text("Reset wording to default") }
+            Text("Message preview", style = MaterialTheme.typography.labelLarge)
+            Text(dispatchMessage(name, null, message))
+            Text("A recent location reading fills in during capture. You can copy the message from Emergency Mode.")
             Button(onClick = {
-                voiceStatus = runCatching {
+                profileStatus = runCatching {
                     app.vaultAccess.requireReal()
-                    settings.saveProfile(name, phrase)
-                    if (phrase.isBlank()) "Voice trigger is off." else "Voice trigger saved."
+                    settings.saveProfile(name, phrase, message)
+                    "Emergency profile saved."
                 }.getOrElse { it.message ?: "Emergency settings could not be saved." }
             }) { Text("Save emergency profile") }
-            if (voiceStatus.isNotBlank()) Text(voiceStatus)
+            if (profileStatus.isNotBlank()) Text(profileStatus)
         }
     }
 }

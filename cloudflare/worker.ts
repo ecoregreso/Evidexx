@@ -1,4 +1,5 @@
 import { evidenceObjectResponse } from '../cloud/evidenceObject.ts';
+import { androidApkResponse } from './androidApk.ts';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -89,6 +90,9 @@ export async function handleEvidexxRequest(incoming: Request, env: Env, upstream
 
     if (!env.EVIDDEX_NODE_ORIGIN && url.pathname === '/api/health') {
       return Response.json({ status: 'ok', aiEnabled: false, timestamp: new Date().toISOString() }, { headers: privateHeaders });
+    }
+    if (!env.EVIDDEX_NODE_ORIGIN && (url.pathname === '/api/download/apk' || url.pathname === '/api/download/apk/metadata')) {
+      return androidApkResponse(incoming, url, upstreamFetch);
     }
     const origin = backendOrigin(env.EVIDDEX_NODE_ORIGIN ?? '', url.origin);
     if (!origin) return jsonError(503, 'This feature requires the configured Evidexx Node server.');

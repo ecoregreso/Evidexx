@@ -3,8 +3,11 @@ export interface EmergencySetup {
   gesture: EmergencyGesture;
   callerName: string;
   phrase: string;
+  messageTemplate?: string;
 }
 export const defaultEmergencySetup: EmergencySetup = { gesture: 'card', callerName: '', phrase: '' };
+export const defaultDispatcherMessage = 'I need police. I’m in danger and I can’t speak safely.';
+export const maxDispatcherMessageLength = 600;
 export type EmergencyRequest = { id: string; profile: EmergencySetup };
 
 export function tapGesture(required: number) {
@@ -34,13 +37,19 @@ export interface EmergencyLocation {
   timestamp: number;
 }
 
-export function emergencyMessage(name: string, location: EmergencyLocation | null, now = Date.now()): string {
+export function emergencyMessage(name: string, location: EmergencyLocation | null, now = Date.now(), template?: string): string {
   const fix = location && now >= location.timestamp && now - location.timestamp <= 30_000 &&
     Math.abs(location.latitude) <= 90 && Math.abs(location.longitude) <= 180 &&
     Number.isFinite(location.accuracy) && location.accuracy > 0 ? location : null;
-  const identity = name.trim() ? `My name is ${name.trim()}. ` : '';
-  const position = fix ? `My phone estimates my location at latitude ${fix.latitude.toFixed(6)}, longitude ${fix.longitude.toFixed(6)}, within ${Math.ceil(fix.accuracy)} meters.` : 'My current location is unavailable.';
-  return `${identity}I need police. I’m in danger and I can’t speak safely. ${position}`;
+  const caller = name.trim();
+  const coordinates = fix && `latitude ${fix.latitude.toFixed(6)}, longitude ${fix.longitude.toFixed(6)}, within ${Math.ceil(fix.accuracy)} meters`;
+  const wording = template?.trim().slice(0, maxDispatcherMessageLength) || defaultDispatcherMessage;
+  const identity = caller && !wording.includes('{name}') ? `My name is ${caller}. ` : '';
+  const position = wording.includes('{location}') ? '' : coordinates
+    ? ` My phone estimates my location at ${coordinates}.` : ' My current location is unavailable.';
+  const message = wording.replace(/\{(name|location)\}/g, (_, field) => field === 'name'
+    ? caller || 'caller name unavailable' : coordinates || 'current location unavailable');
+  return `${identity}${message}${position}`;
 }
 
 export async function requestEmergencyMedia(): Promise<MediaStream> {
