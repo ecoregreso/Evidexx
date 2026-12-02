@@ -1,4 +1,5 @@
 <resources>
+    <string name="emergency_capture">Eviddex Emergency</string>
     <string name="app_name">EVIDDEX</string>
     <string name="accessibility_service_description">Optional dialer text suggestions for manual call documentation. Does not start recordings or access telephone audio. Suggestions expire and require your review.</string>
 </resources>

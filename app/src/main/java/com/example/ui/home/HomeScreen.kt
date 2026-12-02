@@ -29,7 +29,7 @@ import com.example.ui.theme.*
 
 @Composable
 fun HomeScreen(onAudioCapture: () -> Unit, onVideoCapture: () -> Unit, onOpenVault: () -> Unit, onOpenLedger: () -> Unit,
-    onCallCapture: () -> Unit = {}) {
+    onCallCapture: () -> Unit = {}, onEmergencyCapture: () -> Unit) {
     val app = LocalContext.current.applicationContext as EviddexApplication
     val incidents by app.database.evidenceDao().getAllIncidents().collectAsState(emptyList())
     val blocks by app.database.evidenceDao().getAllLedgerBlocks().collectAsState(emptyList())
@@ -48,31 +48,19 @@ fun HomeScreen(onAudioCapture: () -> Unit, onVideoCapture: () -> Unit, onOpenVau
                     style = MaterialTheme.typography.bodyLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.widthIn(max = 520.dp))
                 if (wide) {
-                    Row(Modifier.widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Row(Modifier.widthIn(max = 720.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        EmergencyCard(Modifier.weight(1f), onEmergencyCapture)
                         CaptureCard("Record Video Evidence", "VIDEO & AMBIENT SOUND", "Record camera video with microphone audio, offline speech transcription, and a local integrity seal.",
                             "START VIDEO & AUDIO →", Icons.Default.Videocam, CrimsonTamper, Modifier.weight(1f), "home_video_capture", onVideoCapture)
                         CaptureCard("Record Audio Only", "VERBATIM SPEECH", "Capture microphone audio with offline speech logs, bookmarks, and a local integrity seal.",
                             "INITIATE TRANSCRIBER →", Icons.Default.Mic, CyberCyan, Modifier.weight(1f), "home_audio_capture", onAudioCapture)
                     }
                 } else {
+                    EmergencyCard(Modifier, onEmergencyCapture)
                     CaptureCard("Record Video Evidence", "VIDEO & AMBIENT SOUND", "Record camera video with microphone audio, offline speech transcription, and a local integrity seal.",
                         "START VIDEO & AUDIO →", Icons.Default.Videocam, CrimsonTamper, Modifier, "home_video_capture", onVideoCapture)
                     CaptureCard("Record Audio Only", "VERBATIM SPEECH", "Capture microphone audio with offline speech logs, bookmarks, and a local integrity seal.",
                         "INITIATE TRANSCRIBER →", Icons.Default.Mic, CyberCyan, Modifier, "home_audio_capture", onAudioCapture)
-                }
-                Surface(onClick = onCallCapture, shape = RoundedCornerShape(16.dp), color = Slate900,
-                    border = BorderStroke(1.dp, CyberCyan.copy(alpha = .4f)),
-                    modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().testTag("home_call_capture")) {
-                    Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Phone, null, tint = CyberCyan, modifier = Modifier.size(28.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Document a Call", color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("Manually capture microphone or speakerphone sound with caller details, speech logs, bookmarks, and a local seal. Both sides may not be audible.",
-                                color = Slate400, fontSize = 12.sp, lineHeight = 18.sp)
-                        }
-                        Icon(Icons.Default.ChevronRight, "Open call documentation", tint = CyberCyan)
-                    }
                 }
                 Surface(shape = RoundedCornerShape(16.dp), color = Slate900, border = BorderStroke(1.dp, Slate800),
                     modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
@@ -83,6 +71,11 @@ fun HomeScreen(onAudioCapture: () -> Unit, onVideoCapture: () -> Unit, onOpenVau
                             Button(onClick = onOpenVault, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f).testTag("home_open_vault")) { Text("Open Vault", fontSize = 12.sp) }
                             OutlinedButton(onClick = onOpenLedger, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f).testTag("home_open_ledger")) { Text("View Ledger", fontSize = 12.sp) }
                         }
+                        TextButton(onClick = onCallCapture, modifier = Modifier.testTag("home_call_capture")) {
+                            Icon(Icons.Default.Phone, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Document a Call")
+                        }
                     }
                 }
                 Text("SYSTEM: LOCAL STORAGE · SHA-256 SEALS", color = Slate400, fontFamily = EviddexMono, fontSize = 10.sp)
@@ -91,6 +84,12 @@ fun HomeScreen(onAudioCapture: () -> Unit, onVideoCapture: () -> Unit, onOpenVau
         }
     }
 
+}
+
+@Composable
+private fun EmergencyCard(modifier: Modifier, start: () -> Unit) {
+    CaptureCard("Emergency Mode", "QUICK CAPTURE", "Start camera, microphone, and live captions with one tap.",
+        "START EMERGENCY MODE →", Icons.Default.Shield, AmberAlert, modifier, "home_emergency_capture", start)
 }
 
 @Composable

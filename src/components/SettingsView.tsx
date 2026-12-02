@@ -25,6 +25,7 @@ import { AppSettings } from '../types/evidence';
 import { dbService } from '../services/db';
 import { androidCall, isAndroidApp } from '../services/android';
 import { AndroidConnectionSettings } from './AndroidConnectionSettings';
+import { EmergencySetup } from './EmergencySetup';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -255,12 +256,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Section 3: Physical Evidence Collection Trigger & Gesture Shortcuts */}
+        <EmergencySetup value={settings.emergencySetup} save={async emergencySetup => {
+          const lease = vaultSession.lease();
+          vaultSession.require(lease);
+          const updated = await dbService.saveSettings({ emergencySetup });
+          vaultSession.require(lease);
+          onSettingsUpdate(updated);
+        }} />
+
+        {/* Existing quick recorder controls */}
         <div className="p-6 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Smartphone className="h-4 w-4 text-emerald-400" />
-              <span>Physical Button & Gesture Trigger</span>
+              <span>Recorder shortcut</span>
             </h2>
             <input
               type="checkbox"
@@ -271,7 +280,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           <p className="text-xs text-neutral-400">
-            Configure a rapid triple-tap physical button gesture to immediately start evidence capture in emergency or high-stress situations.
+            Use three quick Spacebar presses on a desktop. Phone hardware key events depend on the native Android bridge.
           </p>
 
           <div className="space-y-1.5">
@@ -292,13 +301,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="pt-2 flex items-center justify-between">
             <span className="text-xs text-neutral-400">
-              Test configured physical emergency trigger:
+              Start a regular test capture.
             </span>
             <button
               onClick={onTestEmergencyTrigger}
               className="py-1.5 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold border border-neutral-700 transition-colors"
             >
-              Test Emergency Gesture (3x Press)
+              Test recorder shortcut
             </button>
           </div>
         </div>
@@ -308,7 +317,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Lock className="h-4 w-4 text-emerald-400" />
-              <span>Lock-Screen & Background Continuous Collection</span>
+              <span>Keep the capture screen awake</span>
             </h2>
             <input
               type="checkbox"
@@ -319,7 +328,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           <p className="text-xs text-neutral-400 leading-relaxed">
-            Allows active recording sessions to continue collecting microphone audio, verbatim speech transcripts, and progressive cryptographic hashes even when your phone screen is turned off or locked with the power button.
+            The browser can keep a visible recording screen awake when it grants a wake lock. Locking your phone or switching away can interrupt camera and microphone access.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -329,7 +338,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <span>Screen WakeLock & Audio Loop</span>
               </span>
               <p className="text-[10px] text-neutral-400">
-                Prevents Android and iOS mobile operating systems from freezing the recording thread when display sleeps.
+                Attempts to keep the screen awake during a visible recording.
               </p>
             </div>
 
@@ -339,7 +348,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <span>Dedicated Web Worker Timer</span>
               </span>
               <p className="text-[10px] text-neutral-400">
-                Guarantees accurate millisecond timestamps without OS timer throttling in pocket/standby mode.
+                Updates the timer while the browser allows execution.
               </p>
             </div>
           </div>

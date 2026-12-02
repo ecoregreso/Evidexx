@@ -5,10 +5,16 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.service.ForensicRecorderService
+import com.example.emergency.EmergencyGesture
+import com.example.emergency.EmergencyTileService
+import com.example.emergency.VolumeGesture
+import com.example.emergency.openEmergencyDialer
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -44,9 +50,11 @@ import com.example.ui.theme.*
 import com.example.ui.vault.EvidenceDetailScreen
 import com.example.ui.vault.VaultScreen
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.MutableStateFlow
 
 // Names retained for recording and navigation automation.
 enum class EviddexScreen(val label: String, val icon: ImageVector) {
@@ -60,6 +68,52 @@ enum class EviddexScreen(val label: String, val icon: ImageVector) {
 }
 
 class MainActivity : androidx.fragment.app.FragmentActivity() {
+    private enum class EmergencyActivation { VOLUME, TILE }
+
+    private val shortcutRequest = MutableStateFlow<EmergencyActivation?>(null)
+    private val volumeGesture = VolumeGesture()
+    private var lastGesture = EmergencyGesture.OFF
+    private val windowFocused = MutableStateFlow(false)
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (hasWindowFocus()) {
+            val app = application as EviddexApplication
+            val selected = app.emergencySettings.gesture.value
+            if (selected != lastGesture) { volumeGesture.reset(); lastGesture = selected }
+            val key = when (selected) {
+                EmergencyGesture.VOLUME_DOWN -> KeyEvent.KEYCODE_VOLUME_DOWN
+                EmergencyGesture.VOLUME_UP -> KeyEvent.KEYCODE_VOLUME_UP
+                else -> KeyEvent.KEYCODE_UNKNOWN
+            }
+            if (key != KeyEvent.KEYCODE_UNKNOWN && keyCode == key && event.repeatCount == 0 &&
+                app.vaultAccess.session.value == com.example.security.VaultSession.REAL && volumeGesture.press(event.eventTime)) {
+                shortcutRequest.value = EmergencyActivation.VOLUME
+                return true
+            }
+            if (keyCode != key) volumeGesture.reset()
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        windowFocused.value = hasFocus
+        if (!hasFocus) volumeGesture.reset()
+    }
+
+    private fun acceptEmergencyTile(intent: Intent?) {
+        if (intent?.action == EmergencyTileService.ACTION_CAPTURE &&
+            intent.component?.className == EmergencyTileService.SHORTCUT_ACTIVITY) {
+            intent.action = null
+            shortcutRequest.value = EmergencyActivation.TILE
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        acceptEmergencyTile(intent)
+    }
+
     private val transcriptPicker = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { (application as EviddexApplication).transcriptExports.let { it.destination(uri); if ((application as EviddexApplication).vaultAccess.session.value == com.example.security.VaultSession.REAL) it.resume() } }
@@ -77,8 +131,14 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         super.onStop()
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as EviddexApplication).locationReminders.refresh()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) acceptEmergencyTile(intent)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         val app = applicationContext as EviddexApplication
@@ -114,8 +174,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     if (screen == EviddexScreen.VAULT && vaultLocked) unlockPrompt = true
                 }
                 var requestedMediaType by rememberSaveable { mutableStateOf("AUDIO") }
-                var requestedCaptureId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+                var requestedCaptureId by rememberSaveable { mutableStateOf<String?>(null) }
+                var requestedEmergency by rememberSaveable { mutableStateOf(false) }
                 val captureRequests = remember { com.example.service.CaptureRequests.get(this@MainActivity) }
+                val captureReceipts by captureRequests.statuses.collectAsState()
                 fun beginQuickAudio() {
                     val rid = requestedCaptureId ?: return
                     if (captureRequests.statuses.value[rid]?.state != com.example.service.CaptureRequestState.REQUESTED) return
@@ -124,16 +186,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         action = ForensicRecorderService.ACTION_START
                         putExtra("mediaType", requestedMediaType)
                         putExtra(ForensicRecorderService.EXTRA_CAPTURE_REQUEST_ID, rid)
+                        putExtra(ForensicRecorderService.EXTRA_EMERGENCY, requestedEmergency)
                     }
                     try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent) }
                     catch (e: Exception) { captureRequests.update(rid, com.example.service.CaptureRequestState.FAILED, "Capture could not start: ${e.message}. Existing evidence retained.") }
                 }
-                val audioPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+                val audioPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
                     if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && (requestedMediaType != "VIDEO" || ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)) beginQuickAudio()
                     else requestedCaptureId?.let { captureRequests.update(it, com.example.service.CaptureRequestState.FAILED, "Camera and microphone permissions were declined. No recording started; existing evidence retained.") }
                 }
-                fun quickCapture(mediaType: String = "AUDIO") {
+                fun quickCapture(mediaType: String = "AUDIO", emergency: Boolean = false) {
                     val active = app.recorderEngine.status.value
+                    if (emergency && (active.isRecording || active.isFinalizing || active.shutdownUnresolved) && !active.isEmergency) {
+                        android.widget.Toast.makeText(this@MainActivity, "Finish the current recording before starting Emergency Mode.", android.widget.Toast.LENGTH_LONG).show()
+                    }
                     if ((active.isRecording || active.isFinalizing) && active.callCapture != null) {
                         navigate(EviddexScreen.CALL)
                         return
@@ -141,7 +207,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     if (requestedCaptureId?.let { captureRequests.statuses.value[it]?.isActive } == true) return
                     requestedMediaType = mediaType
                     navigate(EviddexScreen.RECORDER)
-                    if (!recorderPhase.first && !recorderPhase.second) {
+                    if (!active.isRecording && !active.isFinalizing && !active.shutdownUnresolved) {
+                        requestedEmergency = emergency
                         requestedCaptureId = captureRequests.request()
                         if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && (mediaType != "VIDEO" || ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)) beginQuickAudio()
                         else {
@@ -152,13 +219,61 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         }
                     }
                 }
+                val activation by shortcutRequest.collectAsState()
+                LaunchedEffect(activation) {
+                    val source = activation ?: return@LaunchedEffect
+                    lifecycle.withResumed<Unit> {
+                        shortcutRequest.value = null
+                        when (source) {
+                            EmergencyActivation.VOLUME -> if (!calculator && !vaultLocked && !decoy) quickCapture("VIDEO", emergency = true)
+                            EmergencyActivation.TILE -> if (access.configured && !access.requiresPinUpgrade && !decoy &&
+                                app.emergencySettings.gesture.value == EmergencyGesture.QUICK_SETTINGS) quickCapture("VIDEO", emergency = true)
+                        }
+                    }
+                }
+                val dialerRequest by remember(app) {
+                    app.recorderEngine.status.map { status -> status.incidentId.takeIf {
+                        status.emergencyPhraseElapsedMs != null && status.isRecording && !status.isFinalizing
+                    } }.distinctUntilChanged()
+                }.collectAsState(initial = null)
+                val focused by windowFocused.collectAsState()
+                val locationAccount by app.locationReminders.account.collectAsState()
+                val locationIssue by app.locationReminders.issue.collectAsState()
+                var locationPromptAccount by rememberSaveable { mutableStateOf<String?>(null) }
+                val locationPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    app.locationReminders.refresh()
+                }
+                val readyForLocationCheck = focused && !calculator && !vaultLocked && !decoy &&
+                    activation == null && !recorderPhase.first && !recorderPhase.second
+                LaunchedEffect(locationAccount, readyForLocationCheck) {
+                    if (locationAccount == null) locationPromptAccount = null
+                    else if (readyForLocationCheck && locationPromptAccount != locationAccount) lifecycle.withResumed<Unit> {
+                        locationPromptAccount = locationAccount
+                        val missing = app.locationReminders.missingPermissions()
+                        if (missing.isNotEmpty()) locationPermissions.launch(missing)
+                    }
+                }
+                LaunchedEffect(dialerRequest, focused) {
+                    val id = dialerRequest ?: return@LaunchedEffect
+                    if (focused && !decoy) lifecycle.withResumed<Unit> {
+                        if (hasWindowFocus() && app.recorderEngine.claimEmergencyDialer(id, SystemClock.elapsedRealtime())) {
+                            openEmergencyDialer(this@MainActivity)
+                        }
+                    }
+                }
                 if (calculator && access.configured && !access.requiresPinUpgrade) {
                     DecoyCalculatorScreen(
                         onUnlockRealVault = { calculator = false; navigate(EviddexScreen.VAULT) },
                         onUnlockDecoyVault = { calculator = false; navigate(EviddexScreen.VAULT) }
                     )
                 } else if (vaultLocked || access.requiresPinUpgrade && !decoy) {
-                    com.example.security.VaultUnlockPanel(access)
+                    val receipt = requestedCaptureId?.let { captureReceipts[it] }
+                    if (requestedEmergency && receipt != null) {
+                        Column(Modifier.fillMaxSize().systemBarsPadding()) {
+                            Text(receipt.message, Modifier.padding(16.dp), color = AmberAlert)
+                            Box(Modifier.weight(1f)) { com.example.security.VaultUnlockPanel(access) }
+                        }
+                    } else com.example.security.VaultUnlockPanel(access)
                 } else if (decoy) {
                     BackHandler { access.lock(); calculator = true }
                     androidx.compose.runtime.key(session) {
@@ -169,8 +284,22 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     Scaffold(
                         containerColor = Slate950,
                         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                        topBar = { AppHeader(currentTab, recorderPhase.first, decoy, ::navigate, { quickCapture() },
-                            { assistantOpen = true }, { assistantOpen = false; detailId = null; access.lock(); calculator = true }) },
+                        topBar = {
+                            Column {
+                                AppHeader(currentTab, recorderPhase.first, decoy, ::navigate, { quickCapture() },
+                                    { assistantOpen = true }, { assistantOpen = false; detailId = null; access.lock(); calculator = true })
+                                val issue = locationIssue
+                                if (issue != null && !recorderPhase.first && !recorderPhase.second) {
+                                    Column(Modifier.fillMaxWidth().background(Slate900).padding(horizontal = 16.dp, vertical = 6.dp)) {
+                                        Text(issue.message, color = AmberAlert, style = MaterialTheme.typography.bodySmall)
+                                        TextButton(onClick = {
+                                            runCatching { startActivity(issue.settingsIntent(this@MainActivity)) }
+                                                .onFailure { android.widget.Toast.makeText(this@MainActivity, "Open your phone’s location settings.", android.widget.Toast.LENGTH_SHORT).show() }
+                                        }) { Text(issue.settingsLabel) }
+                                    }
+                                }
+                            }
+                        },
                         floatingActionButton = {
                             if (!decoy && currentTab != EviddexScreen.ANALYST && currentTab != EviddexScreen.RECORDER && currentTab != EviddexScreen.CALL) {
                                 FloatingActionButton(onClick = { assistantOpen = true }, containerColor = EmeraldVerified,
@@ -188,7 +317,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             } else {
                                 if (currentTab != EviddexScreen.HOME) BackHandler { if (decoy) calculator = true else navigate(EviddexScreen.HOME) }
                                 when (currentTab) {
-                                    EviddexScreen.HOME -> HomeScreen({ quickCapture() }, { quickCapture("VIDEO") }, { navigate(EviddexScreen.VAULT) }, { navigate(EviddexScreen.LEDGER) }, { navigate(EviddexScreen.CALL) })
+                                    EviddexScreen.HOME -> HomeScreen({ quickCapture() }, { quickCapture("VIDEO") },
+                                        { navigate(EviddexScreen.VAULT) }, { navigate(EviddexScreen.LEDGER) }, { navigate(EviddexScreen.CALL) },
+                                        onEmergencyCapture = { quickCapture("VIDEO", emergency = true) })
                                     EviddexScreen.RECORDER -> RecorderScreen(
                                         onNavigateToVault = { id -> currentTab = EviddexScreen.VAULT; detailId = id }
                                     )

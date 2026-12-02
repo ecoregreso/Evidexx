@@ -1,9 +1,16 @@
 import { vaultSession, vaultMediaUrl } from './vaultSession';
-import { AppSettings, EvidenceRecord, LedgerBlock } from '../types/evidence';
+import { AppSettings, EvidenceRecord, LedgerBlock, TranscriptItem } from '../types/evidence';
 import { GENESIS_PREVIOUS_HASH, createLedgerBlock } from './cryptoLedger';
 
 const DB_NAME = 'VeriVaultDB';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
+
+export interface EmergencyDraft {
+  id: string;
+  startedAt: number;
+  mimeType: string;
+  transcript: TranscriptItem[];
+}
 
 export interface LiveChunkEntry {
   sessionId: string;
@@ -64,9 +71,13 @@ class IndexedDBStorage {
         if (!db.objectStoreNames.contains('settings')) {
           db.createObjectStore('settings', { keyPath: 'key' });
         }
+        if (!db.objectStoreNames.contains('emergency_drafts')) {
+          db.createObjectStore('emergency_drafts', { keyPath: 'id' });
+        }
       };
 
       request.onsuccess = () => {
+        request.result.onversionchange = () => { request.result.close(); this.dbPromise = null; };
         resolve(request.result);
       };
 
@@ -76,6 +87,35 @@ class IndexedDBStorage {
     });
 
     return this.dbPromise;
+  }
+
+  async saveEmergencyDraft(draft: EmergencyDraft): Promise<void> {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('emergency_drafts', 'readwrite');
+      tx.objectStore('emergency_drafts').put(draft);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error || new Error('Emergency caption transaction aborted.'));
+    });
+  }
+
+  async getEmergencyDrafts(): Promise<EmergencyDraft[]> {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('emergency_drafts').objectStore('emergency_drafts').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async removeEmergencyDraft(id: string): Promise<void> {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('emergency_drafts', 'readwrite');
+      tx.objectStore('emergency_drafts').delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error || new Error('Emergency draft transaction aborted.'));
+    });
   }
 
   // --- Live Chunk Streaming Storage (Crash Proof) ---

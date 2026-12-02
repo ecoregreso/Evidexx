@@ -13,6 +13,7 @@ import com.example.data.model.CallCaptureMetadata
 import com.example.data.model.Incident
 import com.example.data.model.IncidentBookmark
 import com.example.data.model.LedgerBlock
+import com.example.emergency.EmergencyPhraseMatcher
 import com.example.telemetry.TelemetryManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -44,7 +45,8 @@ data class RecordingStatus(
     val shutdownUnresolved: Boolean = false, val isRecovering: Boolean = false, val transcriptionState: String = "IDLE",
     val transcribedChunks: Int = 0, val transcriptionError: String? = null, val errorMessage: String? = null,
     val callCapture: CallCaptureMetadata? = null, val captureReady: Boolean = false,
-    val captureRequestId: String = "", val inputState: String = "WAITING_SAMPLES"
+    val captureRequestId: String = "", val inputState: String = "WAITING_SAMPLES",
+    val isEmergency: Boolean = false, val emergencyPhraseElapsedMs: Long? = null
 )
 
 class ForensicRecorderEngine(
@@ -71,12 +73,15 @@ class ForensicRecorderEngine(
     private val dao = db.evidenceDao()
     private val _status = MutableStateFlow(RecordingStatus())
     val status: StateFlow<RecordingStatus> = _status.asStateFlow()
-    private class Session(val id: String, val recovery: Boolean = false, val recoveryRequestId: String? = null, val captureRequestId: String = "") {
+    private class Session(val id: String, val recovery: Boolean = false, val recoveryRequestId: String? = null,
+        val captureRequestId: String = "", emergencyPhrase: String? = null) {
         val attemptId = UUID.randomUUID().toString()
         val started = CompletableDeferred<Unit>()
         val wake = Channel<Unit>(Channel.CONFLATED)
         val startedElapsedMs = android.os.SystemClock.elapsedRealtime()
         val pendingMedia = java.util.concurrent.atomic.AtomicInteger(0)
+        val emergencyMatcher = emergencyPhrase?.takeIf { it.isNotBlank() }?.let(::EmergencyPhraseMatcher)
+        var dialerOffered = false
         @Volatile var beforeSeal: (suspend () -> Unit)? = null
         var capture: AudioCapture? = null
         var voice: VoiceTranscriber? = null
@@ -187,6 +192,22 @@ class ForensicRecorderEngine(
         }
         // Backpressure applies only to the speech worker, bounding outstanding transcript writes.
         runBlocking { persisted.await() }
+        synchronized(this) {
+            val current = _status.value
+            if (s !== session || !current.isRecording || current.isFinalizing || !current.captureReady) return
+            if (s.emergencyMatcher?.accept(line.text, line.speaker, line.timestampMs) == true) {
+                update(s) { it.copy(emergencyPhraseElapsedMs = android.os.SystemClock.elapsedRealtime()) }
+            }
+        }
+    }
+
+    @Synchronized internal fun claimEmergencyDialer(id: String, now: Long): Boolean {
+        val active = session?.takeIf { it.id == id } ?: return false
+        val current = _status.value
+        val detectedAt = current.emergencyPhraseElapsedMs ?: return false
+        if (!current.isRecording || current.isFinalizing || active.dialerOffered || now - detectedAt !in 0..10_000L) return false
+        active.dialerOffered = true
+        return true
     }
     private suspend fun startSpeech(s: Session, timestamp: Long, source: String, previous: String) {
         dao.insertTranscriptionAttempt(TranscriptionAttempt(s.attemptId, s.id, System.currentTimeMillis(), source, previous))
@@ -250,14 +271,16 @@ class ForensicRecorderEngine(
         }
     }
     @Synchronized private fun closeSpeechCallbacks(s: Session) { s.acceptSpeech = false }
-    @Synchronized fun startRecording(mediaType: String = "AUDIO", title: String = "", callMetadata: CallCaptureMetadata? = null, captureRequestId: String = "") {
+    @Synchronized fun startRecording(mediaType: String = "AUDIO", title: String = "", callMetadata: CallCaptureMetadata? = null,
+        captureRequestId: String = "", emergencyPhrase: String? = null) {
         if (_status.value.isRecording || _status.value.isFinalizing || session?.capture?.isTerminated == false) return
         if (mediaType !in listOf("AUDIO", "VIDEO")) { _status.value = RecordingStatus(errorMessage = "Unsupported recording mode."); return }
         // Reject before a session, capture source or incident is created.
         require(callMetadata == null || mediaType == "AUDIO") { "Call capture supports manual microphone audio only." }
+        require(emergencyPhrase == null || mediaType == "VIDEO") { "Emergency Mode requires video with microphone audio." }
         val now = System.currentTimeMillis()
         val capturedCall = callMetadata?.atCaptureTime(now)
-        val s = Session(UUID.randomUUID().toString(), captureRequestId = captureRequestId); session = s
+        val s = Session(UUID.randomUUID().toString(), captureRequestId = captureRequestId, emergencyPhrase = emergencyPhrase); session = s
         val levels: (Float, Float) -> Unit = { dbLevel, normalized -> if (session === s && s.acceptMedia) {
             telemetryManager.updateAudioLevel(dbLevel, normalized)
             update(s) { it.copy(captureReady = s.capture?.inputState != "SILENCED_BY_ANDROID", inputState = if (s.capture?.inputState == "SILENCED_BY_ANDROID") "SILENCED_BY_ANDROID" else if (dbLevel <= -79f) "SILENT_SAMPLES" else "ACTIVE", elapsedMs = s.capture?.mediaElapsedMs ?: it.elapsedMs) }
@@ -270,7 +293,7 @@ class ForensicRecorderEngine(
         val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(Date(now))
         val case = "EVD-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now))}"
         _status.value = RecordingStatus(isRecording = true, incidentId = s.id, caseNumber = case, mediaType = mediaType, transcriptionState = "PENDING", callCapture = capturedCall,
-            captureRequestId = captureRequestId)
+            captureRequestId = captureRequestId, isEmergency = emergencyPhrase != null)
         val initialization = enqueue(s) {
             CaptureRecovery.requireSpace(context.filesDir); telemetryManager.startTracking()
             val tele = telemetryManager.telemetryState.value.forEvidence()

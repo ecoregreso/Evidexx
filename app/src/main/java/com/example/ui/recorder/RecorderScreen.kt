@@ -178,6 +178,8 @@ fun RecorderScreen(
             Text("${status.chunkCount} chunks · ${status.bookmarkCount} bookmarks", color = com.example.ui.theme.Slate400, fontSize = 10.sp, fontFamily = EviddexMono)
         }
 
+        if (status.isEmergency && status.isRecording) EmergencyCaptureStatus(status, telemetry)
+
         if (status.isRecording && status.mediaType == "VIDEO") CameraRecordingPreview(recorderEngine)
 
         if (lowAudioInput) TacticalCard(borderColor = AmberAlert) {

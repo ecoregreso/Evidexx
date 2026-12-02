@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 /** The service owns Android lifetime; the engine owns evidence writes after that lifetime ends. */
 internal interface RecorderServiceOperations {
     val status: StateFlow<RecordingStatus>
-    fun startRecording(mediaType: String, title: String, callMetadata: CallCaptureMetadata? = null, captureRequestId: String = "")
+    fun startRecording(mediaType: String, title: String, callMetadata: CallCaptureMetadata? = null, captureRequestId: String = "",
+        emergencyPhrase: String? = null)
     fun recoverAndSeal(incidentId: String, onCompleted: (String) -> Unit, onFailure: (String) -> Unit, requestId: String)
     fun stopAndSeal(onCompleted: (String) -> Unit = {}, onFailure: (String) -> Unit = {})
     fun pauseRecovery(reason: String = "Transcription paused. Saved media remains available for retry."): Boolean
@@ -20,8 +21,8 @@ internal interface RecorderServiceOperations {
 
 internal class EngineServiceOperations(private val engine: ForensicRecorderEngine) : RecorderServiceOperations {
     override val status get() = engine.status
-    override fun startRecording(mediaType: String, title: String, callMetadata: CallCaptureMetadata?, captureRequestId: String) =
-        engine.startRecording(mediaType, title, callMetadata, captureRequestId)
+    override fun startRecording(mediaType: String, title: String, callMetadata: CallCaptureMetadata?, captureRequestId: String,
+        emergencyPhrase: String?) = engine.startRecording(mediaType, title, callMetadata, captureRequestId, emergencyPhrase)
     override fun recoverAndSeal(incidentId: String, onCompleted: (String) -> Unit, onFailure: (String) -> Unit, requestId: String) {
         engine.recoverAndSeal(incidentId, onCompleted, onFailure, requestId = requestId)
     }

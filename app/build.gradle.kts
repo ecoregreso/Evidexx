@@ -5,7 +5,6 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
-  alias(libs.plugins.secrets)
   alias(libs.plugins.google.services)
 }
 
@@ -70,15 +69,6 @@ android {
     includeInApk = false
     includeInBundle = true
   }
-}
-
-// Configure the Secrets Gradle Plugin to use .env and .env.example files
-// to match the convention used in Web projects.
-secrets {
-  propertiesFileName = ".env"
-  defaultPropertiesFileName = ".env.example"
-  ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
-  ignoreList.add("GEMINI_API_KEY")
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
@@ -169,12 +159,14 @@ val speechModelHashes = mapOf(
   "embedding.onnx" to "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94",
   "model.int8.onnx" to "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d"
 )
-val verifySpeechModels = tasks.register("verifySpeechModels") {
-  val modelDir = layout.projectDirectory.dir("src/main/assets/speech2")
-  inputs.files(speechModelHashes.keys.map { modelDir.file(it) })
-  doLast {
-    speechModelHashes.forEach { (name, expected) ->
-      val file = modelDir.file(name).asFile
+abstract class VerifySpeechModels : DefaultTask() {
+  @get:InputDirectory abstract val modelDirectory: DirectoryProperty
+  @get:Input abstract val expectedHashes: MapProperty<String, String>
+
+  @TaskAction fun verify() {
+    val directory = modelDirectory.get()
+    expectedHashes.get().forEach { (name, expected) ->
+      val file = directory.file(name).asFile
       check(file.isFile && file.length() > 100_000) {
         "Speech model $name is missing or is a Git LFS pointer. Restore the model bytes before building."
       }
@@ -192,5 +184,9 @@ val verifySpeechModels = tasks.register("verifySpeechModels") {
       }
     }
   }
+}
+val verifySpeechModels = tasks.register<VerifySpeechModels>("verifySpeechModels") {
+  modelDirectory.set(layout.projectDirectory.dir("src/main/assets/speech2"))
+  expectedHashes.set(speechModelHashes)
 }
 tasks.named("preBuild") { dependsOn(verifySpeechModels) }

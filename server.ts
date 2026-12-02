@@ -557,7 +557,7 @@ Return JSON in this format:
   }
 });
 
-const GITHUB_REPO = process.env.EVIDDEX_GITHUB_REPO || 'ecoregreso/EVIDDEX-Android-APK';
+const GITHUB_REPO = process.env.EVIDDEX_GITHUB_REPO || 'ecoregreso/Evidexx';
 const GITHUB_REPO_URL = `https://github.com/${GITHUB_REPO}`;
 const GITHUB_ACTIONS_URL = `${GITHUB_REPO_URL}/actions/workflows/android-verification.yml`;
 

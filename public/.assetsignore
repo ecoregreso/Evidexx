@@ -1,0 +1,3 @@
+# Native releases are served by the APK API. Workers Static Assets are for the web bundles.
+**/*.apk
+**/*.apk.sha256

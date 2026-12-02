@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react';
 import { Header } from './components/Header';
 import { RecorderView } from './components/RecorderView';
 import { VaultView } from './components/VaultView';
@@ -15,7 +15,8 @@ import { ForensicChatbot } from './components/ForensicChatbot';
 import { VisualTimelineView } from './components/VisualTimelineView';
 import { IncidentReportModal } from './components/IncidentReportModal';
 import { AuthModal } from './components/AuthModal';
-import { DownloadModal } from './components/DownloadModal';
+import { DownloadModal, type DownloadOption } from './components/DownloadModal';
+import { LocationReminder } from './components/LocationReminder';
 
 import { vaultSession, configuredPin } from './services/vaultSession';
 import { PinSetup } from './components/PinSetup';
@@ -26,8 +27,9 @@ import { hasConfirmedCloudBackup } from './services/desktopEvidenceBackup';
 import { auth } from './lib/firebase';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { audioTranscriptionService } from './services/speechTranscription';
+import { defaultEmergencySetup, tapGesture, type EmergencyRequest } from './services/emergencyCapture';
 import { AppSettings, EvidenceRecord, LedgerBlock, ForensicIncidentReport, TranscriberDataPackage } from './types/evidence';
-import { WifiOff, CheckCircle2, RefreshCw, Bot, ChevronUp, ChevronDown, Shield, Video, Mic, Smartphone, Download, ArrowDownToLine } from 'lucide-react';
+import { WifiOff, CheckCircle2, RefreshCw, Bot, ChevronUp, ChevronDown, Shield, ShieldAlert, Video, Mic, Smartphone, Download } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'recorder' | 'vault' | 'ledger' | 'settings'>('home');
@@ -35,6 +37,11 @@ export default function App() {
   const [evidenceList, setEvidenceList] = useState<EvidenceRecord[]>([]);
   const [ledgerBlocks, setLedgerBlocks] = useState<LedgerBlock[]>([]);
   const [isRecording, setIsRecording] = useState(false);
+  const recordingRef = useRef(false);
+  const [emergencyRequest, setEmergencyRequest] = useState<EmergencyRequest | null>(null);
+  const emergencyPending = useRef(false);
+  const emergencyGesture = settings?.emergencySetup?.gesture;
+  const detectEmergencyTap = useMemo(() => tapGesture(emergencyGesture === 'double-tap' ? 2 : 3), [emergencyGesture, activeTab]);
   const [autoStartRecordingTrigger, setAutoStartRecordingTrigger] = useState<number>(0);
   const [autoStartAudioTrigger, setAutoStartAudioTrigger] = useState<number>(0);
   const [recorderSubView, setRecorderSubView] = useState<'video' | 'transcriber'>('video');
@@ -128,7 +135,7 @@ export default function App() {
   const [selectedTimelineEvidence, setSelectedTimelineEvidence] = useState<EvidenceRecord | null>(null);
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
   const [activeIncidentReport, setActiveIncidentReport] = useState<ForensicIncidentReport | null>(null);
-  const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+  const [downloadOption, setDownloadOption] = useState<DownloadOption | null>(null);
 
   // Connectivity & Sync state
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
@@ -169,7 +176,7 @@ export default function App() {
 
         if (keyPressTimestamps.current.length >= 3) {
           keyPressTimestamps.current = [];
-          triggerEmergencyCapture('Physical Hotkey Trigger (3x Spacebar)');
+          triggerQuickCapture('Physical Hotkey Trigger (3x Spacebar)');
         }
       }
     };
@@ -197,7 +204,7 @@ export default function App() {
         true,
         loadedSettings.voiceTriggerPhrase,
         () => {
-          triggerEmergencyCapture(`Voice Trigger Detected: "${loadedSettings.voiceTriggerPhrase}"`);
+          triggerQuickCapture(`Voice Trigger Detected: "${loadedSettings.voiceTriggerPhrase}"`);
         }
       );
     }
@@ -210,7 +217,7 @@ export default function App() {
         true,
         settings.voiceTriggerPhrase || 'start evidence',
         () => {
-          triggerEmergencyCapture(`Emergency Verbal Trigger Fired: "${settings.voiceTriggerPhrase || 'help'}"`);
+          triggerQuickCapture(`Voice shortcut detected: "${settings.voiceTriggerPhrase || 'help'}"`);
         }
       );
     } else {
@@ -230,7 +237,7 @@ export default function App() {
       keyPressTimestamps.current = [...keyPressTimestamps.current.filter(time => now - time < 1500), now];
       if (keyPressTimestamps.current.length === 3) {
         keyPressTimestamps.current = [];
-        triggerEmergencyCapture('Android volume-button trigger');
+        triggerQuickCapture('Android volume-button trigger');
       }
     }) as EventListener;
     window.addEventListener('eviddex-navigate-home', goHome);
@@ -250,18 +257,35 @@ export default function App() {
     }
   };
 
-  // 1-Click / Emergency Capture Trigger
-  const triggerEmergencyCapture = (source: string) => {
+  const triggerQuickCapture = (source: string) => {
+    if (recordingRef.current || emergencyPending.current) return;
     setActiveTab('recorder');
+    setRecorderSubView('video');
     setAutoStartRecordingTrigger(Date.now());
     // Auto open calculator when evidence logger starts and runs in background
     setIsCalculatorOverlayOpen(true);
-    setSyncToast(`Emergency Capture Active: ${source}`);
+    setSyncToast(`Capture requested: ${source}`);
     setTimeout(() => setSyncToast(null), 3000);
   };
 
   const handleRecordingStateChange = (recording: boolean) => {
+    // Used by the long-lived voice and keyboard listeners as well as the UI.
+    recordingRef.current = recording;
     setIsRecording(recording);
+  };
+
+  const startEmergency = () => {
+    if (recordingRef.current) {
+      setActiveTab('recorder');
+      return;
+    }
+    if (emergencyPending.current) return;
+    emergencyPending.current = true;
+    setRecorderSubView('video');
+    setAutoStartRecordingTrigger(0);
+    setAutoStartAudioTrigger(0);
+    setEmergencyRequest({ id: crypto.randomUUID(), profile: settings?.emergencySetup ?? defaultEmergencySetup });
+    setActiveTab('recorder');
   };
 
   const handleSelectTab = (tab: 'home' | 'recorder' | 'vault' | 'ledger' | 'settings') => {
@@ -361,7 +385,7 @@ export default function App() {
   // Voice command execution routed from Forensic Chatbot
   const handleExecuteVoiceCommand = (action: string, payload?: any) => {
     if (action === 'START_RECORDING') {
-      triggerEmergencyCapture('Voice Command: Start Recording');
+      triggerQuickCapture('Voice Command: Start Recording');
     } else if (action === 'STOP_RECORDING') {
       window.dispatchEvent(new CustomEvent('eviddex-stop-recording'));
       setSyncToast('Voice Command: Stopping capture and sealing evidence.');
@@ -416,7 +440,7 @@ export default function App() {
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         isChatbotOpen={isChatbotOpen}
         onToggleChatbot={() => { if (isVaultLocked) setIsPinModalOpen(true); else setIsChatbotOpen(!isChatbotOpen); }}
-        onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
+        onOpenDownloadModal={() => setDownloadOption('all')}
       />
 
       {/* Sync Toast */}
@@ -435,6 +459,10 @@ export default function App() {
         </div>
       )}
 
+      {currentUser && !isAndroidApp() && <LocationReminder key={currentUser.uid}
+        active={!isCalculatorOverlayOpen && !isRecording && !emergencyRequest}
+        inSettings={activeTab === 'settings' && !isVaultLocked} />}
+
       {/* Main Viewport Content */}
       <main className="flex-1 pb-16">
         {activeTab === 'home' && (
@@ -444,7 +472,11 @@ export default function App() {
                 <img
                   src="/Assets/eviddex_logo.png"
                   alt="EVIDDEX Logo"
-                  className="h-20 sm:h-24 max-w-[320px] object-contain mb-3"
+                  className="h-20 sm:h-24 max-w-[320px] object-contain mb-3 touch-manipulation"
+                  onPointerUp={event => {
+                    if ((emergencyGesture === 'double-tap' || emergencyGesture === 'triple-tap') && event.pointerType === 'touch' &&
+                        event.isPrimary && detectEmergencyTap(performance.now())) startEmergency();
+                  }}
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                     e.currentTarget.nextElementSibling?.classList.remove('hidden');
@@ -460,7 +492,25 @@ export default function App() {
               </p>
             </div>
 
+            <div className="flex w-full flex-wrap justify-center gap-3" aria-label="Install Eviddex">
+              <button type="button" onClick={() => setDownloadOption('android')}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 text-sm font-semibold hover:border-emerald-500">
+                <Download className="h-4 w-4 text-emerald-400" />Download Android APK
+              </button>
+              <button type="button" onClick={() => setDownloadOption('iphone')}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 text-sm font-semibold hover:border-emerald-500">
+                <Smartphone className="h-4 w-4 text-emerald-400" />Install on iPhone
+              </button>
+            </div>
+
             <div className="flex flex-col md:flex-row items-center justify-center gap-8 w-full max-w-3xl">
+              <button type="button" data-testid="home-emergency-capture" onClick={startEmergency}
+                className="group flex min-h-48 w-full max-w-[320px] flex-col items-center justify-center gap-4 rounded-2xl border border-amber-400/50 bg-neutral-900 p-5 text-center transition hover:bg-neutral-800 md:h-[340px]">
+                <ShieldAlert className="h-10 w-10 text-amber-400" />
+                <span className="text-lg font-extrabold text-white">Emergency Mode</span>
+                <span className="text-xs leading-relaxed text-neutral-300">Start camera, microphone, and captions. Keep Eviddex visible in your browser.</span>
+                <span className="text-xs font-bold text-amber-300">Start Emergency Mode →</span>
+              </button>
               {/* CARD 1: Video Evidence */}
               <button
                 onClick={() => {
@@ -530,45 +580,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* Install PWA & Download Android APK Action Hub */}
-            <div className="w-full max-w-3xl rounded-2xl bg-neutral-900/90 border border-neutral-800 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
-                  <Smartphone className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>Install Mobile App & Download APK</span>
-                    <span className="text-[9px] font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-800 px-1.5 py-0.5 rounded">
-                      PWA + APK
-                    </span>
-                  </h3>
-                  <p className="text-xs text-neutral-400 mt-0.5">
-                    Instant 1-click home screen launch, full offline encrypted video storage, and native Android package.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
-                <button
-                  onClick={() => setIsDownloadModalOpen(true)}
-                  className="flex-1 sm:flex-none py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition active:scale-95 cursor-pointer"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Download / Install</span>
-                </button>
-                <a
-                  href="/api/download/apk"
-                  download="eviddex-android.apk"
-                  className="py-2 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
-                  title="Direct Download APK"
-                >
-                  <ArrowDownToLine className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="hidden sm:inline">Direct APK</span>
-                </a>
-              </div>
-            </div>
-
             {/* Microstatus footer */}
             <div className="flex items-center gap-4 text-xs font-mono text-neutral-500">
               <span className="flex items-center gap-1.5">
@@ -581,7 +592,7 @@ export default function App() {
           </div>
         )}
 
-        {(activeTab === 'recorder' || isRecording) && (
+        {(activeTab === 'recorder' || isRecording || emergencyRequest) && (
           <div style={{ display: activeTab === 'recorder' ? undefined : 'none' }}>
           <RecorderView
             isRecording={isRecording}
@@ -598,6 +609,8 @@ export default function App() {
             ambientSoundDetection={settings.ambientSoundDetection}
             lockScreenRecordingEnabled={settings.lockScreenRecordingEnabled ?? true}
             autoStartTrigger={autoStartRecordingTrigger}
+            emergencyRequest={emergencyRequest}
+            onEmergencyHandled={() => { emergencyPending.current = false; setEmergencyRequest(null); }}
             onOpenChatbotWidget={() => {
               setIsChatbotOpen(true);
               setIsChatbotCollapsed(false);
@@ -642,7 +655,7 @@ export default function App() {
             onSettingsUpdate={(newSettings) => {
               setSettings(newSettings);
             }}
-            onTestEmergencyTrigger={() => triggerEmergencyCapture('Triple-Press Physical Button Gesture')}
+            onTestEmergencyTrigger={() => triggerQuickCapture('Recorder shortcut test')}
           />
         )}
       </main>
@@ -780,8 +793,8 @@ export default function App() {
 
       {/* Download & PWA Install Modal */}
       <DownloadModal
-        isOpen={isDownloadModalOpen}
-        onClose={() => setIsDownloadModalOpen(false)}
+        option={downloadOption}
+        onClose={() => setDownloadOption(null)}
       />
     </div>
   );

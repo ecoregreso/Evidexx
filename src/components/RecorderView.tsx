@@ -35,6 +35,8 @@ import {
 } from '../services/cryptoLedger';
 import { backgroundRecordingService } from '../services/backgroundService';
 import { TranscriberStudio } from './TranscriberStudio';
+import { emergencyMessage, emergencyPhraseMatches, requestEmergencyMedia, type EmergencyLocation, type EmergencyRequest, type EmergencySetup } from '../services/emergencyCapture';
+import { EmergencyCloudBackup } from '../services/emergencyCloud';
 
 interface RecorderViewProps {
   isRecording: boolean;
@@ -46,6 +48,8 @@ interface RecorderViewProps {
   ambientSoundDetection: boolean;
   lockScreenRecordingEnabled?: boolean;
   autoStartTrigger?: number;
+  emergencyRequest?: EmergencyRequest | null;
+  onEmergencyHandled?: () => void;
   onOpenChatbotWidget?: () => void;
   autoStartAudioTrigger?: number;
   activeSubView?: 'video' | 'transcriber';
@@ -63,6 +67,8 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   ambientSoundDetection,
   lockScreenRecordingEnabled = true,
   autoStartTrigger,
+  emergencyRequest,
+  onEmergencyHandled,
   onOpenChatbotWidget,
   autoStartAudioTrigger,
   activeSubView: activeSubViewProp,
@@ -73,6 +79,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const cameraGeneration = useRef(0);
+  const starting = useRef(false);
+  const mounted = useRef(false);
+  const backupRef = useRef<EmergencyCloudBackup | null>(null);
   useEffect(() => { if (vault.unlocked && videoRef.current && streamRef.current) videoRef.current.srcObject = streamRef.current; }, [vault.unlocked]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const recordedBlobsRef = useRef<Blob[]>([]);
@@ -106,6 +116,13 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   const [activeSubView, setActiveSubView] = useState<'video' | 'transcriber'>('video');
   const [isScreenLocked, setIsScreenLocked] = useState<boolean>(false);
   const [isStealthBlackout, setIsStealthBlackout] = useState<boolean>(false);
+  const [emergency, setEmergency] = useState<EmergencySetup | null>(null);
+  const [emergencyDetected, setEmergencyDetected] = useState(false);
+  const [emergencyCloudStatus, setEmergencyCloudStatus] = useState('');
+  const [emergencySpeechError, setEmergencySpeechError] = useState('');
+  const [emergencyLocation, setEmergencyLocation] = useState<EmergencyLocation | null>(null);
+  const [dispatcherCopyStatus, setDispatcherCopyStatus] = useState('');
+  useEffect(() => setDispatcherCopyStatus(''), [emergency]);
 
   useEffect(() => {
     if (activeSubViewProp) {
@@ -136,8 +153,11 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
 
   // Setup camera preview on mount or fallback canvas simulation
   useEffect(() => {
-    initCameraStream();
+    mounted.current = true;
+    if (!emergencyRequest) void initCameraStream();
     return () => {
+      mounted.current = false;
+      backupRef.current?.dispose();
       stopCameraStream();
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
@@ -145,9 +165,11 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   }, []);
 
   const initCameraStream = async (facing: 'environment' | 'user' = cameraFacingMode) => {
+    stopCameraStream();
+    const generation = cameraGeneration.current;
+    const current = () => generation === cameraGeneration.current;
     try {
       setCameraError(null);
-      stopCameraStream();
       let stream: MediaStream | null = null;
 
       // Attempt 1: High-res requested camera facing mode with audio
@@ -157,6 +179,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
           audio: true
         });
       } catch {
+        if (!current()) return;
         // Attempt 2: Any camera with audio
         try {
           stream = await navigator.mediaDevices.getUserMedia({
@@ -164,9 +187,11 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
             audio: true
           });
         } catch {
+          if (!current()) return;
           // Attempt 3: Audio only with synthetic video
           try {
             const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            if (!current()) { audioStream.getTracks().forEach(track => track.stop()); return; }
             if (isAndroidApp()) {
               streamRef.current = audioStream;
               audioTranscriptionService.attachStream(audioStream);
@@ -182,6 +207,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
         }
       }
 
+      if (!current()) { stream?.getTracks().forEach(track => track.stop()); return; }
       if (stream) {
         streamRef.current = stream;
         if (videoRef.current) {
@@ -195,6 +221,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
         setupSimulatedCanvasStream();
       }
     } catch (err: unknown) {
+      if (!current()) return;
       if (isAndroidApp()) { setCameraActive(false); setCameraError('Unable to access camera and microphone. Check Android permissions.'); return; }
       console.warn('Physical camera setup fallback:', err);
       setupSimulatedCanvasStream();
@@ -299,20 +326,25 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   };
 
   const stopCameraStream = () => {
+    cameraGeneration.current++;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
     }
   };
 
   // Helper to select best supported MediaRecorder MIME type
-  const getSupportedMimeType = (): string => {
-    const candidates = [
+  const getSupportedMimeType = (preferMP4: boolean): string => {
+    const webm = [
       'video/webm;codecs=vp9,opus',
       'video/webm;codecs=vp8,opus',
-      'video/webm',
+      'video/webm'
+    ];
+    const mp4 = [
       'video/mp4;codecs=avc1,mp4a.40.2',
       'video/mp4'
     ];
+    const candidates = preferMP4 ? [...mp4, ...webm] : [...webm, ...mp4];
     for (const t of candidates) {
       if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) {
         return t;
@@ -322,96 +354,142 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   };
 
   // --- START 1-CLICK EVIDENCE RECORDING ---
-  const handleStartRecording = async () => {
-    if (isRecording || isProcessingSeal) return;
-    if (!streamRef.current || streamRef.current.getTracks().some(track => track.readyState === 'ended')) {
-      streamRef.current = null;
-      await initCameraStream();
-    }
-    const stream = streamRef.current;
-    if (!stream || (isAndroidApp() && stream.getVideoTracks().length === 0)) {
-      setCameraError('Camera and microphone access are required. Grant permissions or use the standalone audio recorder.');
-      return;
-    }
-    const sessionId = 'EVD-' + Math.random().toString(36).substring(2, 9).toUpperCase();
-    sessionIdRef.current = sessionId;
-    setActiveSessionId(sessionId);
-    setElapsedSeconds(0);
-    setChunksStored(0);
-    setBytesWritten(0);
-    setTranscripts([]);
-    setAmbientEvents([]);
-    setBookmarks([]);
-    setInterimTranscript('');
-    recordedBlobsRef.current = [];
-    chunkWriteQueueRef.current = Promise.resolve();
-    bookmarksRef.current = [];
-    transcriptsRef.current = [];
-    ambientEventsRef.current = [];
-
-    sessionStartTimeRef.current = Date.now();
-    const initBlock = await ledgerChainManager.appendBlock(
-      sessionId,
-      'RECORDING_INIT',
-      `Live session started: ${new Date().toISOString()}`,
-      `INIT:${sessionId}`
-    );
-    rollingProgressiveHashRef.current = initBlock.currentHash;
-    setLiveBlockHash(initBlock.currentHash);
-
+  const handleStartRecording = async (emergencyProfile?: EmergencySetup) => {
+    if (isRecording || isProcessingSeal || starting.current || mediaRecorderRef.current?.state === 'recording') return;
+    starting.current = true;
+    setCameraError(null);
+    setEmergency(emergencyProfile ?? null);
+    setEmergencyDetected(false);
+    setEmergencySpeechError('');
+    setEmergencyLocation(null);
+    setEmergencyCloudStatus('');
+    backupRef.current?.dispose();
+    backupRef.current = null;
     try {
+      if (emergencyProfile) {
+        if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+        stopCameraStream();
+        const generation = cameraGeneration.current;
+        const physical = await requestEmergencyMedia();
+        if (!mounted.current || generation !== cameraGeneration.current || document.visibilityState !== 'visible') {
+          physical.getTracks().forEach(track => track.stop());
+          throw new Error('Keep Eviddex visible to start Emergency Mode.');
+        }
+        streamRef.current = physical;
+        if (videoRef.current) videoRef.current.srcObject = physical;
+        setCameraActive(true);
+        setIsSimulatedStream(false);
+      } else if (!streamRef.current || streamRef.current.getTracks().some(track => track.readyState === 'ended')) {
+        await initCameraStream();
+      }
+      const stream = streamRef.current;
+      if (!stream || (isAndroidApp() && stream.getVideoTracks().length === 0)) {
+        setCameraError('Camera and microphone access are required. Grant permissions or use the standalone audio recorder.');
+        return;
+      }
+      const sessionId = emergencyProfile ? `EVD-${crypto.randomUUID()}` : 'EVD-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+      sessionIdRef.current = sessionId;
+      setActiveSessionId(sessionId);
+      setElapsedSeconds(0);
+      setChunksStored(0);
+      setBytesWritten(0);
+      setTranscripts([]);
+      setAmbientEvents([]);
+      setBookmarks([]);
+      setInterimTranscript('');
+      recordedBlobsRef.current = [];
+      chunkWriteQueueRef.current = Promise.resolve();
+      bookmarksRef.current = [];
+      transcriptsRef.current = [];
+      ambientEventsRef.current = [];
+
+      sessionStartTimeRef.current = Date.now();
+      const initBlock = await ledgerChainManager.appendBlock(
+        sessionId,
+        'RECORDING_INIT',
+        `${emergencyProfile ? 'Emergency Mode' : 'Live session'} started: ${new Date().toISOString()}`,
+        `INIT:${sessionId}`
+      );
+      rollingProgressiveHashRef.current = initBlock.currentHash;
+      setLiveBlockHash(initBlock.currentHash);
+
+      if (emergencyProfile && (!mounted.current || document.visibilityState !== 'visible' || stream.getTracks().some(track => track.readyState !== 'live'))) {
+        throw new Error('Camera or microphone access ended before Emergency Mode could start.');
+      }
       if (isAndroidApp() && stream.getVideoTracks().length === 0) {
         setCameraError('Video recording requires camera access. Use the standalone audio recorder or grant camera permission.');
         return;
       }
-      const mimeType = getSupportedMimeType();
+      const mimeType = getSupportedMimeType(!!emergencyProfile);
       const recorderOptions = mimeType ? { mimeType } : undefined;
       const recorder = new MediaRecorder(stream, recorderOptions);
+      const captureMime = recorder.mimeType || mimeType || 'video/webm';
+      const draft = emergencyProfile ? { id: sessionId, startedAt: sessionStartTimeRef.current, mimeType: captureMime } : null;
+      let captionWrites = Promise.resolve();
+      if (draft) {
+        await dbService.saveEmergencyDraft({ ...draft, transcript: [] });
+        if (!mounted.current || document.visibilityState !== 'visible') throw new Error('Keep Eviddex visible to start Emergency Mode.');
+      }
+      const backup = emergencyProfile ? new EmergencyCloudBackup(sessionId, sessionStartTimeRef.current, captureMime, message => {
+        if (mounted.current && sessionIdRef.current === sessionId) setEmergencyCloudStatus(message);
+      }) : null;
+      backupRef.current = backup;
       let chunkCount = 0;
       let totalBytesAccumulated = 0;
 
       recorder.ondataavailable = (e: BlobEvent) => {
         chunkWriteQueueRef.current = chunkWriteQueueRef.current.then(async () => {
-        if (e.data && e.data.size > 0) {
-          recordedBlobsRef.current.push(e.data);
-          chunkCount++;
-          totalBytesAccumulated += e.data.size;
-          setChunksStored(chunkCount);
-          setBytesWritten(totalBytesAccumulated);
+          if (e.data && e.data.size > 0) {
+            recordedBlobsRef.current.push(e.data);
+            chunkCount++;
+            totalBytesAccumulated += e.data.size;
+            setChunksStored(chunkCount);
+            setBytesWritten(totalBytesAccumulated);
 
-          // REAL-TIME CRASH PROOF PERSISTENCE TO INDEXEDDB
-          await dbService.saveLiveChunk(sessionId, chunkCount, e.data, Date.now());
+            // REAL-TIME CRASH PROOF PERSISTENCE TO INDEXEDDB
+            await dbService.saveLiveChunk(sessionId, chunkCount, e.data, Date.now());
+            backup?.chunk(e.data);
 
-          // Progressive real-time binary chunk hashing into ledger
-          try {
-            const chunkBuffer = await e.data.arrayBuffer();
-            const { chunkContentHash, progressiveHash } = await computeProgressiveMediaHash(
-              rollingProgressiveHashRef.current,
-              chunkCount,
-              chunkBuffer
-            );
-            rollingProgressiveHashRef.current = progressiveHash;
-            setLiveBlockHash(progressiveHash);
+            // Progressive real-time binary chunk hashing into ledger
+            try {
+              const chunkBuffer = await e.data.arrayBuffer();
+              const { chunkContentHash, progressiveHash } = await computeProgressiveMediaHash(
+                rollingProgressiveHashRef.current,
+                chunkCount,
+                chunkBuffer
+              );
+              rollingProgressiveHashRef.current = progressiveHash;
+              setLiveBlockHash(progressiveHash);
 
-            const chunkBlock = await ledgerChainManager.appendBlock(
-              sessionId,
-              'CHUNK_STREAMED',
-              `Media Chunk #${chunkCount} (${e.data.size} B) SHA: ${chunkContentHash.slice(0, 10)}...`,
-              `${chunkCount}:${chunkContentHash}:${progressiveHash}`
-            );
-            setLiveBlockHash(chunkBlock.currentHash);
-          } catch (hashErr) {
-            console.warn('Progressive chunk hashing error:', hashErr);
+              const chunkBlock = await ledgerChainManager.appendBlock(
+                sessionId,
+                'CHUNK_STREAMED',
+                `Media Chunk #${chunkCount} (${e.data.size} B) SHA: ${chunkContentHash.slice(0, 10)}...`,
+                `${chunkCount}:${chunkContentHash}:${progressiveHash}`
+              );
+              setLiveBlockHash(chunkBlock.currentHash);
+            } catch (hashErr) {
+              console.warn('Progressive chunk hashing error:', hashErr);
+            }
           }
-        }
+        });
+        if (emergencyProfile) void chunkWriteQueueRef.current.catch(() => {
+          setCameraError('Device storage could only retain completed segments. Saving the available recording.');
+          void handleStopRecording();
         });
       };
 
       // Fired when recorder.stop() completes and ALL chunks are flushed
       recorder.onstop = async () => {
+        if (emergencyProfile) {
+          stopCameraStream();
+          setCameraActive(false);
+        }
         try { await chunkWriteQueueRef.current; }
-        catch (error) { setCameraError('Could not persist recording chunks. Evidence was not sealed.'); setIsProcessingSeal(false); onRecordingStateChange(false); return; }
-        await finalizeAndSealRecord(sessionId, mimeType || 'video/webm');
+        catch (error) { backup?.finish(); setCameraError('Storage could only retain completed segments. Review the saved evidence.'); setIsProcessingSeal(false); onRecordingStateChange(false); return; }
+        await captionWrites;
+        backup?.finish();
+        await finalizeAndSealRecord(sessionId, captureMime, !!emergencyProfile);
       };
 
       // Setup dedicated audio recorder for ultra-lightweight, fast AI transcription
@@ -436,13 +514,12 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
         }
       }
 
-      // Timeslice: emit chunk every 1,000ms
-      recorder.start(1000);
+      recorder.start(emergencyProfile ? 5000 : 1000);
       mediaRecorderRef.current = recorder;
       onRecordingStateChange(true);
 
       // Start Background & Lock-Screen Keep-Alive service (Screen WakeLock, MediaSession, Web Worker timer, silent audio loop)
-      if (lockScreenRecordingEnabled || isAndroidApp()) {
+      if (!emergencyProfile && (lockScreenRecordingEnabled || isAndroidApp())) {
         await backgroundRecordingService.start({
           hasVideo: stream.getVideoTracks().length > 0,
           onTick: (elapsed) => {
@@ -509,9 +586,19 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
       // Start speech-to-text & ambient noise transcription with real stream attached
       audioTranscriptionService.startRecording({
         stream,
+        onSpeechError: emergencyProfile ? setEmergencySpeechError : undefined,
         onTranscript: async (item) => {
+          if (sessionIdRef.current !== sessionId) return;
           transcriptsRef.current = [...transcriptsRef.current, item];
           setTranscripts((prev) => [...prev, item]);
+          if (draft) {
+            const transcript = transcriptsRef.current;
+            captionWrites = captionWrites.then(() => dbService.saveEmergencyDraft({ ...draft, transcript })).catch(() => {
+              setCameraError('The browser could not save the latest caption checkpoint.');
+            });
+          }
+          backup?.captions(transcriptsRef.current);
+          if (emergencyProfile && emergencyPhraseMatches(item.text, emergencyProfile.phrase)) setEmergencyDetected(true);
           try {
             // Progressively seal transcript into ledger
             const transBlock = await ledgerChainManager.appendBlock(
@@ -548,14 +635,28 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
         }
       });
     } catch (err) {
-      console.error('Failed to start MediaRecorder:', err);
       if (audioRecorderRef.current?.state === 'recording') audioRecorderRef.current.stop();
       if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop();
+      else if (emergencyProfile) { stopCameraStream(); setCameraActive(false); backupRef.current?.dispose(); }
       backgroundRecordingService.stop();
       onRecordingStateChange(false);
-      setCameraError('Could not start real-time media recorder.');
+      setCameraError(err instanceof Error ? err.message : 'Could not start real-time media recorder.');
+    } finally {
+      starting.current = false;
     }
   };
+
+  const handledEmergency = useRef<string | null>(null);
+  useEffect(() => {
+    if (!emergencyRequest || emergencyRequest.id === handledEmergency.current) return;
+    let current = true;
+    queueMicrotask(() => {
+      if (!current) return;
+      handledEmergency.current = emergencyRequest.id;
+      void handleStartRecording(emergencyRequest.profile).finally(onEmergencyHandled);
+    });
+    return () => { current = false; };
+  }, [emergencyRequest]);
 
   // Auto-start recording when triggered by emergency shortcut or voice
   const lastHandledTriggerRef = useRef<number>(0);
@@ -594,6 +695,40 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
   };
 
   useEffect(() => {
+    if (!emergency || !isRecording) return;
+    const visibility = () => {
+      if (document.visibilityState === 'hidden') void handleStopRecording();
+    };
+    const pageHide = () => { void handleStopRecording(); };
+    const interrupted = () => {
+      setCameraError('Camera or microphone was interrupted. Saving the available recording.');
+      void handleStopRecording();
+    };
+    const tracks = streamRef.current?.getTracks() ?? [];
+    for (const track of tracks) track.addEventListener('ended', interrupted);
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pageHide);
+    visibility();
+    const watch = navigator.geolocation?.watchPosition(({ coords, timestamp }) => {
+      setEmergencyLocation({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy, timestamp });
+    }, () => setEmergencyLocation(null), { enableHighAccuracy: true, maximumAge: 0 });
+
+    let released = false;
+    let lock: WakeLockSentinel | undefined;
+    void navigator.wakeLock?.request('screen').then(sentinel => {
+      if (released) void sentinel.release(); else lock = sentinel;
+    }).catch(() => {});
+    return () => {
+      released = true;
+      void lock?.release();
+      for (const track of tracks) track.removeEventListener('ended', interrupted);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pageHide);
+      if (watch !== undefined) navigator.geolocation.clearWatch(watch);
+    };
+  }, [emergency, isRecording]);
+
+  useEffect(() => {
     const stop = () => { void handleStopRecording(); };
     const bookmark = ((event: CustomEvent) => { void addBookmark(event.detail?.note || 'Voice flagged event', 'warning'); }) as EventListener;
     window.addEventListener('eviddex-stop-recording', stop);
@@ -610,7 +745,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
     };
   }, []);
 
-  const finalizeAndSealRecord = async (sessionId: string, actualMimeType: string) => {
+  const finalizeAndSealRecord = async (sessionId: string, actualMimeType: string, isEmergency = false) => {
     try {
       // 1. Gather recorded blobs from memory, or fallback to IndexedDB chunks
       let combinedBlob: Blob;
@@ -623,6 +758,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
       }
 
       const finalBytes = combinedBlob.size;
+      if (isEmergency && !finalBytes) throw new Error('Camera and microphone produced no usable recording.');
       const finalDuration = Math.max(1, Math.round((Date.now() - sessionStartTimeRef.current) / 1000));
       const finalChunksCount = recordedBlobsRef.current.length || (await dbService.getLiveChunks(sessionId)).length;
 
@@ -686,7 +822,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
       // 4. Create complete Evidence Record
       const record: EvidenceRecord = {
         id: sessionId,
-        title: `Field Incident ${sessionId} (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`,
+        title: `${isEmergency ? 'Emergency Mode' : 'Field Incident'} ${sessionId} (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`,
         timestamp: Date.now(),
         isoTimestamp: new Date().toISOString(),
         duration: finalDuration,
@@ -713,10 +849,11 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
 
       // 5. Save to permanent encrypted DB (IndexedDB)
       await dbService.saveEvidence(record);
+      if (isEmergency) await dbService.removeEmergencyDraft(sessionId).catch(() => {});
 
       // Local sealing must not wait for unavailable cloud services or claim media upload.
       // Firestore stores metadata only; raw media stays on this device.
-      if (navigator.onLine) void firebaseDb.saveEvidenceToCloud(record).catch(console.warn);
+      if (!isEmergency && navigator.onLine) void firebaseDb.saveEvidenceToCloud(record).catch(console.warn);
 
       // 7. Add final sealing block to blockchain ledger
       try {
@@ -745,6 +882,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
       onEvidenceCreated(record);
     } catch (sealFatalErr) {
       console.error('Fatal finalize and seal error:', sealFatalErr);
+      if (isEmergency) setCameraError(sealFatalErr instanceof Error ? sealFatalErr.message : 'The emergency recording could not be sealed.');
     } finally {
       setIsProcessingSeal(false);
       onRecordingStateChange(false);
@@ -836,7 +974,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-            <span>Evidence Capture Console</span>
+            <span>{emergency ? 'Emergency Mode' : 'Evidence Capture Console'}</span>
             {isRecording && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-mono font-semibold bg-rose-950/80 text-rose-400 border border-rose-800 animate-pulse">
                 <span className="h-2 w-2 rounded-full bg-rose-500" />
@@ -867,6 +1005,25 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
           </div>
         </div>
       </div>
+
+      {emergency && <section className="space-y-3 rounded-xl border border-amber-500/40 bg-neutral-900 p-4 text-sm" aria-label="Emergency actions">
+        <p>Keep Eviddex visible. This capture ends when your browser moves to the background.</p>
+        {emergencyCloudStatus && <p role="status">{emergencyCloudStatus}</p>}
+        {emergencySpeechError && <p className="text-amber-300">Live speech recognition is unavailable. Camera and microphone capture can continue.</p>}
+        {emergencyDetected && <p role="status" className="font-bold text-amber-300">Trigger heard. Confirm the call in Phone to connect to 911.</p>}
+        <a href="tel:911" className="inline-flex rounded-lg bg-amber-400 px-4 py-2 font-bold text-neutral-950">Open 911 dialer</a>
+        <p className="font-semibold">Message for the dispatcher</p>
+        <p className="whitespace-pre-wrap break-words">{emergencyMessage(emergency.callerName, emergencyLocation, Date.now(), emergency.messageTemplate)}</p>
+        <button type="button" className="rounded-lg border border-neutral-700 px-3 py-2 font-semibold" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(emergencyMessage(emergency.callerName, emergencyLocation, Date.now(), emergency.messageTemplate));
+            setDispatcherCopyStatus('Message copied.');
+          } catch {
+            setDispatcherCopyStatus('Select the message text to copy it.');
+          }
+        }}>Copy message</button>
+        {dispatcherCopyStatus && <p role="status">{dispatcherCopyStatus}</p>}
+      </section>}
 
       {/* Sub-navigation to toggle between Video Recorder & Standalone Transcriber */}
       <div className="flex border-b border-neutral-800 pb-px mb-2">
@@ -951,7 +1108,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
                 {/* Audio visualizer meter */}
                 {isRecording && (
                   <div className="flex items-center gap-2">
-                    {lockScreenRecordingEnabled && (
+                    {lockScreenRecordingEnabled && !emergency && (
                       <div className="hidden sm:flex items-center gap-1.5 bg-neutral-950/80 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-emerald-800/60 text-xs font-mono text-emerald-400">
                         {isScreenLocked ? <Lock className="h-3 w-3 text-amber-400" /> : <ShieldCheck className="h-3 w-3 text-emerald-400" />}
                         <span className="text-[10px]">
@@ -977,7 +1134,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
               </div>
 
               {/* Live Closed Caption & Ambient Noise Subtitle Bar */}
-              {liveClosedCaptions && (
+              {(liveClosedCaptions || emergency) && (
                 <div className="absolute bottom-3 inset-x-3 pointer-events-none">
                   <div className="bg-neutral-950/85 backdrop-blur-md border border-neutral-700/80 rounded-xl p-3 shadow-lg">
                     <div className="flex items-center justify-between text-xs font-mono text-emerald-400 mb-1">
@@ -1010,7 +1167,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-neutral-900 border border-neutral-800">
               {!isRecording ? (
                 <button
-                  onClick={handleStartRecording}
+                  onClick={() => void handleStartRecording(emergency ?? undefined)}
                   disabled={isProcessingSeal}
                   className="w-full sm:w-auto flex-1 flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-base transition-all shadow-lg hover:shadow-rose-600/30 active:scale-95 disabled:opacity-50"
                 >
@@ -1071,7 +1228,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
             </div>
 
             {/* Lock-Screen Continuous Evidence Collection Banner */}
-            {isRecording && lockScreenRecordingEnabled && (
+            {isRecording && lockScreenRecordingEnabled && !emergency && (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-neutral-900/90 border border-emerald-900/50 shadow-sm text-xs font-mono">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">

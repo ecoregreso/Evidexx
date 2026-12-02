@@ -12,6 +12,8 @@ class EviddexApplication : Application() {
 
     val storageState = kotlinx.coroutines.flow.MutableStateFlow<String?>("Preparing protected evidence storage…")
     val vaultAccess by lazy { com.example.security.VaultAccess(this) }
+    internal val emergencySettings by lazy { com.example.emergency.EmergencySettings(this) }
+    internal val locationReminders by lazy { com.example.emergency.LocationReminders(this) }
     val database by lazy { EvidenceDatabase.getInstance(this) }
     val telemetryManager by lazy { TelemetryManager(this) }
     val transcriptExports by lazy { com.example.export.TranscriptExports(this, vaultAccess) }
@@ -48,8 +50,12 @@ class EviddexApplication : Application() {
             } catch (e: Exception) { storageState.value = "Storage remains locked: ${e.message}. Your files have not been discarded." }
         }
         recoveryScope.launch { vaultAccess.session.collect { if(it == com.example.security.VaultSession.REAL) transcriptExports.resume() } }
-        com.example.cloud.EvidenceCloudBackup.auth(this).addAuthStateListener { auth ->
-            if (auth.currentUser?.isAnonymous == false) recoveryScope.launch {
+        val auth = com.example.cloud.EvidenceCloudBackup.auth(this)
+        locationReminders.onAccountChanged(auth.currentUser?.takeUnless { it.isAnonymous }?.uid)
+        auth.addAuthStateListener { state ->
+            val user = state.currentUser?.takeUnless { it.isAnonymous }
+            locationReminders.onAccountChanged(user?.uid)
+            if (user != null) recoveryScope.launch {
                 storageState.first { it == null }
                 com.example.cloud.EvidenceCloudBackup.retryPending(this@EviddexApplication)
             }
