@@ -905,5 +905,5 @@ if (isProduction) {
 }
 
 httpServer.listen(port, '0.0.0.0', () => {
-  console.log(`VeriVault server running on http://0.0.0.0:${port} [AI: ${Boolean(apiKey) ? 'Enabled' : 'No Key'}]`);
+  console.log(`Eviddex server running on http://localhost:${port} [AI: ${Boolean(apiKey) ? 'Enabled' : 'No Key'}]`);
 });

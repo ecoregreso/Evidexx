@@ -1,10 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
+import { SecureBrowserRequired } from '../../src/components/SecureBrowserRequired';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+
+if (!globalThis.crypto?.subtle) {
+  root.render(<SecureBrowserRequired />);
+} else {
+  void import('./App.tsx').then(({ default: App }) => {
+    root.render(<StrictMode><App /></StrictMode>);
+  });
+}

@@ -12,7 +12,7 @@ The native app retains its encrypted database/media, recording, transcription, r
 
 ## Web and encrypted browser recorder
 
-Use Node **24.12 or newer**, then `npm ci` and `npm run dev` (default port 3000). `npm run build` builds both workspaces; `npm start` serves them with the Node server (`NODE_ENV=production` for the built assets).
+Use Node **24.12 or newer**, then `npm ci` and `npm run dev`. Open `http://localhost:3000` on the computer running the server. On a phone or another device, use an HTTPS address so recording and browser cryptography are available. `npm run build` builds both workspaces; `npm start` serves them with the Node server (`NODE_ENV=production` for the built assets).
 
 - `/`: desktop companion, timelines, transcription tools, reports, local evidence, authenticated native-cloud reads and verified desktop backup.
 - `/offline-vault/`: encrypted browser recorder with master/decoy PINs, durable media chunks, interrupted-session recovery, call documentation, content verification, and credential changes. The desktop navigation menu links to it; its banner links back.
