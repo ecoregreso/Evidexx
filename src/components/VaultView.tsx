@@ -32,6 +32,7 @@ import { verifyEvidenceIntegrity } from '../services/cryptoLedger';
 import { audioTranscriptionService } from '../services/speechTranscription';
 import { ReportModal } from './ReportModal';
 import { downloadLegalEvidencePdf } from '../services/legalPdfGenerator';
+import { exportBlob } from '../services/android';
 
 interface VaultViewProps {
   evidenceList: EvidenceRecord[];
@@ -59,6 +60,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
   const [recordToDelete, setRecordToDelete] = useState<string | null>(null);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [transcriptionDraft, setTranscriptionDraft] = useState<{ recordId: string; model: string; text: string } | null>(null);
   const [verificationResult, setVerificationResult] = useState<{
     valid: boolean;
     details: string;
@@ -219,24 +221,21 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
     setIsTranscribing(true);
     setVaultNotice(null);
+    setTranscriptionDraft(null);
     try {
       vaultSession.require(lease);
-      const result = await audioTranscriptionService.transcribeWithGemini(blob, record.id);
+      const result = await audioTranscriptionService.transcribeWithCloudAi(blob, record.id);
       vaultSession.require(lease);
       if (result.transcript && result.transcript.length > 0) {
-        const updatedRecord: EvidenceRecord = {
-          ...record,
-          transcript: result.transcript
-        };
-        await dbService.saveEvidence(updatedRecord);
-        setSelectedRecord(updatedRecord);
-        onRefreshEvidence();
-        runLiveVerification(updatedRecord);
-        setVaultNotice(`AI Transcription complete: ${result.transcript.length} utterances captured.`);
+        const transcript = result.transcript.map(item => item.speaker
+          ? '[' + item.relativeTime + '] ' + item.speaker + ': ' + item.text
+          : item.text).join('\n');
+        setTranscriptionDraft({ recordId: record.id, model: result.modelUsed || 'Cloud transcription', text: transcript });
+        setVaultNotice('Cloud transcript ready to review.');
       } else if (result.error) {
-        setVaultNotice(result.summary || 'Upstream AI model is currently busy. Please retry in a few moments.');
+        setVaultNotice(result.error);
       } else {
-        setVaultNotice('Gemini transcription finished: No audible spoken dialogue detected in recording.');
+        setVaultNotice('Cloud transcription finished: No audible spoken dialogue detected in recording.');
       }
     } catch (err: any) {
       console.error('Transcription error:', err);
@@ -577,21 +576,38 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     onClick={() => handleTranscribeWithAI(selectedRecord)}
                     disabled={isTranscribing}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-800 text-emerald-400 text-xs font-semibold transition-all disabled:opacity-50"
-                    title="Send recorded audio to Gemini AI for complete speech transcription"
+                    title="Send recorded audio to the configured cloud transcription service"
                   >
                     {isTranscribing ? (
                       <>
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>Transcribing with Gemini...</span>
+                        <span>Transcribing audio…</span>
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-3.5 w-3.5" />
-                        <span>{selectedRecord.transcript.length > 0 ? 'Re-Transcribe with Gemini' : 'Transcribe with Gemini AI'}</span>
+                        <span>{selectedRecord.transcript.length > 0 ? 'Transcribe again with cloud AI' : 'Transcribe with cloud AI'}</span>
                       </>
                     )}
                   </button>
                 </div>
+
+                {transcriptionDraft?.recordId === selectedRecord.id && (
+                  <section className="space-y-2 rounded-lg border border-neutral-700 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold text-white">Cloud transcript draft</h4>
+                      <button type="button" className="rounded border border-neutral-700 px-2 py-1 text-xs"
+                        onClick={() => {
+                          const file = new Blob([
+                            'Cloud transcript draft\nEvidence: ' + transcriptionDraft.recordId + '\nModel: ' + transcriptionDraft.model + '\n\n',
+                            transcriptionDraft.text,
+                          ], { type: 'text/plain;charset=utf-8' });
+                          void exportBlob(file, selectedRecord.id + '-cloud-transcript.txt').catch(() => setVaultNotice('The draft could not be downloaded.'));
+                        }}>Download draft</button>
+                    </div>
+                    <p className="break-words whitespace-pre-wrap max-h-52 overflow-y-auto text-sm text-neutral-300">{transcriptionDraft.text}</p>
+                  </section>
+                )}
 
                 {/* Speaker Diarization Filter Bar */}
                 {selectedRecord.transcript.length > 0 && (
@@ -641,7 +657,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 rounded-lg font-semibold"
                       >
                         <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                        <span>Run Gemini AI Speech Transcription</span>
+                        <span>Transcribe recorded audio</span>
                       </button>
                     </div>
                   ) : (

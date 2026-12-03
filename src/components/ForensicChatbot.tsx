@@ -1,3 +1,4 @@
+import { postCloudAi } from '../services/cloudAi';
 import { vaultSession } from '../services/vaultSession';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -191,26 +192,22 @@ export const ForensicChatbot: React.FC<ForensicChatbotProps> = ({
     });
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: messages.concat(userMessage).map((m) => ({
-            role: m.role,
-            content: m.content
-          })),
-          taskType,
-          transcriptionContext: latestTranscriberData,
-          evidenceContext: activeEvidenceRecord
-            ? {
-                id: activeEvidenceRecord.id,
-                duration: activeEvidenceRecord.duration,
-                blockchain: activeEvidenceRecord.blockchain,
-                bookmarks: activeEvidenceRecord.bookmarks
-              }
-            : null,
-          customPrompt: text
-        })
+      const response = await postCloudAi('/api/chat', {
+        messages: messages.concat(userMessage).map((m) => ({
+          role: m.role,
+          content: m.content
+        })),
+        taskType,
+        transcriptionContext: latestTranscriberData,
+        evidenceContext: activeEvidenceRecord
+          ? {
+              id: activeEvidenceRecord.id,
+              duration: activeEvidenceRecord.duration,
+              blockchain: activeEvidenceRecord.blockchain,
+              bookmarks: activeEvidenceRecord.bookmarks
+            }
+          : null,
+        customPrompt: text
       });
 
       if (!response.ok) {
@@ -291,19 +288,15 @@ export const ForensicChatbot: React.FC<ForensicChatbotProps> = ({
 
     setIsLoading(true);
     try {
-      const response = await fetch('/api/incident-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          evidenceRecord: activeEvidenceRecord || {
-            id: latestTranscriberData?.sessionId || 'EVD-LIVE',
-            isoTimestamp: new Date().toISOString(),
-            duration: latestTranscriberData?.audioDurationSeconds || 15,
-            totalBytes: 52400
-          },
-          transcripts: currentTranscripts,
-          ambientEvents: currentAmbient
-        })
+      const response = await postCloudAi('/api/incident-report', {
+        evidenceRecord: activeEvidenceRecord || {
+          id: latestTranscriberData?.sessionId || 'EVD-LIVE',
+          isoTimestamp: new Date().toISOString(),
+          duration: latestTranscriberData?.audioDurationSeconds || 15,
+          totalBytes: 52400
+        },
+        transcripts: currentTranscripts,
+        ambientEvents: currentAmbient
       });
 
       if (!response.ok) {

@@ -1,6 +1,8 @@
 import express from 'express';
 import { cloudObjectRoute } from './cloudObjectRoute.ts';
+import { handleOpenAiRequest, openAiHealth, openAiRoutes } from './cloud/openAi.ts';
 import http from 'http';
+import { Readable } from 'node:stream';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -14,14 +16,38 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = Number(process.env.PORT || 3000);
+const openAiEnv = { OPENAI_API_KEY: process.env.OPENAI_API_KEY?.trim(), OPENAI_CHAT_MODEL: process.env.OPENAI_CHAT_MODEL };
 
 // Increase payload limit for audio transfers
 app.get('/api/evidence/cloud-object', (req, res) => { void cloudObjectRoute(req, res); });
+if (openAiEnv.OPENAI_API_KEY) {
+  app.post(openAiRoutes, async (req, res) => {
+    const disconnected = new AbortController();
+    const abort = () => disconnected.abort();
+    res.once('close', abort);
+    try {
+      const request = new Request(new URL(req.path, 'http://localhost'), {
+        method: 'POST', headers: {
+          Authorization: req.get('authorization') || '',
+          'Content-Length': req.get('content-length') || '',
+        },
+        body: Readable.toWeb(req), duplex: 'half', signal: disconnected.signal,
+      } as RequestInit & { duplex: 'half' });
+      const response = await handleOpenAiRequest(request, openAiEnv);
+      if (!res.destroyed) res.status(response.status).set(Object.fromEntries(response.headers)).send(await response.text());
+    } catch {
+      if (!res.destroyed && !res.headersSent) res.status(502).set('Cache-Control', 'no-store')
+        .json({ success: false, error: 'Cloud AI could not complete your request.' });
+    } finally {
+      res.off('close', abort);
+    }
+  });
+}
 app.use(express.json({ limit: '60mb' }));
 app.use(express.urlencoded({ extended: true, limit: '60mb' }));
 
 // Initialize Google GenAI client
-const apiKey = process.env.GEMINI_API_KEY;
+const apiKey = openAiEnv.OPENAI_API_KEY ? undefined : process.env.GEMINI_API_KEY;
 let aiClient: GoogleGenAI | null = null;
 if (apiKey) {
   aiClient = new GoogleGenAI({
@@ -32,15 +58,20 @@ if (apiKey) {
       }
     }
   });
-} else {
-  console.warn('GEMINI_API_KEY not configured in environment; AI endpoints will return 503 until configured.');
+} else if (!openAiEnv.OPENAI_API_KEY) {
+  console.warn('Cloud AI is unavailable. Configure OPENAI_API_KEY or GEMINI_API_KEY on the server.');
 }
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  if (openAiEnv.OPENAI_API_KEY) {
+    const response = openAiHealth(openAiEnv);
+    return res.set(Object.fromEntries(response.headers)).send(await response.text());
+  }
   res.json({
     status: 'ok',
     aiEnabled: Boolean(apiKey),
+    ...(apiKey ? { aiProvider: 'gemini', chatModel: 'gemini-4-hydrogen' } : {}),
     timestamp: new Date().toISOString()
   });
 });
@@ -905,5 +936,6 @@ if (isProduction) {
 }
 
 httpServer.listen(port, '0.0.0.0', () => {
-  console.log(`Eviddex server running on http://localhost:${port} [AI: ${Boolean(apiKey) ? 'Enabled' : 'No Key'}]`);
+  const ai = openAiEnv.OPENAI_API_KEY ? 'OpenAI' : apiKey ? 'Gemini' : 'Unavailable';
+  console.log(`Eviddex server running on http://localhost:${port} [AI: ${ai}]`);
 });

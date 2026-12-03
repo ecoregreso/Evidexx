@@ -269,14 +269,14 @@ export const ReportModal: React.FC<ReportModalProps> = ({ evidence, onClose }) =
                 className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition"
               >
                 {isLoadingAi ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-                <span>{isLoadingAi ? 'Synthesizing with Gemini...' : 'Regenerate Analysis'}</span>
+                <span>{isLoadingAi ? 'Generating analysis…' : 'Regenerate Analysis'}</span>
               </button>
             </div>
 
             {isLoadingAi ? (
               <div className="p-8 rounded-xl bg-neutral-950 border border-neutral-800 text-center space-y-2">
                 <Loader2 className="h-6 w-6 animate-spin text-emerald-400 mx-auto" />
-                <p className="text-xs text-neutral-300 font-semibold">Gemini AI Model Synthesizing Single Event Evidence...</p>
+                <p className="text-xs text-neutral-300 font-semibold">Analyzing the evidence record…</p>
                 <p className="text-[11px] text-neutral-500">
                   Correlating verbatim dialogue, ambient decibel spikes, and cryptographic timestamps.
                 </p>

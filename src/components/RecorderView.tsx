@@ -762,9 +762,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
       const finalDuration = Math.max(1, Math.round((Date.now() - sessionStartTimeRef.current) / 1000));
       const finalChunksCount = recordedBlobsRef.current.length || (await dbService.getLiveChunks(sessionId)).length;
 
-      // 2. Intelligent AI Speech Transcription via Gemini using lightweight audio blob
+      // 2. Cloud AI transcription fallback using the recorded audio track
       let finalTranscripts = [...transcriptsRef.current];
       let finalAmbient = [...ambientEventsRef.current];
+      let transcriptionModel = 'Live speech recognition';
 
       if (finalTranscripts.length === 0) {
         try {
@@ -773,10 +774,11 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
               ? new Blob(recordedAudioBlobsRef.current, { type: 'audio/webm' })
               : combinedBlob;
 
-          const aiTranscription = await audioTranscriptionService.transcribeWithGemini(audioBlobToTranscribe, sessionId);
+          const aiTranscription = await audioTranscriptionService.transcribeWithCloudAi(audioBlobToTranscribe, sessionId);
           if (aiTranscription.error) setCameraError(`Recording saved without AI transcription: ${aiTranscription.error}`);
           if (aiTranscription.transcript && aiTranscription.transcript.length > 0) {
             finalTranscripts = aiTranscription.transcript;
+            transcriptionModel = aiTranscription.modelUsed || 'Cloud transcription';
             setTranscripts(finalTranscripts);
           }
 
@@ -874,7 +876,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
         transcripts: finalTranscripts,
         ambientEvents: finalAmbient,
         summary: `Field Evidence ${sessionId}: ${finalTranscripts.length} verbatim transcripts, ${finalAmbient.length} ambient cues sealed.`,
-        modelUsed: 'gemini-3.5-transcribe',
+        modelUsed: transcriptionModel,
         audioDurationSeconds: finalDuration
       });
 
@@ -1145,7 +1147,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
                       <span className="text-[10px] text-neutral-400">
                         {audioTranscriptionService.speechRecognitionAvailable
                           ? 'Web Speech Engine'
-                          : 'Gemini Neural Transcriber on Seal'}
+                          : 'Cloud transcription on seal'}
                       </span>
                     </div>
                     <p className="text-sm font-medium text-white min-h-[1.5rem] leading-relaxed">
@@ -1365,7 +1367,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({
                     <Mic className="h-6 w-6 mb-2 opacity-50" />
                     <p>Audio transcribing will populate here with exact millisecond timestamps.</p>
                     <p className="text-[11px] text-neutral-600 mt-2">
-                      Speech is also automatically verified and transcribed via Gemini AI upon sealing.
+                      Speech is also transcribed when cloud AI access is available during sealing.
                     </p>
                   </div>
                 ) : (

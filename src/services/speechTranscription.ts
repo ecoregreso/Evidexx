@@ -1,5 +1,6 @@
 import { TranscriptItem, AmbientEventItem, TranscriberDataPackage } from '../types/evidence';
 import { sha256 } from './cryptoLedger';
+import { postCloudAi } from './cloudAi';
 
 // Polyfill types for SpeechRecognition
 interface SpeechRecognitionErrorEvent extends Event {
@@ -208,7 +209,7 @@ export class AudioTranscriptionEngine {
                 transcripts: [item],
                 ambientEvents: [],
                 summary: `Live speech captured: "${transcript}"`,
-                modelUsed: 'gemini-3.5-transcribe',
+                modelUsed: 'Live speech recognition',
                 audioDurationSeconds: elapsedSec,
                 voiceCommandDetected: transcript
               });
@@ -416,7 +417,7 @@ export class AudioTranscriptionEngine {
     }
   }
 
-  // Stop microphone session and automatically transcribe with gemini-3.5-transcribe and emit to Chatbot
+  // Stop the microphone and share the transcript with the assistant.
   public async stopMicrophoneSessionAndTranscribe(): Promise<TranscriberDataPackage> {
     this.isRecordingMic = false;
     this.isRunning = false;
@@ -435,7 +436,7 @@ export class AudioTranscriptionEngine {
           transcripts: this.liveCapturedTranscripts,
           ambientEvents: this.liveCapturedAmbient,
           summary: 'Microphone recording stopped.',
-          modelUsed: 'gemini-3.5-transcribe',
+          modelUsed: 'Live speech recognition',
           audioDurationSeconds: 0
         };
         resolve(fallback);
@@ -443,19 +444,21 @@ export class AudioTranscriptionEngine {
       }
 
       this.micRecorder.onstop = async () => {
-        const audioBlob = new Blob(this.micRecordedBlobs, { type: 'audio/webm' });
+        const audioBlob = new Blob(this.micRecordedBlobs, { type: this.micRecorder?.mimeType || 'audio/webm' });
         const sessionId = 'MIC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
         const durationSec = Math.max(1, Math.round((Date.now() - this.recordingStartTime) / 1000));
 
         let finalTranscripts = [...this.liveCapturedTranscripts];
         let finalAmbient = [...this.liveCapturedAmbient];
         let summaryText = 'Microphone audio session completed.';
+        let modelUsed = 'Live speech recognition';
 
         // If audio blob is sufficiently large for audio transcription
-        if (audioBlob.size > 2000) {
-          const transcriptionResult = await this.transcribeWithGemini(audioBlob, sessionId);
+        if (!finalTranscripts.length && audioBlob.size > 2000) {
+          const transcriptionResult = await this.transcribeWithCloudAi(audioBlob, sessionId);
           if (transcriptionResult.transcript && transcriptionResult.transcript.length > 0) {
             finalTranscripts = transcriptionResult.transcript;
+            modelUsed = transcriptionResult.modelUsed || 'Cloud transcription';
           }
           if (transcriptionResult.ambientEvents && transcriptionResult.ambientEvents.length > 0) {
             finalAmbient = transcriptionResult.ambientEvents;
@@ -470,7 +473,7 @@ export class AudioTranscriptionEngine {
           transcripts: finalTranscripts,
           ambientEvents: finalAmbient,
           summary: summaryText,
-          modelUsed: 'gemini-3.5-transcribe',
+          modelUsed,
           audioDurationSeconds: durationSec
         };
 
@@ -518,7 +521,7 @@ export class AudioTranscriptionEngine {
       transcripts: [item],
       ambientEvents: [],
       summary: `Verbatim statement: "${text}"`,
-      modelUsed: 'gemini-3.5-transcribe',
+      modelUsed: 'User entry',
       audioDurationSeconds: elapsedSec,
       voiceCommandDetected: text
     });
@@ -597,11 +600,10 @@ export class AudioTranscriptionEngine {
     }
   }
 
-  // Transcribe recorded audio with server-side Gemini AI model: gemini-3.5-transcribe
-  public async transcribeWithGemini(
+  public async transcribeWithCloudAi(
     audioBlob: Blob,
     sessionId: string
-  ): Promise<{ transcript: TranscriptItem[]; ambientEvents?: AmbientEventItem[]; summary?: string; error?: string }> {
+  ): Promise<{ transcript: TranscriptItem[]; ambientEvents?: AmbientEventItem[]; summary?: string; modelUsed?: string; error?: string }> {
     try {
       if (!audioBlob || audioBlob.size < 500) {
         return {
@@ -622,22 +624,12 @@ export class AudioTranscriptionEngine {
         reader.readAsDataURL(audioBlob);
       });
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000);
-
-      const response = await fetch('/api/transcribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          audioData: base64Data,
-          mimeType: audioBlob.type || 'audio/webm',
-          sessionId,
-          requireRealTranscription: Boolean(window.EVIDDEXNative)
-        }),
-        signal: controller.signal
-      });
-
-      clearTimeout(timeoutId);
+      const response = await postCloudAi('/api/transcribe', {
+        audioData: base64Data,
+        mimeType: audioBlob.type || 'audio/webm',
+        sessionId,
+        requireRealTranscription: Boolean(window.EVIDDEXNative)
+      }, AbortSignal.timeout(65_000));
 
       if (!response.ok) {
         const failure = await response.json().catch(() => ({}));
@@ -681,9 +673,9 @@ export class AudioTranscriptionEngine {
             timestamp: startTime + secOffset * 1000,
             relativeTime: t.relativeTime || '00:00',
             text: t.text,
-            speaker: t.speaker || `Speaker ${idx + 1}`,
+            speaker: t.speaker,
             dialect: t.dialect,
-            confidence: t.confidence || 0.98,
+            confidence: t.confidence,
             verificationHash: hash
           };
         })
@@ -713,8 +705,8 @@ export class AudioTranscriptionEngine {
         sessionId,
         transcripts: formattedTranscripts,
         ambientEvents: formattedAmbient,
-        summary: data.summary || 'Transcription completed via gemini-3.5-transcribe.',
-        modelUsed: data.modelUsed || 'gemini-3.5-transcribe',
+        summary: data.summary || 'Cloud transcription completed.',
+        modelUsed: data.modelUsed || 'Cloud transcription',
         audioDurationSeconds: Math.round(audioBlob.size / 16000)
       });
 
@@ -722,14 +714,15 @@ export class AudioTranscriptionEngine {
         transcript: formattedTranscripts,
         ambientEvents: formattedAmbient,
         summary: data.summary,
+        modelUsed: data.modelUsed,
         error: data.error
       };
     } catch (err: any) {
-      console.warn('Gemini audio transcription fallback/error:', err?.message || err);
+      console.warn('Cloud transcription unavailable:', err?.message || err);
       return {
         transcript: [],
         ambientEvents: [],
-        summary: err?.name === 'AbortError' ? 'Transcription timed out.' : 'Transcription completed.',
+        summary: ['AbortError', 'TimeoutError'].includes(err?.name) ? 'Transcription timed out.' : 'Cloud transcription unavailable.',
         error: err?.message || 'TRANSCRIPTION_FAILED'
       };
     }

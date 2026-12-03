@@ -1,6 +1,8 @@
 package com.example.ai
 
 import android.content.Context
+import com.example.cloud.EvidenceCloudBackup
+import com.example.cloud.awaitCloud
 import com.example.data.model.EvidenceChunk
 import com.example.data.model.Incident
 import com.example.data.model.IncidentBookmark
@@ -8,6 +10,7 @@ import com.example.stealth.StealthPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -31,8 +34,9 @@ data class ForensicAnalysisReport(
 open class GeminiForensicAnalyst(private val context: Context? = null) {
 
     private val client = OkHttpClient.Builder()
+        .followRedirects(false)
         .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(70, TimeUnit.SECONDS)
         .build()
 
     private fun resolveServerUrl(): String =
@@ -57,7 +61,7 @@ open class GeminiForensicAnalyst(private val context: Context? = null) {
                     return@withContext Result.failure(Exception("Unexpected health response"))
                 }
                 val aiEnabled = json.optBoolean("aiEnabled", false)
-                val chatModel = json.optString("chatModel", "gemini")
+                val chatModel = json.optString("chatModel", "Cloud AI")
                 val msg = if (aiEnabled) {
                     "Connected ($chatModel active)"
                 } else {
@@ -103,17 +107,24 @@ open class GeminiForensicAnalyst(private val context: Context? = null) {
         }
     }
 
-    private fun callChatApi(prompt: String, taskType: String): String {
+    private suspend fun callChatApi(prompt: String, taskType: String): String {
         val json = JSONObject().apply {
             put("customPrompt", prompt)
             put("taskType", taskType)
             put("messages", JSONArray())
         }
 
+        val target = "${resolveServerUrl()}/api/chat".toHttpUrl()
         val request = Request.Builder()
-            .url("${resolveServerUrl()}/api/chat")
+            .url(target)
             .header("User-Agent", "EVIDDEX-Android")
             .post(json.toString().toRequestBody("application/json".toMediaType()))
+            .apply {
+                val user = context?.let { EvidenceCloudBackup.auth(it).currentUser }
+                if (target.isHttps && user != null && !user.isAnonymous) {
+                    user.getIdToken(false).awaitCloud().token?.let { header("Authorization", "Bearer $it") }
+                }
+            }
             .build()
 
         client.newCall(request).execute().use { response ->

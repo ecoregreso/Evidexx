@@ -1,7 +1,8 @@
 import { evidenceObjectResponse } from '../cloud/evidenceObject.ts';
 import { androidApkResponse } from './androidApk.ts';
+import { handleOpenAiRequest, openAiHealth, openAiRoutes, type OpenAiEnv } from '../cloud/openAi.ts';
 
-interface Env {
+interface Env extends OpenAiEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   EVIDDEX_NODE_ORIGIN?: string;
 }
@@ -10,10 +11,7 @@ const originRoutes = new Map([
   ['/api/health', 'GET'],
   ['/api/download/apk', 'GET'],
   ['/api/download/apk/metadata', 'GET'],
-  ['/api/transcribe', 'POST'],
-  ['/api/chat', 'POST'],
-  ['/api/incident-report', 'POST'],
-  ['/api/evidence/generate-legal-report', 'POST'],
+  ...openAiRoutes.map(path => [path, 'POST'] as const),
 ]);
 const privateHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
@@ -53,6 +51,11 @@ async function originResponse(incoming: Request, url: URL, origin: string, upstr
     const value = incoming.headers.get(name);
     if (value) requestHeaders.set(name, value);
   }
+  const authorization = incoming.headers.get('authorization');
+  if (openAiRoutes.includes(url.pathname) && authorization && authorization.length <= 8192 &&
+      /^Bearer [\w-]+\.[\w-]+\.[\w-]+$/i.test(authorization)) {
+    requestHeaders.set('authorization', authorization);
+  }
   try {
     const upstream = await upstreamFetch(target, {
       method: incoming.method,
@@ -88,6 +91,10 @@ export async function handleEvidexxRequest(incoming: Request, env: Env, upstream
     if (!method) return jsonError(404, 'API route not found.');
     if (incoming.method !== method) return jsonError(405, `${method} required.`, { Allow: method });
 
+    if (env.OPENAI_API_KEY?.trim()) {
+      if (url.pathname === '/api/health') return openAiHealth(env);
+      if (openAiRoutes.includes(url.pathname)) return handleOpenAiRequest(incoming, env, upstreamFetch);
+    }
     if (!env.EVIDDEX_NODE_ORIGIN && url.pathname === '/api/health') {
       return Response.json({ status: 'ok', aiEnabled: false, timestamp: new Date().toISOString() }, { headers: privateHeaders });
     }

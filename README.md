@@ -29,7 +29,11 @@ Use Node 24.12 or newer and run `npm ci`. Run `npm run cloudflare:dev` to previe
 
 To publish from a Cloudflare account with Workers access, run `npx wrangler login` and `npm run cloudflare:deploy`. Add the deployed hostname in Firebase Authentication → Settings → Authorized domains for sign-in. Keep the existing web origin if you want browsers to retain access to their local IndexedDB evidence; a new hostname has separate local storage.
 
-For Gemini features and reports, set `EVIDDEX_NODE_ORIGIN` to the HTTPS origin of an existing Evidexx Node server you control. In local development, put it in the ignored `.dev.vars` file. In Cloudflare, add it as a Worker variable or secret. The Worker forwards the existing feature routes to that origin. Without an origin, APK downloads link to `eviddex-android.apk` from the latest public stable GitHub release of this repository when GitHub provides a SHA-256 digest. The evidence route works independently through Firebase.
+### OpenAI
+
+Set `OPENAI_API_KEY` in the ignored `.env` for a Node server. For Cloudflare, set the same name as a Worker secret using `npx wrangler secret put OPENAI_API_KEY` on the deployed Worker. Local Worker development reads the ignored `.dev.vars` file. The Worker can call OpenAI directly. `OPENAI_CHAT_MODEL` optionally changes the text model from `gpt-6.2-sol`. Sign in to Eviddex to use cloud AI. The assistant and reports use submitted case details, and recorded-audio transcription uses `gpt-transcribe` for files up to 25 MB. Existing live captions come from the capture device or browser.
+
+The Node server uses OpenAI when its key is set and can use a separately configured `GEMINI_API_KEY` otherwise. `EVIDDEX_NODE_ORIGIN` can point the Worker to an HTTPS Node server you control for the existing backend routes. Without an origin, APK downloads link to `eviddex-android.apk` from the latest public stable GitHub release of this repository when GitHub provides a SHA-256 digest. The evidence route works independently through Firebase.
 
 ## Verification and rollback material
 

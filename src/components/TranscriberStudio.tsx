@@ -128,7 +128,7 @@ export const TranscriberStudio: React.FC<TranscriberStudioProps> = ({
     if (timerRef.current) clearInterval(timerRef.current);
     setIsRecording(false);
     setIsTranscribing(true);
-    setStatusMessage('Sealing audio session with gemini-3.5-transcribe and transmitting to Chatbot...');
+    setStatusMessage('Saving the audio session and transcript…');
 
     try {
       const pkg = await audioTranscriptionService.stopMicrophoneSessionAndTranscribe();
@@ -190,7 +190,7 @@ export const TranscriberStudio: React.FC<TranscriberStudioProps> = ({
             <div className="flex items-center space-x-2">
               <h3 className="font-bold text-lg text-slate-100">Live Voice Transcriber Studio</h3>
               <span className="px-2 py-0.5 text-xs font-mono rounded bg-blue-950 text-blue-300 border border-blue-800/60 font-semibold">
-                gemini-3.5-transcribe
+                Speech transcription
               </span>
             </div>
             <p className="text-xs text-slate-400 font-mono">
@@ -280,7 +280,7 @@ export const TranscriberStudio: React.FC<TranscriberStudioProps> = ({
                 Click to Start Microphone Transcription
               </h4>
               <p className="text-xs text-slate-400 max-w-md mx-auto mt-1">
-                Continuous speech-to-text powered by <strong className="text-blue-400 font-mono">gemini-3.5-transcribe</strong> with live audio telemetry.
+                Live speech captions and audio telemetry.
               </p>
             </div>
           </div>
@@ -298,7 +298,7 @@ export const TranscriberStudio: React.FC<TranscriberStudioProps> = ({
             )}
             <span className="truncate">{statusMessage}</span>
           </div>
-          <span className="text-[11px] text-slate-500 shrink-0 ml-2">Engine: gemini-3.5-transcribe</span>
+          <span className="text-[11px] text-slate-500 shrink-0 ml-2">Live speech captions</span>
         </div>
       </div>
 

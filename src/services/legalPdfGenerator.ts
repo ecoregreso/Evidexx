@@ -1,3 +1,4 @@
+import { postCloudAi } from './cloudAi';
 import { vaultSession } from './vaultSession';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -29,13 +30,7 @@ export interface LegalSummaryReport {
 export async function fetchAiLegalReport(evidence: EvidenceRecord): Promise<LegalSummaryReport> {
   let fallbackReason = 'Cloud AI endpoint unreachable';
   try {
-    const res = await fetch('/api/evidence/generate-legal-report', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ evidence })
-    });
+    const res = await postCloudAi('/api/evidence/generate-legal-report', { evidence });
 
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
@@ -271,7 +266,7 @@ export async function generateLegalEvidencePdf(
   doc.text(
     report.isLocalFallback
       ? `(Cloud AI unavailable for Event ${evidence.id}; generated from local record facts)`
-      : `(Synthesized exclusively for Single Event ${evidence.id} using Gemini Forensic Intelligence)`,
+      : `(Synthesized exclusively for Single Event ${evidence.id} using Eviddex Cloud AI)`,
     margin + 122,
     cursorY
   );
