@@ -54,6 +54,12 @@
     "wrangler": "4.170.0"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.13.6"
+    "@grpc/grpc-js": "^1.13.6",
+    "miniflare": {
+      "ws": "^8.23.0"
+    },
+    "workbox-build": {
+      "glob": "^14.0.2"
+    }
   }
 }
